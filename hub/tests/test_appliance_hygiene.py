@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shlex
 import subprocess
@@ -201,6 +202,53 @@ def test_clean_fixture_passes_the_shared_hygiene_contract(tmp_path: Path):
     result = _run_hygiene(root, boot)
     assert result.returncode == 0, result.stdout + result.stderr
     assert len(result.stdout.splitlines()) >= 30
+
+
+@pytest.mark.parametrize("rel,account,pin", [
+    ("etc/bash_completion.d/000_bash_completion_compat.bash", "foo",
+     "ffe73ddfefc93936eae2a8aac8a3f749da8ed160485717393a272e84f9c754e2"),
+    ("etc/apparmor.d/tunables/alias", "mysql",
+     "e7b8b278db3f7aca74e0176f22cbd3adc3c89212cc9e66a90a2787b3ceee8030"),
+])
+def test_vendor_example_requires_exact_path_and_contents(tmp_path, monkeypatch, rel, account, pin):
+    root, boot = _golden_root(tmp_path)
+    path = root / rel
+    sample = f"# Example /home/{account}/\n"
+    _plant(path, sample)
+    assert _failed_keys(_run_hygiene(root, boot)) == {"developer-paths"}
+
+    # Pin a small synthetic fixture in a temporary copy. Production has no
+    # override for pins and the tests do not redistribute vendor sources.
+    script = tmp_path / "fixture-hygiene.sh"
+    text = HYGIENE.read_text()
+    assert text.count(pin) == 1
+    script.write_text(text.replace(pin, hashlib.sha256(path.read_bytes()).hexdigest()))
+    monkeypatch.setitem(globals(), "HYGIENE", script)
+    assert _run_hygiene(root, boot).returncode == 0
+
+    # A digest printed before a read error must never qualify a file.
+    shim = tmp_path / "sha256sum"
+    shim.write_text('#!/bin/sh\n/usr/bin/sha256sum "$@"\nexit 1\n')
+    shim.chmod(0o755)
+    with monkeypatch.context() as patch:
+        patch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+        assert _failed_keys(_run_hygiene(root, boot)) == {"developer-paths"}
+
+    other = root / "etc" / ("copy\n" + path.name)
+    other.write_text(sample)
+    assert _failed_keys(_run_hygiene(root, boot)) == {"developer-paths"}
+    other.unlink()
+    path.write_text(sample + "# /home/node-builder/project\n")
+    assert _failed_keys(_run_hygiene(root, boot)) == {"developer-paths"}
+
+
+def test_developer_path_scan_errors_fail_closed(tmp_path, monkeypatch):
+    root, boot = _golden_root(tmp_path)
+    shim = tmp_path / "grep"
+    shim.write_text('#!/bin/sh\ncase "$1" in *P*) exit 2;; esac\nexec /usr/bin/grep "$@"\n')
+    shim.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    assert _failed_keys(_run_hygiene(root, boot)) == {"developer-paths"}
 
 
 @pytest.mark.parametrize(

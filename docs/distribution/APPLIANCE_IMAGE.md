@@ -1002,6 +1002,12 @@ Unexpected credentials, NetworkManager profiles, populated Docker/containerd
 stores, NodeGarden runtime state, developer paths, and world-writable managed
 files fail the shared builder/qualifier assertion instead of being hidden.
 
+The developer-path check recognizes example home paths in comments shipped by
+Trixie's bash-completion and AppArmor packages. Each exception requires the
+exact installed path and the SHA-256 digest of the entire file. A copy at
+another path or a changed file that still matches the scan fails the check.
+Review both digests in `scripts/appliance/hygiene.sh` when updating the base image.
+
 The privileged runner hands ownership of exactly the final `.img.xz` and its
 `.build.json` sidecar back to the invoking UID/GID after resolving both files
 inside the selected output directory. Disposable cache/workspace ownership is

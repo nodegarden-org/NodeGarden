@@ -383,6 +383,25 @@ appliance_hygiene_sanitize() {
   chmod 0644 "${root}${APPLIANCE_HYGIENE_PROFILE_PATH}"
 }
 
+# Trixie ships two example home paths in comments. Accept only the full
+# unmodified file at its installed path, never an account name or directory.
+# Recheck both digests when updating the pinned base image.
+appliance_hygiene_vendor_example() {
+  local root="$1" file="$2" expected actual
+  case "$file" in
+    "$root/etc/bash_completion.d/000_bash_completion_compat.bash")
+      # bash-completion 1:2.16.0-7
+      expected=ffe73ddfefc93936eae2a8aac8a3f749da8ed160485717393a272e84f9c754e2 ;;
+    "$root/etc/apparmor.d/tunables/alias")
+      # apparmor 4.1.0-1
+      expected=e7b8b278db3f7aca74e0176f22cbd3adc3c89212cc9e66a90a2787b3ceee8030 ;;
+    *) return 1 ;;
+  esac
+  [ -f "$file" ] && [ ! -L "$file" ] || return 1
+  actual="$(sha256sum < "$file")" || return 1
+  [ "${actual%% *}" = "$expected" ]
+}
+
 appliance_hygiene_check() {
   local root="$1" boot="$2" failures=0 expected_uid expected_gid
   local actual count default_users pi_uid pi_pass pi_shell root_pass uid_zero
@@ -727,12 +746,17 @@ appliance_hygiene_check() {
   [ -d "$boot" ] && leak_roots+=("$boot")
   if [ "${#leak_roots[@]}" -gt 0 ]; then
     # Match account names, excluding only complete in-image system accounts.
-    if developer_leaks="$(LC_ALL=C grep -rIlP --binary-files=without-match \
-      --exclude='*.tar' --exclude='*.tar.gz' --exclude='*.img' --exclude='*.bin' \
-      '/home/(?!(?:pi|node|ng)(?![A-Za-z0-9._-]))[A-Za-z0-9._-]+|/tmp/nodegarden|/github/workspace|/workspace/|Desktop/nodegarden' \
-      "${leak_roots[@]}" 2>/dev/null)"; then
-      developer_leaks="$(printf '%s\n' "$developer_leaks" | sed -n '1,5p')"
-    elif [ "$?" -gt 1 ]; then
+    if ! developer_leaks="$(
+      set -o pipefail
+      {
+        LC_ALL=C grep -rIlZP --binary-files=without-match \
+          --exclude='*.tar' --exclude='*.tar.gz' --exclude='*.img' --exclude='*.bin' \
+          '/home/(?!(?:pi|node|ng)(?![A-Za-z0-9._-]))[A-Za-z0-9._-]+|/tmp/nodegarden|/github/workspace|/workspace/|Desktop/nodegarden' \
+          "${leak_roots[@]}" 2>/dev/null || [ "$?" -eq 1 ]
+      } | while IFS= read -r -d '' file; do
+        appliance_hygiene_vendor_example "$root" "$file" || printf '%q\n' "$file"
+      done | sed -n '1,5p'
+    )"; then
       developer_leaks="developer path scan failed"
     fi
   fi
