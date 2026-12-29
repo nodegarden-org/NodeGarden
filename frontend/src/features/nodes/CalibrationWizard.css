@@ -1,0 +1,532 @@
+/* Two-point calibration wizard (analog_ph / analog_ec).
+   Tokens from index.css only — dark mode inherits via the semantic vars. */
+
+.calw-overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--brand-node) 55%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 1000;
+}
+
+.calw-modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 540px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Header */
+.calw-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.calw-header-main {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.calw-header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-md);
+  background: var(--brand-garden-soft);
+  color: var(--brand-garden-on-surface);
+}
+
+.calw-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.calw-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono, monospace);
+}
+
+.calw-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+}
+
+.calw-close:hover { color: var(--text-primary); background: var(--bg-surface-soft); }
+
+/* Step trail */
+.calw-trail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  list-style: none;
+  margin: 0 0 var(--space-lg);
+  padding: 0;
+}
+
+.calw-trail-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.calw-trail-step:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--border-subtle);
+  margin-left: 6px;
+}
+
+.calw-trail-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.calw-trail-step--active .calw-trail-dot {
+  background: var(--brand-garden-soft);
+  border-color: var(--brand-garden-on-surface);
+  color: var(--brand-garden-on-surface);
+}
+
+.calw-trail-step--active { color: var(--text-primary); }
+
+.calw-trail-step--done .calw-trail-dot {
+  background: var(--status-ok);
+  border-color: var(--status-ok);
+  color: var(--text-inverse);
+}
+
+.calw-trail-step--done:not(:last-child)::after { background: var(--status-ok); }
+
+.calw-trail-label { white-space: nowrap; }
+
+/* Step body */
+.calw-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.calw-boundary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-soft);
+}
+
+.calw-boundary p {
+  margin: var(--space-2xs) 0 var(--space-sm);
+  color: var(--text-secondary);
+}
+
+.calw-step-head { display: flex; flex-direction: column; gap: 4px; }
+
+.calw-step-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.calw-step-copy,
+.calw-lede {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.calw-guided-list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.calw-guided-list li + li { margin-top: 4px; }
+
+/* Live reading */
+.calw-reading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-soft);
+  text-align: center;
+}
+
+.calw-reading-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.calw-reading-value {
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.calw-reading-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.calw-reading--settling {
+  border-color: color-mix(in srgb, var(--status-warning) 45%, transparent);
+  background: color-mix(in srgb, var(--status-warning) 9%, var(--bg-surface));
+}
+.calw-reading--settling .calw-reading-status { color: var(--status-warning); }
+
+.calw-reading--stable {
+  border-color: color-mix(in srgb, var(--status-ok) 45%, transparent);
+  background: color-mix(in srgb, var(--status-ok) 9%, var(--bg-surface));
+}
+.calw-reading--stable .calw-reading-status { color: var(--status-ok); }
+
+/* Reference value field */
+.calw-field { display: flex; flex-direction: column; gap: var(--space-xs); }
+
+.calw-field-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+
+.calw-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+.calw-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.calw-chip:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--brand-garden) 40%, transparent);
+  color: var(--text-primary);
+}
+
+.calw-chip--selected {
+  border-color: var(--brand-garden-on-surface);
+  background: var(--brand-garden-soft);
+  color: var(--brand-garden-on-surface);
+}
+
+.calw-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.calw-field-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.calw-field-input input {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 15px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.calw-field-input input:focus { border-color: var(--brand-garden-on-surface); }
+
+.calw-field-unit {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-muted);
+  min-width: 28px;
+}
+
+.calw-field-hint { font-size: 12px; color: var(--text-muted); margin: 0; }
+.calw-field-hint--warn { color: var(--status-warning); }
+
+/* Points preview */
+.calw-points { display: flex; gap: var(--space-sm); }
+
+.calw-point-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--status-ok) 40%, transparent);
+  background: color-mix(in srgb, var(--status-ok) 6%, var(--bg-surface));
+}
+
+.calw-point-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--status-ok);
+}
+
+.calw-point-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.calw-point-raw {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono, monospace);
+}
+
+/* Compare copy */
+.calw-compare {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.calw-compare p { margin: 0; }
+.calw-compare code { font-family: var(--font-mono, monospace); }
+.calw-compare-old { color: var(--status-danger); }
+.calw-compare-new { color: var(--status-ok); }
+
+.calw-compare-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--status-warning);
+}
+
+.calw-coefficient-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.calw-coefficient-review > div {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-soft);
+}
+
+.calw-coefficient-review > div > span {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.calw-coefficient-review > div > strong {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+}
+
+.calw-coefficient-review > div > small { color: var(--text-secondary); }
+.calw-coefficient-review > svg { color: var(--text-muted); }
+.calw-coefficient-review-new { border-color: color-mix(in srgb, var(--brand-garden) 42%, var(--border-subtle)) !important; }
+
+/* Advanced / technical details */
+.calw-advanced { color: var(--text-muted); font-size: 12px; }
+.calw-advanced summary { cursor: pointer; font-weight: 650; }
+.calw-advanced code {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-secondary);
+}
+
+/* Banners */
+.calw-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.calw-banner code { font-family: var(--font-mono, monospace); }
+
+.calw-banner-body { display: flex; flex-direction: column; gap: 8px; }
+
+.calw-banner--warn {
+  background: color-mix(in srgb, var(--status-warning) 12%, var(--bg-surface));
+  color: var(--status-warning);
+  border: 1px solid color-mix(in srgb, var(--status-warning) 40%, transparent);
+}
+
+.calw-banner--error {
+  background: color-mix(in srgb, var(--status-danger) 12%, var(--bg-surface));
+  color: var(--status-danger);
+  border: 1px solid color-mix(in srgb, var(--status-danger) 40%, transparent);
+}
+
+.calw-inline-btn { align-self: flex-start; }
+
+/* Actions */
+.calw-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.calw-actions--end { justify-content: flex-end; }
+.calw-actions--center { justify-content: center; }
+
+.calw-foot-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: right;
+}
+
+.calw-foot-hint--center { text-align: center; }
+
+/* Result step */
+.calw-step--result { align-items: center; text-align: center; }
+
+.calw-result-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+}
+
+.calw-result-icon--pending {
+  background: color-mix(in srgb, var(--status-info) 14%, var(--bg-surface));
+  color: var(--status-info);
+}
+
+.calw-result-icon--active {
+  background: color-mix(in srgb, var(--status-ok) 14%, var(--bg-surface));
+  color: var(--status-ok);
+}
+
+.calw-result-icon--invalid {
+  background: color-mix(in srgb, var(--status-danger) 14%, var(--bg-surface));
+  color: var(--status-danger);
+}
+
+.calw-step--result .calw-advanced { text-align: left; align-self: stretch; }
+
+/* Spinner */
+.calw-spin { animation: calw-spin 0.9s linear infinite; }
+
+@keyframes calw-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calw-spin { animation: none; }
+}
+
+@media (max-width: 540px) {
+  .calw-points { flex-direction: column; }
+  .calw-trail-label { display: none; }
+  .calw-coefficient-review { grid-template-columns: 1fr; }
+  .calw-coefficient-review > svg { transform: rotate(90deg); justify-self: center; }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared interpretation wizard (pH / EC calibration, soil range).
+   The hero is the settle state, not the ADC count — the reading panel holds a
+   word plus an icon rather than a 4-digit number, so it needs its own scale.
+   --------------------------------------------------------------------------- */
+.calw-reading .calw-reading-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 28px;
+  letter-spacing: -0.01em;
+}
+.calw-reading--waiting .calw-reading-value,
+.calw-reading--settling .calw-reading-value { color: var(--text-secondary); }
+.calw-reading--stable .calw-reading-value { color: var(--status-ok); }
+
+/* Advanced details: raw counts, statistics and coefficients only ever here. */
+.calw-advanced-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px var(--space-md);
+  margin: 8px 0 0;
+}
+.calw-advanced-list > div { display: contents; }
+.calw-advanced-list dt { color: var(--text-muted); }
+.calw-advanced-list dd {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}

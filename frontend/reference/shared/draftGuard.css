@@ -1,0 +1,7 @@
+[data-ngds] dialog.ref-draft-decision {
+  width: min(24rem, 92vw);
+  margin: auto;
+  padding: 0;
+}
+[data-ngds] dialog.ref-draft-decision::backdrop { background: var(--scrim); }
+[data-ngds] .ref-draft-decision .ng-modal-head { border: 0; }

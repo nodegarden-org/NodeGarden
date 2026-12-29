@@ -1,0 +1,182 @@
+.nd-readings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  outline: none;
+}
+
+.nd-readings-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.nd-readings-toolbar h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.nd-readings-toolbar p {
+  margin: var(--space-2xs) 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.nd-readings-ranges,
+.nd-reading-view-toggle {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+.nd-readings-ranges button,
+.nd-reading-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: var(--touch-target-min);
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-right: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* The segmented controls clip an outside ring. */
+.nd-readings-ranges button:focus-visible,
+.nd-reading-view-toggle button:focus-visible {
+  outline-offset: calc(-1 * (var(--focus-ring-offset) + var(--focus-ring-width)));
+}
+
+.nd-readings-ranges button:last-child,
+.nd-reading-view-toggle button:last-child { border-right: 0; }
+.nd-readings-ranges button.is-active,
+.nd-reading-view-toggle button.is-active { background: var(--bg-surface-soft); color: var(--text-primary); }
+.nd-reading-view-toggle button:disabled { cursor: not-allowed; color: var(--text-muted); opacity: .55; }
+
+.nd-custom-window {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.nd-custom-window label { display: grid; gap: var(--space-2xs); color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+.nd-custom-window input { min-height: var(--touch-target-min); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-app); color: var(--text-primary); }
+.nd-custom-window p { flex-basis: 100%; margin: 0; color: var(--status-danger); font-size: 12px; }
+
+.nd-resource-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.nd-resource-notice > strong { color: var(--text-primary); }
+.nd-resource-notice > span { display: inline-flex; align-items: center; gap: var(--space-sm); }
+.nd-resource-notice button { min-height: var(--touch-target-min); padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; font-weight: 700; }
+
+.nd-active-episode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  border-top: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--info) 7%, var(--bg-surface));
+}
+.nd-active-episode--neutral { background: var(--bg-surface-soft); }
+.nd-active-episode--warning { background: color-mix(in srgb, var(--assessment-attention) 7%, var(--bg-surface)); }
+.nd-active-episode--danger { background: color-mix(in srgb, var(--assessment-critical) 7%, var(--bg-surface)); }
+.nd-active-episode-main { display: grid; gap: var(--space-2xs); min-width: 0; }
+.nd-active-episode-main > strong { overflow: hidden; color: var(--text-primary); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.nd-active-episode-main p { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; color: var(--text-secondary); font-size: 12px; }
+.nd-active-episode-main p span::after { margin-left: var(--space-xs); content: "·"; }
+.nd-active-episode-main small { color: var(--text-muted); font-size: 12px; }
+.nd-active-episode-action { min-height: var(--touch-target-min); white-space: nowrap; }
+.nd-episode-severity { display: inline-flex; align-items: center; align-self: start; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--info) 7%, var(--bg-surface)); color: var(--info); font-size: 12px; font-weight: 800; line-height: 18px; }
+.nd-episode-severity--neutral { background: var(--bg-surface); color: var(--text-secondary); }
+.nd-episode-severity--warning { background: color-mix(in srgb, var(--assessment-attention) 7%, var(--bg-surface)); color: var(--assessment-attention); }
+.nd-episode-severity--danger { background: color-mix(in srgb, var(--assessment-critical) 7%, var(--bg-surface)); color: var(--assessment-critical); }
+
+.nd-reading-body { padding: var(--space-lg); border-top: 1px solid var(--border-subtle); background: var(--bg-surface-soft); }
+.nd-reading-detail { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, .75fr); gap: var(--space-lg); }
+.nd-reading-history-main { min-width: 0; }
+.nd-reading-history-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); color: var(--text-muted); font-size: 12px; }
+.nd-reading-heatmap { margin: 0; padding: var(--space-sm); border: 1px solid var(--chart-panel-border); border-radius: var(--radius-md); background: var(--chart-panel-bg); }
+.nd-reading-heatmap figcaption { margin-bottom: var(--space-sm); color: var(--text-secondary); font-size: 12px; }
+.nd-reading-export { margin-top: var(--space-sm); }
+
+.nd-reading-heatmap-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-2xs); }
+.nd-reading-heatmap-grid span { display: grid; place-items: center; min-height: 34px; border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); background: var(--bg-surface); color: var(--text-muted); }
+.nd-reading-heatmap-grid span.level-1 { background: color-mix(in srgb, var(--brand-data) 12%, var(--bg-surface)); }
+.nd-reading-heatmap-grid span.level-2 { background: color-mix(in srgb, var(--brand-data) 22%, var(--bg-surface)); }
+.nd-reading-heatmap-grid span.level-3 { background: color-mix(in srgb, var(--brand-data) 34%, var(--bg-surface)); }
+.nd-reading-heatmap-grid span.level-4 { background: color-mix(in srgb, var(--brand-data) 48%, var(--bg-surface)); }
+.nd-reading-heatmap-grid span.level-5 { background: color-mix(in srgb, var(--brand-data) 64%, var(--bg-surface)); color: var(--text-primary); }
+.nd-reading-heatmap-grid i { font-size: 10px; font-style: normal; }
+
+.nd-reading-rail { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.nd-reading-rail-section { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+.nd-reading-rail-section > header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); min-height: var(--touch-target-min); padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border-subtle); }
+.nd-reading-rail-section > p button { min-height: var(--touch-target-min); }
+.nd-reading-rail-section h3 { margin: 0; color: var(--text-primary); font-size: 12px; }
+.nd-reading-manage-rules { min-height: var(--touch-target-min); padding: var(--space-2xs) var(--space-xs); border: 0; background: transparent; color: var(--brand-garden-strong); cursor: pointer; font-size: 11px; font-weight: 700; }
+.nd-reading-rail-section > p,
+.nd-reading-rail-note { display: block; margin: 0; padding: var(--space-md); color: var(--text-muted); font-size: 12px; }
+.nd-reading-rail-note { border-top: 1px solid var(--border-subtle); }
+.nd-reading-rail-section ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.nd-reading-rail-section li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border-bottom: 1px solid var(--border-subtle); }
+.nd-reading-rail-section li:last-child { border-bottom: 0; }
+.nd-reading-rail-section li > span:not(.nd-rule-mark) { display: grid; min-width: 0; }
+.nd-reading-rail-section li strong { overflow: hidden; color: var(--text-primary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.nd-reading-rail-section li small { color: var(--text-muted); font-size: 11px; }
+.nd-alert-history-more { width: 100%; min-height: var(--touch-target-min); padding: var(--space-xs) var(--space-md); border: 0; border-top: 1px solid var(--border-subtle); background: transparent; color: var(--brand-garden-strong); cursor: pointer; font-size: 12px; font-weight: 700; }
+.nd-alert-history-more:disabled { cursor: wait; color: var(--text-muted); }
+.nd-rule-mark { width: 8px; height: 8px; margin-top: var(--space-2xs); border-radius: var(--radius-full); background: var(--info); }
+.nd-rule-mark--warning { background: var(--assessment-attention); }
+.nd-rule-mark--danger { background: var(--assessment-critical); }
+
+@media (max-width: 860px) {
+  .nd-readings-toolbar { align-items: stretch; flex-direction: column; }
+  .nd-readings-ranges { align-self: flex-start; flex-wrap: wrap; overflow: visible; }
+  .nd-reading-detail { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 540px) {
+  .nd-readings-ranges { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .nd-readings-ranges button { border-bottom: 1px solid var(--border-subtle); }
+  .nd-reading-body { padding: var(--space-sm); }
+  .nd-active-episode { grid-template-columns: minmax(0, 1fr); padding: var(--space-sm) var(--space-md); }
+  .nd-active-episode-action { justify-self: stretch; }
+  .nd-reading-history-head { align-items: flex-start; flex-direction: column; }
+  .nd-reading-heatmap-grid { grid-template-columns: repeat(6, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nd-readings-ranges button { transition: none; }
+}
+
+/* Recharts measures labels outside the scoped board. Keep the hidden
+   measuring span on the P5 baseline even under legacy page transitions. */
+body:has(.nd-readings .ngds-chart) > #recharts_measurement_span {
+  font-family: initial;
+  transition-property: none;
+}

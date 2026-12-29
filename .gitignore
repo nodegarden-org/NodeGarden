@@ -1,0 +1,130 @@
+# ── NodeGarden runtime/local data ─────────────────────────────
+.env
+.env.local
+.env.*.local
+
+data/
+**/data/
+
+# SQLite databases and runtime files
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+
+# Mosquitto generated secrets
+config/mosquitto/password_file
+**/config/mosquitto/password_file
+
+# InfluxDB / Mosquitto runtime data
+data/influxdb/
+data/mosquitto/
+data/sqlite/
+data/snapshots/
+data/timelapse/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# PlatformIO / ESP32 firmware build output
+.pio/
+**/.pio/
+firmware/include/dev_secrets.h
+
+# Node / frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# Logs
+*.log
+logs/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# ── Editor config ─────────────────────────────────────────────
+# .vscode is shared SELECTIVELY: settings.json carries project-structural
+# choices every contributor wants (IntelliSense off for this PlatformIO tree,
+# watcher excludes for build/runtime dirs). Nothing else from .vscode is
+# shared, because launch/tasks/extensions state is personal and arrives
+# unannounced.
+.vscode/*
+!.vscode/settings.json
+
+# ── Local agent state ─────────────────────────────────────────
+# Per-machine assistant configuration and scratch state. Never shared.
+.claude/
+.agents/
+.codex/
+
+# ── Local database backups ────────────────────────────────────
+# Disposable pre-seed snapshots. They contain live credential material, so
+# they must never be committed.
+backup/
+
+# Archives / transfer files
+*.tar
+*.tar.gz
+*.zip
+
+# ── Appliance image builder output ────────────────────────────
+# The builder writes outside the repository by default
+# (~/.cache/nodegarden/appliance, overridable with NODEGARDEN_APPLIANCE_DIR).
+# These patterns are the safety net for a developer who points --output-dir
+# or that variable at the checkout: a multi-gigabyte operating-system image,
+# a mounted rootfs tree or a copied qemu binary must never become a commit.
+*.img
+*.img.xz
+*-prepared-*.build.json
+scripts/appliance/cache/
+scripts/appliance/work/
+scripts/appliance/output/
+scripts/appliance/acquire/
+scripts/appliance/prove-deps/
+
+# The frozen dependency objects and the preserved upstream repository
+# metadata. Same reasoning: they live under NODEGARDEN_APPLIANCE_DIR, and
+# sixty-odd megabytes of immutable third-party .deb files are not something
+# to carry in Git history. The LOCK that names them is tracked — the objects
+# it names are not, and are re-acquirable by hash from their signed origin.
+scripts/appliance/deps/objects/
+scripts/appliance/deps/metadata/
+*.deb
+
+# ── Release output ────────────────────────────────────────────
+# Everything scripts/release/ produces. These are BUILD PRODUCTS: they are
+# recreated from the tooling and the tagged source, and committing them would
+# make it possible for a checked-in artifact to disagree with the source it
+# claims to come from. Only the tooling that recreates them is tracked.
+SHA256SUMS
+RELEASE.json
+# Exception: a reviewed evidence manifest is not a release build product.
+!/docs/evidence/frontend/alpha-a4/SHA256SUMS
+
+# Secrets / credentials
+secrets/
+*.pem
+*.key
+*.crt
+
+# Installer runtime artifacts. These live under NODEGARDEN_BASE, which on a
+# developer machine is often the checkout itself.
+install.log
+.uninstall-state
+docker-compose.yml.bak
+config/mosquitto/mosquitto.conf.bak
+/nodegarden-report
+nodegarden-report-*.txt

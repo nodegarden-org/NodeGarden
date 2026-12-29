@@ -1,0 +1,21 @@
+// D4.4.2.1 retry bridge authorization. Installed to
+// /usr/share/polkit-1/rules.d by stage_install_firstboot, for the D3.4
+// first-boot and D3.5 hygiene image profiles only.
+// See docs/distribution/APPLIANCE_RETRY_BRIDGE.md.
+//
+// The unprivileged nodegarden-retry-bridge account gets exactly one systemd
+// operation: the "start" verb on nodegarden-appliance-retry-convergence.service.
+// Every other request from that account -- any other verb, any other unit,
+// any other action -- is refused outright, so no later rule can widen it.
+// Requests from every other subject are not handled here at all.
+
+polkit.addRule(function (action, subject) {
+    if (subject.user === "nodegarden-retry-bridge") {
+        if (action.id === "org.freedesktop.systemd1.manage-units" &&
+            action.lookup("unit") === "nodegarden-appliance-retry-convergence.service" &&
+            action.lookup("verb") === "start") {
+            return polkit.Result.YES;
+        }
+        return polkit.Result.NO;
+    }
+});

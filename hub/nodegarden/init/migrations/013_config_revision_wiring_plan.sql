@@ -1,0 +1,41 @@
+-- Durable WiringPlan, stored beside the config revision it produced.
+--
+-- Recipe identity became load-bearing the moment three recipes started
+-- resolving to one runtime device type:
+--
+--   ec_budget_tds_analog_compatible  ->  analog_ec
+--   ec_bnc_k1_analog_compatible      ->  analog_ec
+--
+-- The config that reaches the ESP32 records `analog_ec` and a pin, which is
+-- everything the node needs and not nearly enough for anyone else. Without
+-- durable provenance, Node Detail cannot say which probe is in the reservoir,
+-- a wiring guide cannot say which board the wires came off, and a calibration
+-- record cannot say what it was calibrating.
+--
+-- Sibling, not a nested field
+-- ---------------------------
+-- The plan is NOT folded into payload_json. That column is the config body the
+-- node receives byte for byte, and the node must never receive recipe_id,
+-- match_method or visual_profile: it has no use for them, and a config carrying
+-- provenance would make the ESP32 a place hardware history is stored.
+--
+-- Bound to the revision, with no lifecycle of its own
+-- ---------------------------------------------------
+-- One revision, one plan. No "current wiring plan" table: the active plan is
+-- whichever plan hangs off the applied revision, so it follows the config
+-- lifecycle for free — a rejected revision keeps its plan historically and the
+-- previously applied plan stays current, with nothing to keep in step.
+--
+-- NULL is a truthful answer
+-- -------------------------
+-- Legacy and manual revisions have no plan and must not be given one. A
+-- fabricated plan would claim NodeGarden knows how a node was wired when what
+-- it actually knows is a pin number someone typed into the old editor. Readers
+-- report the absence (`legacy_config_without_wiring_plan`) rather than
+-- inferring.
+--
+-- Historical rows stay readable as snapshots even when the catalog moves on:
+-- the stored document carries resolved GPIOs, printed labels and match
+-- provenance, so rendering an old plan never needs the current catalog.
+
+ALTER TABLE node_config_revisions ADD COLUMN wiring_plan_json TEXT;

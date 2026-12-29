@@ -1,0 +1,1846 @@
+# OTA protocol v1 golden vectors (F1-B1A). Shared by
+#   hub/tests/test_ota_protocol_v1.py              (hub/nodegarden/ota/protocol.py)
+#   firmware/test/test_ota_protocol.cpp            (firmware/src/ota/protocol_v1.cpp)
+#
+# Contract: docs/OTA_F1_B0_GENERATION_JOURNAL_ARCHITECTURE.md s.4.2-s.4.5 (the
+# F1-B0 closed-Alpha baseline, commit 9c856b9). This file is the source of
+# truth for the expected results; edit it by hand.
+#
+# Where the expected values come from (not from either codec):
+#   * payloads: the contract's examples, canonicalised with Python's
+#     json.dumps(sort_keys=True, separators=(",", ":")) as s.4.2.1 says, with
+#     one deliberate change per invalid vector;
+#   * expect/field: written by hand from the contract and the check order in
+#     protocol.py's docstring;
+#   * doc_size: the size the contract states;
+#   * digest, fingerprint expect: coreutils sha256sum of the payload or of the
+#     shown preimage; three of them are also stated in the contract.
+#
+# Format: "[id]" starts a vector; then "key = value" lines. A message vector
+# has channel (hello | grant | cmd | status), expect (ok or an error code),
+# field (for schema errors), and payload (the exact bytes, printable ASCII) or
+# payload_hex. Optional: doc_size (the size the contract states), size (an
+# expected size the contract does not state), digest (durable events: SHA-256 of the
+# payload), fingerprint_valid (ota), source. "type = fingerprint" and
+# "type = sha256" vectors are described in their sections.
+
+# -- 1. Documented examples (s.4.5), canonical form -------------------------
+# doc_size: the size the contract states for that example. digest: sha256sum of
+# the payload; the contract states installed f54e9003... and confirmed 46eea2f8...
+# (s.4.5.9 receipt examples). fingerprint: s.4.5.4 states 63f63d93....
+
+[doc.hello.idle]
+channel = hello
+expect = ok
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+doc_size = 873
+source = s.4.5 example hello/idle
+
+[doc.hello.txn]
+channel = hello
+expect = ok
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[],"phase":"admit_requested","state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+doc_size = 964
+source = s.4.5 example hello/txn
+
+[doc.grant.active]
+channel = grant
+expect = ok
+payload = {"authority":"ok","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"generation_ordinal":3,"grant_rev":12,"msg":"grant","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","ota_v":1,"registration":"active","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+doc_size = 303
+source = s.4.5 example grant/active
+
+[doc.grant.other]
+channel = grant
+expect = ok
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"grant_rev":0,"msg":"grant","node_id":"3c71bf","registration":"unknown","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+doc_size = 196
+source = s.4.5 example grant/other
+
+[doc.baseline.all]
+channel = grant
+expect = ok
+payload = {"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"expect_app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","expect_image_len":1055952,"expect_journal":"absent","expect_slot":"ota_0","generation_ordinal":3,"grant_rev":12,"kind":"automatic","msg":"baseline","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","op_seq_floor":4,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+doc_size = 506
+source = s.4.5 example baseline/all
+
+[doc.ota.all]
+channel = cmd
+expect = ok
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+doc_size = 513
+source = s.4.5 example ota/all
+fingerprint_valid = true
+
+[doc.admission_request.all]
+channel = status
+expect = ok
+payload = {"admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","dest_slot":"ota_1","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","source_app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","source_fw_build_hash":"859c94d","source_fw_version":"0.1.0","source_image_len":1055952,"source_slot":"ota_0","status":"admission_request"}
+doc_size = 603
+source = s.4.5 example admission_request/all
+
+[doc.ota_authorize.authorized]
+channel = cmd
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"authorized","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","install_within_s":780,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","start_within_s":60}
+doc_size = 488
+source = s.4.5 example ota_authorize/authorized
+
+[doc.ota_authorize.refused]
+channel = cmd
+expect = ok
+payload = {"admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"refused","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":"gate_closed","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f"}
+doc_size = 411
+source = s.4.5 example ota_authorize/refused
+
+[doc.accepted.all]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+doc_size = 313
+source = s.4.5 example accepted/all
+digest = 385b862644bb72050a804f208d0bf0c460c96c92e26b7b92f5b8474f0b760454
+
+[doc.installed.all]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+doc_size = 423
+source = s.4.5 example installed/all
+digest = f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c
+
+[doc.confirmed.all]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"41d7a9c3e5b2f8060a1b2c3d4e5f6071","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"img_state":"valid","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reset_reason":"sw","status":"confirmed"}
+doc_size = 448
+source = s.4.5 example confirmed/all
+digest = 46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537
+
+[doc.rolled_back.all]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","boot_id":"c8e1f20a9b7d35460f1e2d3c4b5a6978","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","dest_img_state":"aborted","event_seq":3,"fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":"trial_reset","status":"rolled_back"}
+doc_size = 460
+source = s.4.5 example rolled_back/all
+digest = 66787d18f09b554e4bd29da4f521cd583c416bd6660bf547325d5ed1e70cae00
+
+[doc.failed.post]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":1084704,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"verify","reason":"checksum_mismatch","status":"failed"}
+doc_size = 320
+source = s.4.5 example failed/post
+digest = 7cc1328720f3460350529903391171d41c9985bc87febee256da8ed9fbc39fb4
+
+[doc.failed.admission]
+channel = status
+expect = ok
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":0,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"admission","reason":"not_authorized","status":"failed"}
+doc_size = 260
+source = s.4.5 example failed/admission
+digest = b44d090052c1af845497d3fbcf4f7dce50299375eae0202310ce39b7ff5bc0d8
+
+[doc.rejected.all]
+channel = status
+expect = ok
+payload = {"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":"stale_operation","status":"rejected"}
+doc_size = 174
+source = s.4.5 example rejected/all
+
+[doc.already_current.all]
+channel = status
+expect = ok
+payload = {"app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"already_current"}
+doc_size = 301
+source = s.4.5 example already_current/all
+
+[doc.progress.all]
+channel = status
+expect = ok
+payload = {"bytes":524288,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"progress","total":1084704}
+doc_size = 178
+source = s.4.5 example progress/all
+
+[doc.ota_receipt.final]
+channel = cmd
+expect = ok
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"applied","event_seq":2,"final":true,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+doc_size = 259
+source = s.4.5 example ota_receipt/final
+
+[doc.ota_receipt.staged]
+channel = cmd
+expect = ok
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":[1],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+doc_size = 284
+source = s.4.5 example ota_receipt/staged
+
+[doc.challenge.all]
+channel = grant
+expect = ok
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"msg":"challenge","node_id":"3c71bf","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+doc_size = 208
+source = s.4.5 example challenge/all
+
+# -- 2. Valid boundary cases -----------------------------------------------
+
+[ok.hello_idle_without_challenge]
+channel = hello
+expect = ok
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[ok.hello_absent_minimal]
+channel = hello
+expect = ok
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"executor":"absent","hello_seq":2,"journal":{"state":"absent"},"msg":"hello","node_id":"3c71bf","provisioned":false,"reason":"retry","reset_reason":"poweron","running":{"fw_build_hash":"nogit","fw_version":"0","img_state":"no_entry","slot":"ota_1"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+source = journal absent: no assoc, no mark; running identity omitted
+
+[ok.hello_unresolved_txn_pending_123]
+channel = hello
+expect = ok
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[1,2,3],"phase":"unresolved","problem":"journal_degraded","state":"unresolved"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[ok.hello_txn_confirmed_pending_empty]
+channel = hello
+expect = ok
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[],"phase":"confirmed","state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[ok.hello_degraded_txn]
+channel = hello
+expect = ok
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[2],"phase":"trial","state":"degraded"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[ok.hello_inconsistent_without_mark]
+channel = hello
+expect = ok
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"state":"inconsistent"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[ok.hello_inconsistent_with_mark]
+channel = hello
+expect = ok
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":9,"state":"inconsistent"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[ok.hello_integer_limits]
+channel = hello
+expect = ok
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","fence":"conflict","generation_ordinal":2147483647,"grant_rev":0,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":4294967295,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":2147483647,"executor":"test_fake","hello_seq":2147483647,"journal":{"op_seq_mark":0,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":2147483647,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":2147483647}
+source = pos31/u31/u32pos maxima, u31 zero; every supports.* is [1] (s.0.5 item 1)
+
+[ok.hello_u31_zero]
+channel = hello
+expect = ok
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":0,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":0}
+
+[ok.ota_worst_case]
+channel = cmd
+expect = ok
+payload = {"artifact_sha256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","cmd":"ota","command_id":"cmd_ffffffffffffffff","fingerprint":"bcec0b5d774835c1eef25d36ab282265c192c7ea431fc0ef80ec971be1df3551","firmware_target":"tttttttttttttttt","node_generation":"gen_ffffffffffffffffffffffffffffffff","op_seq":2147483647,"ota_v":1,"size":2147483647,"target_build_hash":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB","target_version":"VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV","url":"http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.local:65535/api/ota/artifacts/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.bin"}
+size = 644
+fingerprint_valid = true
+source = every field at its v1 maximum; url 163 B, host 63 B, port 65535. s.4.2.4 states 646 B, which counts ota_v at its 3-digit ver width; v1 requires ota_v = 1, so 644 B
+
+[ok.ota_ipv4_host_no_port]
+channel = cmd
+expect = ok
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://192.168.1.10/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+fingerprint_valid = true
+source = fingerprint excludes the host, so it is unchanged
+
+[ok.ota_schema_valid_wrong_fingerprint]
+channel = cmd
+expect = ok
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"0000000000000000000000000000000000000000000000000000000000000000","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+fingerprint_valid = false
+source = schema-valid; node step 3 refuses fingerprint_invalid
+
+[ok.ota_fingerprint_stale_after_field_change]
+channel = cmd
+expect = ok
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":6,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+fingerprint_valid = false
+
+[ok.failed_download_bytes_omitted]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"download","reason":"interrupted","status":"failed"}
+digest = 26f47c219b4e10972b623e6293d87d1a518ba3b16f4ea118c30fa304f6552680
+source = bytes omitted = unknown (s.4.5.7)
+
+[ok.failed_download_bytes_zero]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":0,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"download","reason":"http_error","status":"failed"}
+digest = 41c220047dfbfb4131bc5b55072ef697618b2d86d44f888db0a1623aa3616554
+source = download: 0 bytes written is a known count
+
+[ok.failed_switch]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":1084704,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"switch","reason":"switch_rejected","status":"failed"}
+digest = 549ac244a44d3d7e6c5ea5128099ecbd07d5359efbe9aa428a92a5604cee4187
+
+[ok.failed_verify_bytes_one]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":1,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"verify","reason":"checksum_mismatch","status":"failed"}
+digest = f406fc33a947fefbcdc320160b55f70c5aee5a5b3068f389e6c38ab7e739abbb
+source = verify/switch need positive bytes; equality to the bound size is a contextual check, not schema
+
+[ok.rolled_back_not_intact]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","boot_id":"c8e1f20a9b7d35460f1e2d3c4b5a6978","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","dest_img_state":"not_intact","event_seq":3,"fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":"rollback_unspecified","status":"rolled_back"}
+digest = 79b71e0bef335ec1dfdbcc73840dc16f6f466e73898ece29d624e3bb0f90b974
+
+[ok.grant_removed_with_ota_v]
+channel = grant
+expect = ok
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"grant_rev":13,"msg":"grant","node_id":"3c71bf","ota_v":1,"registration":"removed","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[ok.grant_active_quarantined_without_ota_v]
+channel = grant
+expect = ok
+payload = {"authority":"quarantined","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"generation_ordinal":3,"grant_rev":12,"msg":"grant","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","registration":"active","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[ok.progress_bytes_equal_total]
+channel = status
+expect = ok
+payload = {"bytes":1084704,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"progress","total":1084704}
+
+[ok.progress_bytes_zero]
+channel = status
+expect = ok
+payload = {"bytes":0,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"progress","total":1084704}
+
+[ok.receipt_final_conflict]
+channel = cmd
+expect = ok
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"conflict","event_seq":2,"final":true,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+
+[ok.receipt_staged_need_12]
+channel = cmd
+expect = ok
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":[1,2],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[ok.receipt_staged_event2_need1]
+channel = cmd
+expect = ok
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":2,"final":false,"need":[1],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[ok.authorize_window_limits]
+channel = cmd
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"authorized","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","install_within_s":86400,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","start_within_s":1}
+source = window_s domain 1...86400; the s.8.2 timer bounds are node policy, not schema
+
+[ok.baseline_operator_floor_zero]
+channel = grant
+expect = ok
+payload = {"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"expect_app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","expect_image_len":1055952,"expect_journal":"protocol_error","expect_slot":"ota_0","generation_ordinal":3,"grant_rev":12,"kind":"operator","msg":"baseline","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","op_seq_floor":0,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+# -- 3. Byte caps (s.4.2.4): checked before anything else -------------------
+
+[cap.cmd_768_is_parsed]
+channel = cmd
+expect = unknown_field
+field = zz_pad
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin","zz_pad":"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"}
+source = exactly the cap: parsed, then refused for the padding field
+
+[cap.cmd_769]
+channel = cmd
+expect = too_large
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin","zz_pad":"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"}
+
+[cap.grant_769]
+channel = grant
+expect = too_large
+payload = {"authority":"ok","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"generation_ordinal":3,"grant_rev":12,"msg":"grant","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","ota_v":1,"registration":"active","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"zz_pad":"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"}
+
+[cap.status_768_is_parsed]
+channel = status
+expect = unknown_field
+field = zz_pad
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted","zz_pad":"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"}
+
+[cap.status_769]
+channel = status
+expect = too_large
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted","zz_pad":"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"}
+
+[cap.hello_1536_is_parsed]
+channel = hello
+expect = unknown_field
+field = zz_pad
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22,"zz_pad":"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"}
+
+[cap.hello_1537]
+channel = hello
+expect = too_large
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22,"zz_pad":"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"}
+
+[cap.hello_bytes_on_status_channel]
+channel = status
+expect = too_large
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22,"zz_pad":"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"}
+source = the cap is the channel's: 1000 B is legal only on the hello channel
+
+[cap.noncanonical_but_oversized]
+channel = cmd
+expect = too_large
+payload_hex = 20202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020207b7d
+source = the cap is checked before the canonical form
+
+# -- 4. Noncanonical or malformed input (s.4.2.1) ---------------------------
+# Every one of these is refused as noncanonical, before any schema rule.
+
+[nc.pretty_printed]
+channel = status
+expect = noncanonical
+payload_hex = 7b0a202022636d64223a20226f7461222c0a2020226f74615f76223a20312c0a202022636f6d6d616e645f6964223a2022636d645f35613162326333643465356636303731222c0a2020226e6f64655f67656e65726174696f6e223a202267656e5f3763326539613431643035623338663665316132633364346235663630373138222c0a2020226f705f736571223a20352c0a202022737461747573223a20226163636570746564222c0a20202261646d697373696f6e5f6964223a202261646d5f3365356637613962316332643465366638303931613262336334643565366637222c0a2020226576656e745f736571223a20312c0a202022626f6f745f6964223a20223966326334653161376233643566363038316132623363346435653666373038222c0a20202261646d697373696f6e5f6e6f6e6365223a20223061396238633764366535663430333132613362346335643665376638303931220a7d
+
+[nc.space_after_colon]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd": "ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.space_after_comma]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota", "command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.leading_space]
+channel = status
+expect = noncanonical
+payload_hex = 207b2261646d697373696f6e5f6964223a2261646d5f3365356637613962316332643465366638303931613262336334643565366637222c2261646d697373696f6e5f6e6f6e6365223a223061396238633764366535663430333132613362346335643665376638303931222c22626f6f745f6964223a223966326334653161376233643566363038316132623363346435653666373038222c22636d64223a226f7461222c22636f6d6d616e645f6964223a22636d645f35613162326333643465356636303731222c226576656e745f736571223a312c226e6f64655f67656e65726174696f6e223a2267656e5f3763326539613431643035623338663665316132633364346235663630373138222c226f705f736571223a352c226f74615f76223a312c22737461747573223a226163636570746564227d
+
+[nc.trailing_newline]
+channel = status
+expect = noncanonical
+payload_hex = 7b2261646d697373696f6e5f6964223a2261646d5f3365356637613962316332643465366638303931613262336334643565366637222c2261646d697373696f6e5f6e6f6e6365223a223061396238633764366535663430333132613362346335643665376638303931222c22626f6f745f6964223a223966326334653161376233643566363038316132623363346435653666373038222c22636d64223a226f7461222c22636f6d6d616e645f6964223a22636d645f35613162326333643465356636303731222c226576656e745f736571223a312c226e6f64655f67656e65726174696f6e223a2267656e5f3763326539613431643035623338663665316132633364346235663630373138222c226f705f736571223a352c226f74615f76223a312c22737461747573223a226163636570746564227d0a
+
+[nc.trailing_garbage]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}x
+
+[nc.two_objects]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}{}
+
+[nc.truncated]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"
+
+[nc.truncated_in_string]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f809
+
+[nc.empty]
+channel = status
+expect = noncanonical
+payload_hex =
+
+[nc.top_level_array]
+channel = status
+expect = noncanonical
+payload = [1]
+
+[nc.top_level_string]
+channel = status
+expect = noncanonical
+payload = "ota"
+
+[nc.top_level_integer]
+channel = status
+expect = noncanonical
+payload = 5
+
+[nc.unsorted_keys]
+channel = status
+expect = noncanonical
+payload = {"admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.duplicate_key_same_value]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.duplicate_key_other_value]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"op_seq":6,"ota_v":1,"status":"accepted"}
+
+[nc.unsorted_nested_keys]
+channel = hello
+expect = noncanonical
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","config_version":1793600000},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[nc.escape_unicode]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"\u006fta","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.escape_solidus]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ot\/a","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.escape_quote]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"o\"ta","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.leading_zero]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":05,"ota_v":1,"status":"accepted"}
+
+[nc.negative]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":-5,"ota_v":1,"status":"accepted"}
+
+[nc.minus_zero]
+channel = status
+expect = noncanonical
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":-0,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"admission","reason":"not_authorized","status":"failed"}
+
+[nc.plus_sign]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":+5,"ota_v":1,"status":"accepted"}
+
+[nc.fraction]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5.0,"ota_v":1,"status":"accepted"}
+
+[nc.exponent]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5e0,"ota_v":1,"status":"accepted"}
+
+[nc.null]
+channel = status
+expect = noncanonical
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":null,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"admission","reason":"not_authorized","status":"failed"}
+
+[nc.true_capitalised]
+channel = cmd
+expect = noncanonical
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"applied","event_seq":2,"final":True,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+
+[nc.single_quotes]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708",'cmd':'ota',"command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.unquoted_key]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708",cmd:"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[nc.nesting_depth_3]
+channel = hello
+expect = noncanonical
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":{"x":1},"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[nc.array_of_strings]
+channel = cmd
+expect = noncanonical
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":["1"],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[nc.array_of_arrays]
+channel = cmd
+expect = noncanonical
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":[[1]],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[nc.array_of_booleans]
+channel = cmd
+expect = noncanonical
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":[true],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[nc.array_trailing_comma]
+channel = cmd
+expect = noncanonical
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":[1,],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[nc.object_trailing_comma]
+channel = status
+expect = noncanonical
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted",}
+
+[nc.non_ascii_utf8]
+channel = status
+expect = noncanonical
+payload_hex = 7b2261646d697373696f6e5f6964223a2261646d5f3365356637613962316332643465366638303931613262336334643565366637222c2261646d697373696f6e5f6e6f6e6365223a223061396238633764366535663430333132613362346335643665376638303931222c22626f6f745f6964223a223966326334653161376233643566363038316132623363346435653666373038222c22636d64223a226f74c3a9222c22636f6d6d616e645f6964223a22636d645f35613162326333643465356636303731222c226576656e745f736571223a312c226e6f64655f67656e65726174696f6e223a2267656e5f3763326539613431643035623338663665316132633364346235663630373138222c226f705f736571223a352c226f74615f76223a312c22737461747573223a226163636570746564227d
+
+[nc.control_char_tab]
+channel = status
+expect = noncanonical
+payload_hex = 7b2261646d697373696f6e5f6964223a2261646d5f3365356637613962316332643465366638303931613262336334643565366637222c2261646d697373696f6e5f6e6f6e6365223a223061396238633764366535663430333132613362346335643665376638303931222c22626f6f745f6964223a223966326334653161376233643566363038316132623363346435653666373038222c22636d64223a226f740961222c22636f6d6d616e645f6964223a22636d645f35613162326333643465356636303731222c226576656e745f736571223a312c226e6f64655f67656e65726174696f6e223a2267656e5f3763326539613431643035623338663665316132633364346235663630373138222c226f705f736571223a352c226f74615f76223a312c22737461747573223a226163636570746564227d
+
+[nc.byte_0x7f]
+channel = status
+expect = noncanonical
+payload_hex = 7b2261646d697373696f6e5f6964223a2261646d5f3365356637613962316332643465366638303931613262336334643565366637222c2261646d697373696f6e5f6e6f6e6365223a223061396238633764366535663430333132613362346335643665376638303931222c22626f6f745f6964223a223966326334653161376233643566363038316132623363346435653666373038222c22636d64223a226f747f61222c22636f6d6d616e645f6964223a22636d645f35613162326333643465356636303731222c226576656e745f736571223a312c226e6f64655f67656e65726174696f6e223a2267656e5f3763326539613431643035623338663665316132633364346235663630373138222c226f705f736571223a352c226f74615f76223a312c22737461747573223a226163636570746564227d
+
+[nc.utf8_bom]
+channel = status
+expect = noncanonical
+payload_hex = efbbbf7b2261646d697373696f6e5f6964223a2261646d5f3365356637613962316332643465366638303931613262336334643565366637222c2261646d697373696f6e5f6e6f6e6365223a223061396238633764366535663430333132613362346335643665376638303931222c22626f6f745f6964223a223966326334653161376233643566363038316132623363346435653666373038222c22636d64223a226f7461222c22636f6d6d616e645f6964223a22636d645f35613162326333643465356636303731222c226576656e745f736571223a312c226e6f64655f67656e65726174696f6e223a2267656e5f3763326539613431643035623338663665316132633364346235663630373138222c226f705f736571223a352c226f74615f76223a312c22737461747573223a226163636570746564227d
+
+[nc.nul_byte]
+channel = status
+expect = noncanonical
+payload_hex = 7b2261646d697373696f6e5f6964223a2261646d5f3365356637613962316332643465366638303931613262336334643565366637222c2261646d697373696f6e5f6e6f6e6365223a223061396238633764366535663430333132613362346335643665376638303931222c22626f6f745f6964223a223966326334653161376233643566363038316132623363346435653666373038222c22636d64223a226f7461222c22636f6d6d616e645f6964223a22636d645f35613162326333643465356636303731222c226576656e745f736571223a312c226e6f64655f67656e65726174696f6e223a2267656e5f3763326539613431643035623338663665316132633364346235663630373138222c226f705f736571223a352c226f74615f76223a312c22737461747573223a22616363657074656422007d
+
+# -- 5. Unknown message kind or wrong channel ------------------------------
+# field names the discriminator.
+
+[msg.hello_unknown_msg]
+channel = hello
+expect = unknown_message
+field = msg
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hullo","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[msg.grant_msg_missing]
+channel = grant
+expect = unknown_message
+field = msg
+payload = {"authority":"ok","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","ota_v":1,"registration":"active","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[msg.grant_msg_not_string]
+channel = grant
+expect = unknown_message
+field = msg
+payload = {"authority":"ok","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"generation_ordinal":3,"grant_rev":12,"msg":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","ota_v":1,"registration":"active","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[msg.hello_on_grant_channel]
+channel = grant
+expect = unknown_message
+field = msg
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"executor":"absent","hello_seq":2,"journal":{"state":"absent"},"msg":"hello","node_id":"3c71bf","provisioned":false,"reason":"retry","reset_reason":"poweron","running":{"fw_build_hash":"nogit","fw_version":"0","img_state":"no_entry","slot":"ota_1"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+source = a hello small enough for the grant channel cap
+
+[cap.hello_on_grant_channel]
+channel = grant
+expect = too_large
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+source = 873 B > 768 B: the cap is checked before the message kind
+
+[msg.grant_on_hello_channel]
+channel = hello
+expect = unknown_message
+field = msg
+payload = {"authority":"ok","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"generation_ordinal":3,"grant_rev":12,"msg":"grant","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","ota_v":1,"registration":"active","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[msg.ota_on_status_channel]
+channel = status
+expect = unknown_message
+field = status
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[msg.status_unknown]
+channel = status
+expect = unknown_message
+field = status
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"installing"}
+
+[msg.status_cmd_not_ota]
+channel = status
+expect = unknown_message
+field = cmd
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"config","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[msg.status_cmd_missing]
+channel = status
+expect = unknown_message
+field = cmd
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[msg.cmd_unknown]
+channel = cmd
+expect = unknown_message
+field = cmd
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota_install","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[msg.event_on_cmd_channel]
+channel = cmd
+expect = unknown_field
+field = admission_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[msg.authorize_on_status_channel]
+channel = status
+expect = unknown_message
+field = cmd
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"authorized","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","install_within_s":780,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","start_within_s":60}
+
+[msg.h3b_legacy_ota_shape]
+channel = cmd
+expect = missing_field
+field = ota_v
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+source = H3-B payload without ota_v: not v1 (s.4.5.12)
+
+# -- 6. Unknown fields and fields of another variant -----------------------
+
+[uf.extra_top_level]
+channel = status
+expect = unknown_field
+field = zzz
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted","zzz":1}
+
+[uf.empty_key]
+channel = status
+expect = unknown_field
+field =
+payload = {"":1,"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[uf.failed_admission_with_admission_id]
+channel = status
+expect = unknown_field
+field = admission_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":0,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"admission","reason":"not_authorized","status":"failed"}
+
+[uf.hello_idle_with_txn_field]
+channel = hello
+expect = unknown_field
+field = journal.op_seq
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq":5,"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[uf.grant_other_with_authority]
+channel = grant
+expect = unknown_field
+field = authority
+payload = {"authority":"ok","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"grant_rev":0,"msg":"grant","node_id":"3c71bf","registration":"unknown","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[uf.authorize_refused_with_admission_id]
+channel = cmd
+expect = unknown_field
+field = admission_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"refused","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":"gate_closed","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f"}
+
+[uf.authorize_authorized_with_reason]
+channel = cmd
+expect = unknown_field
+field = reason
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"authorized","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","install_within_s":780,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":"gate_closed","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","start_within_s":60}
+
+[uf.receipt_final_with_need]
+channel = cmd
+expect = unknown_field
+field = need
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"applied","event_seq":2,"final":true,"need":[1],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+
+[uf.nested_unknown]
+channel = hello
+expect = unknown_field
+field = running.extra
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","extra":1,"fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[uf.unknown_object]
+channel = status
+expect = unknown_field
+field = x
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted","x":{"a":1}}
+
+[uf.dotted_top_level_key]
+channel = hello
+expect = unknown_field
+field = cfg.node_generation
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg.node_generation":"x","challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[uf.dotted_top_level_key_value]
+channel = hello
+expect = unknown_field
+field = cfg.config_version
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg.config_version":1793600000,"cfg.node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+source = a flat key spelled like a nested path is not that field
+
+[uf.object_in_message_without_objects]
+channel = grant
+expect = unknown_field
+field = cfg
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"node_generation":"x"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"msg":"challenge","node_id":"3c71bf","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[bound.members_64_discriminator_last]
+channel = cmd
+expect = unknown_field
+field = a00
+payload = {"a00":0,"a01":0,"a02":0,"a03":0,"a04":0,"a05":0,"a06":0,"a07":0,"a08":0,"a09":0,"a10":0,"a11":0,"a12":0,"a13":0,"a14":0,"a15":0,"a16":0,"a17":0,"a18":0,"a19":0,"a20":0,"a21":0,"a22":0,"a23":0,"a24":0,"a25":0,"a26":0,"a27":0,"a28":0,"a29":0,"a30":0,"a31":0,"a32":0,"a33":0,"a34":0,"a35":0,"a36":0,"a37":0,"a38":0,"a39":0,"a40":0,"a41":0,"a42":0,"a43":0,"a44":0,"a45":0,"a46":0,"a47":0,"a48":0,"a49":0,"a50":0,"a51":0,"a52":0,"a53":0,"a54":0,"a55":0,"a56":0,"a57":0,"a58":0,"a59":0,"a60":0,"a61":0,"a62":0,"cmd":"ota"}
+source = 64 members: all stored; the first unknown is named
+
+[bound.members_65_discriminator_beyond_64]
+channel = cmd
+expect = unknown_field
+field =
+payload = {"a00":0,"a01":0,"a02":0,"a03":0,"a04":0,"a05":0,"a06":0,"a07":0,"a08":0,"a09":0,"a10":0,"a11":0,"a12":0,"a13":0,"a14":0,"a15":0,"a16":0,"a17":0,"a18":0,"a19":0,"a20":0,"a21":0,"a22":0,"a23":0,"a24":0,"a25":0,"a26":0,"a27":0,"a28":0,"a29":0,"a30":0,"a31":0,"a32":0,"a33":0,"a34":0,"a35":0,"a36":0,"a37":0,"a38":0,"a39":0,"a40":0,"a41":0,"a42":0,"a43":0,"a44":0,"a45":0,"a46":0,"a47":0,"a48":0,"a49":0,"a50":0,"a51":0,"a52":0,"a53":0,"a54":0,"a55":0,"a56":0,"a57":0,"a58":0,"a59":0,"a60":0,"a61":0,"a62":0,"a63":0,"cmd":"ota"}
+source = 65 members, cmd the 65th: refused before the discriminator is looked for
+
+[bound.members_65_discriminator_first]
+channel = cmd
+expect = unknown_field
+field =
+payload = {"cmd":"ota","x00":0,"x01":0,"x02":0,"x03":0,"x04":0,"x05":0,"x06":0,"x07":0,"x08":0,"x09":0,"x10":0,"x11":0,"x12":0,"x13":0,"x14":0,"x15":0,"x16":0,"x17":0,"x18":0,"x19":0,"x20":0,"x21":0,"x22":0,"x23":0,"x24":0,"x25":0,"x26":0,"x27":0,"x28":0,"x29":0,"x30":0,"x31":0,"x32":0,"x33":0,"x34":0,"x35":0,"x36":0,"x37":0,"x38":0,"x39":0,"x40":0,"x41":0,"x42":0,"x43":0,"x44":0,"x45":0,"x46":0,"x47":0,"x48":0,"x49":0,"x50":0,"x51":0,"x52":0,"x53":0,"x54":0,"x55":0,"x56":0,"x57":0,"x58":0,"x59":0,"x60":0,"x61":0,"x62":0,"x63":0}
+
+[bound.members_65_no_discriminator]
+channel = cmd
+expect = unknown_field
+field =
+payload = {"a00":0,"a01":0,"a02":0,"a03":0,"a04":0,"a05":0,"a06":0,"a07":0,"a08":0,"a09":0,"a10":0,"a11":0,"a12":0,"a13":0,"a14":0,"a15":0,"a16":0,"a17":0,"a18":0,"a19":0,"a20":0,"a21":0,"a22":0,"a23":0,"a24":0,"a25":0,"a26":0,"a27":0,"a28":0,"a29":0,"a30":0,"a31":0,"a32":0,"a33":0,"a34":0,"a35":0,"a36":0,"a37":0,"a38":0,"a39":0,"a40":0,"a41":0,"a42":0,"a43":0,"a44":0,"a45":0,"a46":0,"a47":0,"a48":0,"a49":0,"a50":0,"a51":0,"a52":0,"a53":0,"a54":0,"a55":0,"a56":0,"a57":0,"a58":0,"a59":0,"a60":0,"a61":0,"a62":0,"a63":0,"a64":0}
+
+[bound.members_65_status_beyond_64]
+channel = status
+expect = unknown_field
+field =
+payload = {"cmd":"ota","r00":0,"r01":0,"r02":0,"r03":0,"r04":0,"r05":0,"r06":0,"r07":0,"r08":0,"r09":0,"r10":0,"r11":0,"r12":0,"r13":0,"r14":0,"r15":0,"r16":0,"r17":0,"r18":0,"r19":0,"r20":0,"r21":0,"r22":0,"r23":0,"r24":0,"r25":0,"r26":0,"r27":0,"r28":0,"r29":0,"r30":0,"r31":0,"r32":0,"r33":0,"r34":0,"r35":0,"r36":0,"r37":0,"r38":0,"r39":0,"r40":0,"r41":0,"r42":0,"r43":0,"r44":0,"r45":0,"r46":0,"r47":0,"r48":0,"r49":0,"r50":0,"r51":0,"r52":0,"r53":0,"r54":0,"r55":0,"r56":0,"r57":0,"r58":0,"r59":0,"r60":0,"r61":0,"r62":0,"status":"progress"}
+
+[bound.members_nested_overflow]
+channel = hello
+expect = unknown_field
+field =
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","q00":0,"q01":0,"q02":0,"q03":0,"q04":0,"q05":0,"q06":0,"q07":0,"q08":0,"q09":0,"q10":0,"q11":0,"q12":0,"q13":0,"q14":0,"q15":0,"q16":0,"q17":0,"q18":0,"q19":0,"q20":0,"q21":0,"q22":0,"q23":0,"q24":0,"q25":0,"q26":0,"q27":0,"q28":0,"q29":0,"q30":0,"q31":0,"q32":0,"q33":0,"q34":0,"q35":0,"q36":0,"q37":0,"q38":0,"q39":0,"slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[bound.unknown_key_47]
+channel = status
+expect = unknown_field
+field = zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted","zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz":1}
+
+[bound.unknown_key_48_truncated]
+channel = status
+expect = unknown_field
+field = zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted","zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz":1}
+
+[bound.unknown_key_60_truncated]
+channel = status
+expect = unknown_field
+field = zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted","zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz":1}
+
+[bound.nested_unknown_key_truncated]
+channel = hello
+expect = unknown_field
+field = running.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0","wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww":1},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+# -- 7. Missing required fields (reported in contract table order) ---------
+
+[mf.accepted_boot_id]
+channel = status
+expect = missing_field
+field = boot_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[mf.accepted_two_missing_first_in_table_order]
+channel = status
+expect = missing_field
+field = ota_v
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"status":"accepted"}
+
+[mf.hello_supports_ota]
+channel = hello
+expect = missing_field
+field = supports.ota
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"session":[1]},"uptime_s":22}
+
+[mf.hello_no_supports_object]
+channel = hello
+expect = missing_field
+field = supports.session
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"uptime_s":22}
+
+[mf.hello_txn_pending]
+channel = hello
+expect = missing_field
+field = journal.pending
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"phase":"admit_requested","state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[mf.grant_active_authority]
+channel = grant
+expect = missing_field
+field = authority
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"generation_ordinal":3,"grant_rev":12,"msg":"grant","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","ota_v":1,"registration":"active","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[mf.authorize_refused_reason]
+channel = cmd
+expect = missing_field
+field = reason
+payload = {"admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"refused","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f"}
+
+[mf.receipt_staged_need]
+channel = cmd
+expect = missing_field
+field = need
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[mf.failed_post_admission_id]
+channel = status
+expect = missing_field
+field = admission_id
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":1084704,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"verify","reason":"checksum_mismatch","status":"failed"}
+
+[mf.ota_fingerprint]
+channel = cmd
+expect = missing_field
+field = fingerprint
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[mf.baseline_expect_image_len]
+channel = grant
+expect = missing_field
+field = expect_image_len
+payload = {"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"expect_app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","expect_journal":"absent","expect_slot":"ota_0","generation_ordinal":3,"grant_rev":12,"kind":"automatic","msg":"baseline","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","op_seq_floor":4,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+# -- 8. Exact types: nothing is coerced ------------------------------------
+
+[wt.bool_for_integer]
+channel = status
+expect = wrong_type
+field = op_seq
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":true,"ota_v":1,"status":"accepted"}
+
+[wt.integer_for_bool]
+channel = cmd
+expect = wrong_type
+field = final
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"applied","event_seq":2,"final":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+
+[wt.string_for_integer]
+channel = status
+expect = wrong_type
+field = op_seq
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":"5","ota_v":1,"status":"accepted"}
+
+[wt.integer_for_string]
+channel = status
+expect = wrong_type
+field = command_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":5,"event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[wt.object_for_string]
+channel = status
+expect = wrong_type
+field = boot_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":{"a":1},"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[wt.scalar_for_object]
+channel = hello
+expect = wrong_type
+field = running
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[wt.array_for_string]
+channel = status
+expect = wrong_type
+field = slot
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":[1],"status":"installed"}
+
+[wt.string_for_array]
+channel = hello
+expect = wrong_type
+field = supports.session
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":"1"},"uptime_s":22}
+
+[wt.integer_for_array]
+channel = cmd
+expect = wrong_type
+field = need
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[wt.event_seq_string]
+channel = status
+expect = wrong_type
+field = event_seq
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":"1","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[wt.version_string]
+channel = status
+expect = wrong_type
+field = ota_v
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":"1","status":"accepted"}
+
+[wt.version_bool]
+channel = hello
+expect = wrong_type
+field = session_v
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":true,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[wt.const_string_as_integer]
+channel = status
+expect = wrong_type
+field = img_state
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"41d7a9c3e5b2f8060a1b2c3d4e5f6071","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"img_state":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reset_reason":"sw","status":"confirmed"}
+
+[wt.bool_for_string_token]
+channel = status
+expect = wrong_type
+field = reason
+payload = {"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":false,"status":"rejected"}
+
+# -- 9. Protocol versions: only 1 is executable ----------------------------
+
+[ver.session_v_2]
+channel = hello
+expect = unsupported_version
+field = session_v
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":2,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[ver.session_v_0]
+channel = grant
+expect = unsupported_version
+field = session_v
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"msg":"challenge","node_id":"3c71bf","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":0}
+
+[ver.ota_v_2]
+channel = cmd
+expect = unsupported_version
+field = ota_v
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":2,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[ver.ota_v_255]
+channel = status
+expect = unsupported_version
+field = ota_v
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":255,"status":"accepted"}
+
+[ver.ota_v_huge]
+channel = cmd
+expect = unsupported_version
+field = ota_v
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"applied","event_seq":2,"final":true,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":99999999999999999999,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+
+[ver.grant_ota_v_2]
+channel = grant
+expect = unsupported_version
+field = ota_v
+payload = {"authority":"ok","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"generation_ordinal":3,"grant_rev":12,"msg":"grant","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","ota_v":2,"registration":"active","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+# -- 10. Value domains (s.4.2.3) --------------------------------------------
+
+[dom.hex128_all_zero]
+channel = status
+expect = bad_value
+field = boot_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"00000000000000000000000000000000","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.hex128_uppercase]
+channel = status
+expect = bad_value
+field = boot_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9F2C4E1A7B3D5F6081A2B3C4D5E6F708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.hex128_31_chars]
+channel = status
+expect = bad_value
+field = boot_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f70","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.hex128_33_chars]
+channel = status
+expect = bad_value
+field = boot_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f7080","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.hex128_non_hex]
+channel = status
+expect = bad_value
+field = boot_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f70g","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.gen_id_no_prefix]
+channel = status
+expect = bad_value
+field = node_generation
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.gen_id_all_zero]
+channel = status
+expect = bad_value
+field = node_generation
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_00000000000000000000000000000000","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.gen_id_wrong_prefix]
+channel = status
+expect = bad_value
+field = node_generation
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"bsl_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.adm_id_wrong_prefix]
+channel = status
+expect = bad_value
+field = admission_id
+payload = {"admission_id":"gen_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.bsl_id_all_zero]
+channel = grant
+expect = bad_value
+field = baseline_id
+payload = {"baseline_id":"bsl_00000000000000000000000000000000","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"expect_app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","expect_image_len":1055952,"expect_journal":"absent","expect_slot":"ota_0","generation_ordinal":3,"grant_rev":12,"kind":"automatic","msg":"baseline","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","node_id":"3c71bf","op_seq_floor":4,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[dom.cmd_id_all_zero]
+channel = status
+expect = bad_value
+field = command_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_0000000000000000","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.cmd_id_17_hex]
+channel = status
+expect = bad_value
+field = command_id
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f60712","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.node_id_uppercase]
+channel = grant
+expect = bad_value
+field = node_id
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"msg":"challenge","node_id":"3C71BF","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[dom.node_id_5_chars]
+channel = grant
+expect = bad_value
+field = node_id
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"msg":"challenge","node_id":"3c71b","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[dom.sha256_63_chars]
+channel = status
+expect = bad_value
+field = app_sha256
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f70819","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+
+[ok.sha256_all_zero_is_in_domain]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"0000000000000000000000000000000000000000000000000000000000000000","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+source = sha256 has no non-zero rule (s.4.2.3)
+digest = 20796c0c60b368e4dd3430e85adb93b659ad30373f5a64c11f93318cff2704b8
+
+[dom.pos31_zero]
+channel = status
+expect = bad_value
+field = op_seq
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":0,"ota_v":1,"status":"accepted"}
+
+[dom.pos31_2pow31]
+channel = status
+expect = bad_value
+field = op_seq
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":2147483648,"ota_v":1,"status":"accepted"}
+
+[dom.u31_2pow31]
+channel = status
+expect = bad_value
+field = bytes
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":2147483648,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"verify","reason":"checksum_mismatch","status":"failed"}
+
+[dom.u32pos_zero]
+channel = hello
+expect = bad_value
+field = cfg.config_version
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":0,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.u32pos_2pow32]
+channel = hello
+expect = bad_value
+field = cfg.config_version
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":4294967296,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.integer_23_digits]
+channel = status
+expect = bad_value
+field = op_seq
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":1,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":99999999999999999999999,"ota_v":1,"status":"accepted"}
+
+[dom.event_seq_constant]
+channel = status
+expect = bad_value
+field = event_seq
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"accepted"}
+
+[dom.receipt_event_seq_4]
+channel = cmd
+expect = bad_value
+field = event_seq
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"applied","event_seq":4,"final":true,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+
+[dom.img_state_constant]
+channel = status
+expect = bad_value
+field = img_state
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"41d7a9c3e5b2f8060a1b2c3d4e5f6071","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"img_state":"pending_verify","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reset_reason":"sw","status":"confirmed"}
+
+[dom.window_zero]
+channel = cmd
+expect = bad_value
+field = start_within_s
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"authorized","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","install_within_s":780,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","start_within_s":0}
+
+[dom.window_86401]
+channel = cmd
+expect = bad_value
+field = install_within_s
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota_authorize","command_id":"cmd_5a1b2c3d4e5f6071","decision":"authorized","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","install_within_s":86401,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","start_within_s":60}
+
+[dom.version_label_33]
+channel = status
+expect = bad_value
+field = fw_version
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"111111111111111111111111111111111","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+
+[dom.version_label_empty]
+channel = status
+expect = bad_value
+field = fw_version
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+
+[dom.version_label_bad_first]
+channel = status
+expect = bad_value
+field = fw_version
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"-0.2.0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+
+[dom.version_label_bad_char]
+channel = status
+expect = bad_value
+field = fw_version
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"0.2~0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+
+[dom.version_label_space]
+channel = status
+expect = bad_value
+field = fw_version
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"0.2 0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+
+[ok.labels_at_maximum]
+channel = status
+expect = ok
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ","fw_version":"9a._+-a._+-a._+-a._+-a._+-a._+-z","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+digest = 4a7a5ecd37e95b78e9989f9d88625a45dc3d02993fdcc9cd0317a0efd0541e14
+
+[dom.build_label_41]
+channel = status
+expect = bad_value
+field = fw_build_hash
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","fw_version":"0.2.0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_1","status":"installed"}
+
+[dom.target_uppercase]
+channel = cmd
+expect = bad_value
+field = firmware_target
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"ESP32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[dom.target_17]
+channel = cmd
+expect = bad_value
+field = firmware_target
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"eeeeeeeeeeeeeeeee","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[dom.target_hyphen]
+channel = cmd
+expect = bad_value
+field = firmware_target
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp-32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[dom.slot_ota_2]
+channel = status
+expect = bad_value
+field = slot
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":2,"fw_build_hash":"4be1c7d","fw_version":"0.2.0","image_len":1084704,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"slot":"ota_2","status":"installed"}
+
+[dom.slot_factory]
+channel = status
+expect = bad_value
+field = dest_slot
+payload = {"admission_nonce":"0a9b8c7d6e5f40312a3b4c5d6e7f8091","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","dest_slot":"factory","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","source_app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","source_fw_build_hash":"859c94d","source_fw_version":"0.1.0","source_image_len":1055952,"source_slot":"ota_0","status":"admission_request"}
+
+[dom.token_unknown]
+channel = status
+expect = bad_value
+field = reason
+payload = {"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":"stale","status":"rejected"}
+
+[dom.token_case]
+channel = hello
+expect = bad_value
+field = running.img_state
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"Valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.token_from_other_set]
+channel = status
+expect = bad_value
+field = reason
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","boot_id":"c8e1f20a9b7d35460f1e2d3c4b5a6978","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","dest_img_state":"aborted","event_seq":3,"fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"reason":"checksum_mismatch","status":"rolled_back"}
+
+[wt.string_for_bool]
+channel = hello
+expect = wrong_type
+field = provisioned
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":"true","reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_empty]
+channel = hello
+expect = bad_value
+field = supports.session
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[]},"uptime_s":22}
+
+[dom.ver_set_unsorted]
+channel = hello
+expect = bad_value
+field = supports.ota
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[2,1],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_duplicate]
+channel = hello
+expect = bad_value
+field = supports.ota
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1,1],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_five]
+channel = hello
+expect = bad_value
+field = supports.ota
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1,2,3,4,5],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_zero]
+channel = hello
+expect = bad_value
+field = supports.journal_r
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[0,1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_256]
+channel = hello
+expect = bad_value
+field = supports.journal_w
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1,256],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_huge_element]
+channel = hello
+expect = bad_value
+field = supports.journal_w
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1,99999999999999999999],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_only_2]
+channel = hello
+expect = bad_value
+field = supports.ota
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[2],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_12]
+channel = hello
+expect = bad_value
+field = supports.ota
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1,2],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_four_to_255]
+channel = hello
+expect = bad_value
+field = supports.session
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1,2,3,255]},"uptime_s":22}
+
+[dom.ver_set_journal_r_12]
+channel = hello
+expect = bad_value
+field = supports.journal_r
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1,2],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.ver_set_journal_w_255]
+channel = hello
+expect = bad_value
+field = supports.journal_w
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[255],"ota":[1],"session":[1]},"uptime_s":22}
+
+[dom.seq_set0_four]
+channel = hello
+expect = bad_value
+field = journal.pending
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[1,2,3,3],"phase":"confirmed","state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[dom.seq_set0_zero]
+channel = hello
+expect = bad_value
+field = journal.pending
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[0],"phase":"confirmed","state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[dom.seq_set0_four_value]
+channel = hello
+expect = bad_value
+field = journal.pending
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[4],"phase":"confirmed","state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[dom.seq_set1_empty]
+channel = cmd
+expect = bad_value
+field = need
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":[],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[dom.seq_set1_unsorted]
+channel = cmd
+expect = bad_value
+field = need
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":[2,1],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[dom.empty_nested_object]
+channel = hello
+expect = bad_value
+field = cfg
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[url.https]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"https://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.no_scheme]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.query]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin?x=1"}
+
+[url.fragment]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin#a"}
+
+[url.userinfo]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://user@nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.port_zero]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:0/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.port_leading_zero]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:08000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.port_65536]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:65536/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.port_empty]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.host_uppercase]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://NodeGarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.host_64]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.host_empty]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http:///api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.host_label_leading_hyphen]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://-nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.host_label_trailing_hyphen]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden-.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.host_empty_label]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden..local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.host_trailing_dot]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local.:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.host_underscore]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://node_garden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.ipv4_octet_256]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://192.168.1.256:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.ipv4_leading_zero]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://192.168.01.1:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.ipv4_three_octets]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://192.168.1:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.ipv4_five_octets]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://1.2.3.4.5:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.path_wrong_prefix]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifact/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[url.path_sha_uppercase]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6F0C2A7D9E1B4C3A8D5F6E7A0B1C2D3E4F5A6B7C8D9E0F1A2B3C4D5E6F708192.bin"}
+
+[url.path_sha_short]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f70819.bin"}
+
+[url.path_wrong_suffix]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.img"}
+
+[url.path_missing]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000"}
+
+[url.path_extra_segment]
+channel = cmd
+expect = bad_value
+field = url
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://nodegarden.local:8000/x/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+
+[ok.url_host_digits_and_letters]
+channel = cmd
+expect = ok
+payload = {"artifact_sha256":"6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","fingerprint":"63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e","firmware_target":"esp32","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"size":1084704,"target_build_hash":"4be1c7d","target_version":"0.2.0","url":"http://10.0.0.1a/api/ota/artifacts/6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192.bin"}
+fingerprint_valid = true
+source = not only digits and dots, so DNS labels (interpretation, see codec)
+
+# -- 11. Cross-field rules (field = rule id) -------------------------------
+# hello: s.4.5.1 conditional rules and variants; grant: s.4.5.2/s.5.2; failed: s.4.2.3, s.4.5.7;
+# progress: s.4.5.8; ota_receipt: s.4.5.9.
+
+[rule.hello_cfg_half]
+channel = hello
+expect = bad_value
+field = hello.cfg_pair
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_assoc_incomplete]
+channel = hello
+expect = bad_value
+field = hello.assoc
+payload = {"assoc":{"generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_assoc_only_fence]
+channel = hello
+expect = bad_value
+field = hello.assoc
+payload = {"assoc":{"fence":"regressed"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_assoc_for_absent_journal]
+channel = hello
+expect = bad_value
+field = hello.assoc
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"state":"absent"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_running_identity_half]
+channel = hello
+expect = bad_value
+field = hello.running_identity
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_mark_missing_idle]
+channel = hello
+expect = bad_value
+field = hello.op_seq_mark
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_mark_for_absent]
+channel = hello
+expect = bad_value
+field = hello.op_seq_mark
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"absent"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_mark_for_read_error]
+channel = hello
+expect = bad_value
+field = hello.op_seq_mark
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"read_error"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_mark_missing_conflict]
+channel = hello
+expect = bad_value
+field = hello.op_seq_mark
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"state":"conflict"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[ok.hello_conflict_with_mark]
+channel = hello
+expect = ok
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":7,"state":"conflict"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_problem_missing]
+channel = hello
+expect = bad_value
+field = hello.problem
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[],"phase":"unresolved","state":"unresolved"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[rule.hello_problem_when_idle]
+channel = hello
+expect = bad_value
+field = hello.problem
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"problem":"unclassified","state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_txn_fields_in_idle_state]
+channel = hello
+expect = bad_value
+field = hello.txn_state
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[],"phase":"admit_requested","state":"idle"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[rule.hello_active_without_txn]
+channel = hello
+expect = bad_value
+field = hello.txn_state
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":2,"journal":{"op_seq_mark":4,"state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"retry","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":22}
+
+[rule.hello_active_phase_unresolved]
+channel = hello
+expect = bad_value
+field = hello.phase_state
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[],"phase":"unresolved","state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[rule.hello_unresolved_phase_trial]
+channel = hello
+expect = bad_value
+field = hello.phase_state
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[],"phase":"trial","problem":"unclassified","state":"unresolved"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[rule.hello_pending_in_admit_requested]
+channel = hello
+expect = bad_value
+field = hello.pending_admit
+payload = {"assoc":{"baseline_id":"bsl_1a2b3c4d5e6f708192a3b4c5d6e7f809","generation_ordinal":3,"grant_rev":12,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cfg":{"config_version":1793600000,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718"},"challenge":"e3b0c44298fc1c149afbf4c8996fb924","conn_seq":1,"executor":"test_fake","hello_seq":3,"journal":{"command_id":"cmd_5a1b2c3d4e5f6071","op_seq":5,"op_seq_mark":5,"pending":[1],"phase":"admit_requested","state":"active"},"msg":"hello","node_id":"3c71bf","provisioned":true,"reason":"refresh","reset_reason":"poweron","running":{"app_sha256":"a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b","fw_build_hash":"859c94d","fw_version":"0.1.0","image_len":1055952,"img_state":"valid","slot":"ota_0"},"session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1,"supports":{"journal_r":[1],"journal_w":[1],"ota":[1],"session":[1]},"uptime_s":341}
+
+[rule.grant_unknown_nonzero_rev]
+channel = grant
+expect = bad_value
+field = grant.unknown_stateless
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"grant_rev":1,"msg":"grant","node_id":"3c71bf","registration":"unknown","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[rule.grant_unknown_with_ota_v]
+channel = grant
+expect = bad_value
+field = grant.unknown_stateless
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","conn_seq":1,"grant_rev":0,"msg":"grant","node_id":"3c71bf","ota_v":1,"registration":"unknown","session_nonce":"5d1f0c9e8a7b6c5d4e3f2a1b0c9d8e7f","session_v":1}
+
+[rule.failed_reason_wrong_phase]
+channel = status
+expect = bad_value
+field = failed.reason_phase
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":1084704,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"verify","reason":"http_error","status":"failed"}
+
+[rule.failed_admission_reason_post_phase]
+channel = status
+expect = bad_value
+field = failed.reason_phase
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":0,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"admission","reason":"checksum_mismatch","status":"failed"}
+
+[rule.failed_admission_bytes_missing]
+channel = status
+expect = bad_value
+field = failed.admission_bytes
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"admission","reason":"not_authorized","status":"failed"}
+
+[rule.failed_admission_bytes_nonzero]
+channel = status
+expect = bad_value
+field = failed.admission_bytes
+payload = {"boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":5,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"admission","reason":"not_authorized","status":"failed"}
+
+[rule.failed_verify_bytes_omitted]
+channel = status
+expect = bad_value
+field = failed.image_bytes
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"verify","reason":"checksum_mismatch","status":"failed"}
+
+[rule.failed_verify_bytes_zero]
+channel = status
+expect = bad_value
+field = failed.image_bytes
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":0,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"verify","reason":"checksum_mismatch","status":"failed"}
+
+[rule.failed_switch_bytes_omitted]
+channel = status
+expect = bad_value
+field = failed.image_bytes
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"switch","reason":"switch_rejected","status":"failed"}
+
+[rule.failed_switch_bytes_zero]
+channel = status
+expect = bad_value
+field = failed.image_bytes
+payload = {"admission_id":"adm_3e5f7a9b1c2d4e6f8091a2b3c4d5e6f7","boot_id":"9f2c4e1a7b3d5f6081a2b3c4d5e6f708","bytes":0,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","event_seq":3,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"phase":"switch","reason":"switch_rejected","status":"failed"}
+
+[rule.progress_bytes_over_total]
+channel = status
+expect = bad_value
+field = progress.bytes_total
+payload = {"bytes":1084705,"cmd":"ota","command_id":"cmd_5a1b2c3d4e5f6071","node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","op_seq":5,"ota_v":1,"status":"progress","total":1084704}
+
+[rule.receipt_final_awaiting]
+channel = cmd
+expect = bad_value
+field = receipt.disposition
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":2,"final":true,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+
+[rule.receipt_staged_applied]
+channel = cmd
+expect = bad_value
+field = receipt.disposition
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"applied","event_seq":3,"final":false,"need":[1],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[rule.receipt_final_false_no_need]
+channel = cmd
+expect = missing_field
+field = need
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"applied","event_seq":2,"final":false,"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"f54e90036210adc0aa4ac529f60fc1e79c0131f0ef3f2829e3d3299a11f1d34c"}
+
+[rule.receipt_need_self]
+channel = cmd
+expect = bad_value
+field = receipt.need_predecessor
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":2,"final":false,"need":[2],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[rule.receipt_need_forward]
+channel = cmd
+expect = bad_value
+field = receipt.need_predecessor
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":2,"final":false,"need":[3],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[rule.receipt_need_includes_self]
+channel = cmd
+expect = bad_value
+field = receipt.need_predecessor
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":3,"final":false,"need":[1,3],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+[rule.receipt_staged_event1]
+channel = cmd
+expect = bad_value
+field = receipt.need_predecessor
+payload = {"cmd":"ota_receipt","command_id":"cmd_5a1b2c3d4e5f6071","disposition":"awaiting_predecessor","event_seq":1,"final":false,"need":[1],"node_generation":"gen_7c2e9a41d05b38f6e1a2c3d4b5f60718","ota_v":1,"payload_sha256":"46eea2f8c8a20cabbe9cb392996b89df196cb3d33f50a9618020fd075c699537"}
+
+# -- 12. Fingerprints (s.4.3), expected values from sha256sum of the shown preimage ----
+
+[fp.doc_example]
+type = fingerprint
+command_id = cmd_5a1b2c3d4e5f6071
+node_generation = gen_7c2e9a41d05b38f6e1a2c3d4b5f60718
+op_seq = 5
+artifact_sha256 = 6f0c2a7d9e1b4c3a8d5f6e7a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192
+size = 1084704
+target_version = 0.2.0
+target_build_hash = 4be1c7d
+firmware_target = esp32
+preimage_hex = 4e474f54412d4650310a636d645f356131623263336434653566363037310a67656e5f37633265396134316430356233386636653161326333643462356636303731380a350a366630633261376439653162346333613864356636653761306231633264336534663561366237633864396530663161326233633464356536663730383139320a313038343730340a2f6170692f6f74612f6172746966616374732f366630633261376439653162346333613864356636653761306231633264336534663561366237633864396530663161326233633464356536663730383139322e62696e0a302e322e300a346265316337640a65737033320a
+expect = 63f63d93b6ffc225789630a1aba7fc295fc59784a611f0b208417cde09f3f72e
+source = s.4.5.4 example; the contract states 63f63d93...
+
+[fp.worst_case]
+type = fingerprint
+command_id = cmd_ffffffffffffffff
+node_generation = gen_ffffffffffffffffffffffffffffffff
+op_seq = 2147483647
+artifact_sha256 = ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+size = 2147483647
+target_version = VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+target_build_hash = BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+firmware_target = tttttttttttttttt
+preimage_hex = 4e474f54412d4650310a636d645f666666666666666666666666666666660a67656e5f66666666666666666666666666666666666666666666666666666666666666660a323134373438333634370a666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666660a323134373438333634370a2f6170692f6f74612f6172746966616374732f666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666662e62696e0a56565656565656565656565656565656565656565656565656565656565656560a424242424242424242424242424242424242424242424242424242424242424242424242424242420a747474747474747474747474747474740a
+expect = bcec0b5d774835c1eef25d36ab282265c192c7ea431fc0ef80ec971be1df3551
+source = ok.ota_worst_case
+
+[fp.minimal]
+type = fingerprint
+command_id = cmd_0000000000000001
+node_generation = gen_00000000000000000000000000000001
+op_seq = 1
+artifact_sha256 = 0000000000000000000000000000000000000000000000000000000000000000
+size = 1
+target_version = 0
+target_build_hash = 0
+firmware_target = e
+preimage_hex = 4e474f54412d4650310a636d645f303030303030303030303030303030310a67656e5f30303030303030303030303030303030303030303030303030303030303030310a310a303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030300a310a2f6170692f6f74612f6172746966616374732f303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030302e62696e0a300a300a650a
+expect = 81928cdf87c1fa5ae08edcb1151032ec076712eb5c47d0711aa356e968a1552d
+source = smallest values
+
+# -- 13. SHA-256 known answers (FIPS 180-2 examples), for the firmware implementation ----
+
+[sha.empty]
+type = sha256
+message =
+repeat = 1
+expect = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+[sha.abc]
+type = sha256
+message = abc
+repeat = 1
+expect = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+
+[sha.448bit]
+type = sha256
+message = abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq
+repeat = 1
+expect = 248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1
+
+[sha.million_a]
+type = sha256
+message = a
+repeat = 1000000
+expect = cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0

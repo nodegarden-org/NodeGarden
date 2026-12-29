@@ -1,0 +1,82 @@
+# NodeGarden Appliance — embedded container payload pins.
+#
+# THE single source of truth for "which exact container content does a
+# NodeGarden Appliance image carry". Four images, one platform, every one of
+# them named by content digest rather than by tag.
+#
+# WHY DIGESTS AND NOT TAGS
+#
+# `influxdb:1.8.10` is a tag, and a tag is a pointer somebody else controls.
+# An Appliance is a physical product: the bytes on the card must be the bytes
+# that were qualified, and an upstream republish must break the build loudly
+# rather than change what ships. Every digest below was resolved once, for
+# this candidate, and is verified on every payload build. A mismatch is a
+# hard failure — never a silent re-pin.
+#
+# WHAT IS *NOT* HERE
+#
+# No registry credentials, no tokens, no developer paths. Hub and Frontend
+# are read from a local OCI layout of the published alpha.2 release objects,
+# and every blob of it is proven against the pinned index before anything is
+# loaded; nothing in this pass authenticates to any registry.
+#
+# Format: KEY=VALUE, one per line, '#' comments. Parsed by an explicit
+# allow-list reader in ./lib.sh — never sourced, so this file cannot execute
+# anything. Per-image keys are IMAGE_<NAME>_<KEY>, and only the names listed
+# in IMAGES= are read.
+
+# The platform an Appliance payload is built for. One platform, deliberately:
+# an appliance is a specific machine, not a matrix.
+PLATFORM=linux/arm64
+
+# The four images docker-compose.yml requires. install.sh asks Compose which
+# images it needs and refuses to start with any of them missing, so this list
+# is complete or the payload is not a payload.
+IMAGES=hub frontend influxdb mosquitto
+
+# ── NodeGarden Hub ─────────────────────────────────────────────
+# The published v0.1.0-alpha.2 image, exactly as its RELEASE.json records it
+# (git_sha b6f2525), reused byte for byte. NOT the bytes 4db5062 pinned: that
+# earlier local candidate graph no longer exists anywhere, so D4.5.2 repinned
+# to the published graph rather than rebuild anything. See
+# docs/evidence/distribution/D452_ALPHA2_OCI_PROVENANCE_REPAIR.md. D3.3 does
+# not rebuild application images: see docs/distribution/APPLIANCE_IMAGE.md.
+IMAGE_HUB_COMPOSE_REF=ghcr.io/nodegarden-org/hub:0.1.0-alpha.2
+IMAGE_HUB_SOURCE=oci-layout
+IMAGE_HUB_SOURCE_PATH=dist/oci/hub
+IMAGE_HUB_INDEX_DIGEST=sha256:979ed255c2df928e2133fce4f5706e60a321cc9617391cfe47f5c4de680b2dcb
+IMAGE_HUB_MANIFEST_DIGEST=sha256:136a47cabec0de2f4753a81c2b94e103fe073009baafe7542bda2d9a87c10cd9
+IMAGE_HUB_CONFIG_DIGEST=sha256:254a081a8ea92cf58fdcc9731fd5e6f63683e2801deaf3abd8f8d45afffa296a
+IMAGE_HUB_PROVENANCE=NodeGarden 0.1.0-alpha.2 published release image ghcr.io/nodegarden-org/hub, index as recorded in the v0.1.0-alpha.2 RELEASE.json (git_sha b6f2525); acquired by digest and verified 2026-10-07
+
+# ── NodeGarden Frontend ────────────────────────────────────────
+# As for Hub: the published v0.1.0-alpha.2 image, repinned by D4.5.2.
+IMAGE_FRONTEND_COMPOSE_REF=ghcr.io/nodegarden-org/frontend:0.1.0-alpha.2
+IMAGE_FRONTEND_SOURCE=oci-layout
+IMAGE_FRONTEND_SOURCE_PATH=dist/oci/frontend
+IMAGE_FRONTEND_INDEX_DIGEST=sha256:a5ba9aef52d00eaad78ba4b2e71e9d8ed2c00367014927307b5c637b71b6aa67
+IMAGE_FRONTEND_MANIFEST_DIGEST=sha256:47a9f8b08d0f2d962feb109388d85ddc311d29999576dc3f4758d1e328a0aac2
+IMAGE_FRONTEND_CONFIG_DIGEST=sha256:a1c7b7b38154622534e670361e45bcba42e2eeb4bb35f784dfe9d9ee7e5ff3af
+IMAGE_FRONTEND_PROVENANCE=NodeGarden 0.1.0-alpha.2 published release image ghcr.io/nodegarden-org/frontend, index as recorded in the v0.1.0-alpha.2 RELEASE.json (git_sha b6f2525); acquired by digest and verified 2026-10-07
+
+# ── InfluxDB (third-party, upstream Docker Official Image) ─────
+# Resolved from the Docker Hub tag on 2026-08-25 and pinned to the exact
+# linux/arm64 content behind it. MIT-licensed upstream; see PHASE 18 in
+# docs/distribution/APPLIANCE_IMAGE.md for the redistribution note.
+IMAGE_INFLUXDB_COMPOSE_REF=influxdb:1.8.10
+IMAGE_INFLUXDB_SOURCE=registry
+IMAGE_INFLUXDB_SOURCE_PATH=docker.io/library/influxdb:1.8.10
+IMAGE_INFLUXDB_INDEX_DIGEST=sha256:299ebda2c7e308dbef42e26ac9b8fd1d9b3bcb8a0aee80c6509aa0219c1d0290
+IMAGE_INFLUXDB_MANIFEST_DIGEST=sha256:93ee9cd349882c18e69980d85fe4d2d0667c9dcbdd611c019bd1f7816884aa81
+IMAGE_INFLUXDB_CONFIG_DIGEST=sha256:7fe366b9a9af62c1d199e01e5898d650011bc52fc18be481851ff4f236aff284
+IMAGE_INFLUXDB_PROVENANCE=Docker Official Image, docker.io/library/influxdb:1.8.10, resolved 2026-08-25
+
+# ── Eclipse Mosquitto (third-party, upstream image) ────────────
+# EPL-2.0 / EDL-1.0 upstream.
+IMAGE_MOSQUITTO_COMPOSE_REF=eclipse-mosquitto:2.0.20
+IMAGE_MOSQUITTO_SOURCE=registry
+IMAGE_MOSQUITTO_SOURCE_PATH=docker.io/library/eclipse-mosquitto:2.0.20
+IMAGE_MOSQUITTO_INDEX_DIGEST=sha256:21421af7b32bf9ce508e9090c8eb13bb81f410ca778dc205506180a6f862d0eb
+IMAGE_MOSQUITTO_MANIFEST_DIGEST=sha256:abfdc94b998ecacc5c56c1ae646ae0fa79e115553029f59688f58cee59470db0
+IMAGE_MOSQUITTO_CONFIG_DIGEST=sha256:56ce5c1f15bf915959ddd95e5993d10a26430c0ebcc05a72dd8e7a9209d15cce
+IMAGE_MOSQUITTO_PROVENANCE=Docker Official Image, docker.io/library/eclipse-mosquitto:2.0.20, resolved 2026-08-25

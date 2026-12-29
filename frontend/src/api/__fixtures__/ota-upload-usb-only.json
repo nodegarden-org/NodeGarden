@@ -1,0 +1,14 @@
+{
+  "artifact_url": "/api/ota/artifacts/81d5267ff2d2d86e0e238988d7c3009495ebe2c634447d034d01ef9721060670.bin",
+  "build_hash": "usb0001",
+  "file_size": 4096,
+  "nodes_outdated": 5,
+  "ota_v1": {
+    "compatible": false,
+    "identity": null,
+    "reason_code": "artifact_identity_missing"
+  },
+  "previous_version": null,
+  "sha256": "81d5267ff2d2d86e0e238988d7c3009495ebe2c634447d034d01ef9721060670",
+  "version": "0.1.9"
+}

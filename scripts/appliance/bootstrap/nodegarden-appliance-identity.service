@@ -1,0 +1,34 @@
+# D4.1b. Installed to /usr/lib/systemd/system and enabled under
+# multi-user.target by stage_install_firstboot, for the D3.4 first-boot and
+# D3.5 hygiene image profiles only.
+# See docs/distribution/APPLIANCE_BOOTSTRAP_CONTRACT.md §11.
+#
+# The sealed image keeps upstream's hostname, so every card flashed from it
+# starts out identical and clone-safe. This unit is what makes the running
+# device `nodegarden`, at runtime, on the device, every boot. An already
+# correct hostname makes it a no-op, and install.sh then finds the name set.
+
+[Unit]
+Description=Establish NodeGarden Appliance hostname before local discovery
+# A writable /etc for the static hostname, and the bus hostnamectl talks over.
+After=local-fs.target dbus.service
+# Avahi publishes <hostname>.local from the hostname it reads when it starts,
+# so the name must be settled first. The bootstrap service only WANTS this
+# unit: a failure here never stops the status page or convergence.
+Before=avahi-daemon.service nodegarden-appliance-bootstrap.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/hostnamectl set-hostname nodegarden
+RemainAfterExit=yes
+StandardInput=null
+# A oneshot has no start timeout by default, and Avahi and the bootstrap
+# service are ordered after this one: a hung bus call must not hold them.
+# Longer than hostnamectl's own 25-second bus-call timeout.
+TimeoutStartSec=30s
+# Deliberately no sandboxing, and in particular no ProtectHostname=: this unit
+# exists to change the hostname. It takes no input and opens nothing but the
+# system bus.
+
+[Install]
+WantedBy=multi-user.target

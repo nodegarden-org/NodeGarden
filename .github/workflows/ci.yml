@@ -1,0 +1,243 @@
+# NodeGarden — continuous integration.
+#
+# Runs the project's existing automated checks on every pull request and on
+# main. It does not invent new ones and does not drop any: each job runs the
+# same command a developer runs locally, so a green CI and a green laptop
+# mean the same thing.
+#
+# Maintainers can also check an imported revision after enabling Actions.
+# This workflow never publishes anything.
+#
+# Actions are pinned to commit SHAs. A tag is a moving pointer somebody else
+# controls, and these jobs run with access to the repository.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Reusable by other workflows that need the same product checks.
+  workflow_call:
+
+# Least privilege. Nothing here writes to the repository, publishes a
+# package, or needs an identity token.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── Developer Certificate of Origin ─────────────────────────
+  # First-party script, run on the PR's own commits. Deliberately NOT
+  # pull_request_target: that would run with repository write scope in the
+  # context of untrusted code, which is exactly the thing to avoid for a
+  # check this small.
+  dco:
+    name: DCO sign-off
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The whole PR range has to be reachable to be checked.
+          fetch-depth: 0
+      - name: Check sign-off on every commit in this pull request
+        run: |
+          scripts/ci/check-dco.sh \
+            "${{ github.event.pull_request.base.sha }}" \
+            "${{ github.event.pull_request.head.sha }}"
+
+  # ── Hub ─────────────────────────────────────────────────────
+  # The Hub suite also carries the installer contract tests and the release
+  # tooling tests, because those assert on behaviour the Hub's own tests
+  # already have the fixtures for.
+  hub:
+    name: Hub tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: hub/requirements.txt
+      # System binaries the suite genuinely shells out to. Their absence is
+      # not a small thing: the tests guarded by a skipif disappear silently
+      # while the unguarded ones fail, so the job reports on a much smaller
+      # suite than it appears to have run.
+      #
+      #   mosquitto          mosquitto_passwd — credential + password_file paths
+      #   mosquitto-clients  mosquitto_sub    — isolated-broker round trips
+      #   ffmpeg                              — timelapse rendering
+      #
+      # The mosquitto package also starts a system broker on 1883. It is left
+      # running on purpose: every test that needs a broker starts its own on
+      # an ephemeral loopback port (IsolatedBroker, tests/test_mqtt_credentials.py),
+      # so host broker state cannot reach them. Stopping it here would imply
+      # a dependency that does not exist.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            mosquitto mosquitto-clients ffmpeg
+      - name: Install Hub dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r hub/requirements.txt pytest
+      - name: pytest
+        working-directory: hub
+        # -ra prints why anything was skipped. Without it a skip is invisible
+        # in -q output, and a suite that has quietly stopped running dozens of
+        # tests still prints green. The remaining skips are meant to be read.
+        run: python -m pytest tests -q -ra
+
+  # ── Frontend ────────────────────────────────────────────────
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+      - name: Typecheck and build
+        working-directory: frontend
+        run: npm run build
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Contract tests
+        working-directory: frontend
+        # Every `test:` script in package.json, discovered rather than
+        # listed, so a new contract test starts running in CI the moment it
+        # is added instead of when somebody remembers to edit this file.
+        run: |
+          scripts=$(node -e "const s=require('./package.json').scripts;console.log(Object.keys(s).filter(k=>k.startsWith('test:')).join('\n'))")
+          echo "$scripts" | while read -r script; do
+            [ -n "$script" ] || continue
+            echo "── npm run $script"
+            npm run --silent "$script"
+          done
+
+  # ── Firmware ────────────────────────────────────────────────
+  # Host tests compile the real src/ files with the host g++. They prove the
+  # logic; only a target build proves it compiles for the ESP32, which is the
+  # separate step below.
+  firmware:
+    name: Firmware
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Cache PlatformIO
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.platformio
+            firmware/.pio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      # The pinned packages' location, named explicitly: the cross-checks
+      # below read them from here (the same path the cache above restores).
+      - name: PlatformIO core location
+        run: echo "PLATFORMIO_CORE_DIR=$HOME/.platformio" >> "$GITHUB_ENV"
+      # Exact, like the platform and packages in firmware/platformio.ini
+      # (docs/OTA_F1_A1_BUILD_PROVENANCE.md §1).
+      - name: Install PlatformIO
+        run: pip install platformio==6.1.19 pytest
+      - name: Fetch firmware dependencies
+        working-directory: firmware
+        run: pio pkg install -e esp32-node
+      # The OTA gate's bootloader regions, memory map and partition-table
+      # limit against the pinned bootloader ELF, soc.h and gen_esp32part.py.
+      # Must PASS; a skip fails this step.
+      - name: Gate cross-checks against the pinned packages
+        run: bash scripts/ci/run-firmware-crosschecks.sh
+      - name: Host tests
+        run: scripts/ci/run-firmware-host-tests.sh
+      # The development env refuses to compile without include/dev_secrets.h,
+      # which is gitignored and personal — no runner can ever have one, and
+      # NodeGarden must never put real WiFi or MQTT credentials into CI.
+      #
+      # So CI gets the tracked example header, which holds nothing but
+      # placeholders ("your-ssid", "your-mqtt-password"). That is enough to
+      # compile: the guard exists to stop a developer building against
+      # credentials they have not set, and it stays exactly as it is for them.
+      # The file lives only on the ephemeral runner and is gitignored twice
+      # over, so it cannot be committed by accident.
+      - name: Provide example credentials for the compile
+        working-directory: firmware
+        run: cp include/dev_secrets.example.h include/dev_secrets.h
+      - name: Target build (development env)
+        working-directory: firmware
+        # Deliberately the development env, not esp32-node-release. The
+        # release env exports over hub/firmware_targets/, and re-stamping the
+        # released firmware seed is a decision a maintainer makes on purpose,
+        # not something CI does on every push. This proves it compiles.
+        #
+        # export_release.py returns immediately for any env that is not
+        # esp32-node-release, so this build writes nothing into
+        # hub/firmware_targets/ — it prints "exporting nothing" and moves on.
+        run: pio run -e esp32-node
+      - name: The compile changed no tracked file
+        # Proof rather than assumption: if the example header or the build
+        # ever started touching tracked source — the released firmware seed
+        # above all — this is what would catch it.
+        run: |
+          if ! git diff --quiet HEAD --; then
+            echo "::error::the firmware compile modified tracked files:"
+            git --no-pager diff --stat HEAD --
+            exit 1
+          fi
+          echo "no tracked file was modified by the target build"
+
+  # ── Compose and shell ───────────────────────────────────────
+  compose:
+    name: Compose and shell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Validate the product Compose topology
+        # -f explicitly, so the developer override is not loaded: this is the
+        # file an installed NodeGarden actually runs.
+        run: |
+          NODEGARDEN_VERSION="$(cat VERSION)" \
+            docker compose -f docker-compose.yml config --quiet
+      - name: Validate the developer Compose topology
+        run: |
+          NODEGARDEN_VERSION="$(cat VERSION)" \
+            docker compose -f docker-compose.yml -f docker-compose.override.yml \
+            config --quiet
+      - name: Shell syntax
+        run: |
+          for script in install.sh scripts/nodegarden-report \
+                        scripts/release/*.sh scripts/ci/*.sh \
+                        scripts/appliance/*.sh scripts/appliance/payload/*.sh \
+                        scripts/appliance/deps/*.sh \
+                        scripts/appliance/status/*.sh \
+                        scripts/appliance/builder/*.sh; do
+            echo "── $script"
+            bash -n "$script"
+          done
+      - name: ShellCheck
+        # Preinstalled on GitHub's Ubuntu runners.
+        #
+        # -x follows `source` directives. deps/ is sourced libraries plus the
+        # tools that source them, so without it every variable one file sets
+        # and another consumes looks unused.
+        run: |
+          shellcheck --severity=warning -x \
+            scripts/release/*.sh scripts/ci/*.sh \
+            scripts/appliance/*.sh scripts/appliance/payload/*.sh \
+            scripts/appliance/deps/*.sh scripts/appliance/builder/*.sh \
+            scripts/appliance/status/*.sh

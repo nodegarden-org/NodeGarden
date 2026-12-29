@@ -1,0 +1,597 @@
+/* Production USB installation and board selection keep their existing controls. */
+.fw-info-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.fw-fact {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+}
+
+.fw-fact > span:first-child {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fw-fact > strong {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.fw-fact > code {
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fw-section {
+  padding: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.fw-section-heading { margin-bottom: var(--space-md); }
+.fw-section-heading h2 { margin: 0; color: var(--text-primary); font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; }
+.fw-section-heading p { margin: var(--space-2xs) 0 0; color: var(--text-secondary); font-size: 13px; }
+
+/* Hardware subroutes use the same document scrolling as the workshop. */
+[data-ngds] .app-content:has(> .hw-workspace) { height: auto; overflow: visible; padding: 0; }
+[data-ngds] .hw-workspace[data-firmware] { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+[data-ngds] .hw-narrow { width: min(100%, 40rem); }
+[data-ngds] .hw-title__lead { margin: 0; color: var(--text-secondary); font: var(--font-lead); }
+[data-ngds] .hw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
+[data-ngds] .hw-list { display: grid; gap: var(--space-2xs); margin: 0; padding-left: var(--space-lg); }
+[data-ngds] .hw-mono { font-family: var(--font-mono); }
+[data-ngds] .hw-dl { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); gap: var(--space-2xs) var(--space-md); margin: 0; font: var(--font-body); }
+[data-ngds] .hw-dl dt { color: var(--text-secondary); }
+[data-ngds] .hw-dl dd { margin: 0; overflow-wrap: anywhere; }
+[data-ngds] .hw-more > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target-min);
+  color: var(--text-secondary);
+  font: var(--font-body);
+  cursor: pointer;
+  list-style: none;
+}
+[data-ngds] .hw-more > summary::-webkit-details-marker { display: none; }
+[data-ngds] .hw-more > summary:hover { color: var(--text-primary); }
+[data-ngds] .hw-more > summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: calc(var(--focus-ring-width) * -1); border-radius: var(--radius-sm); }
+[data-ngds] .hw-more--center > summary { justify-content: center; }
+[data-ngds] .hw-more__icon { width: var(--icon-md); height: var(--icon-md); flex: none; }
+[data-ngds] .hw-more__chev { width: var(--icon-sm); height: var(--icon-sm); flex: none; transition: transform var(--motion-fast) var(--ease-out); }
+[data-ngds] .hw-more[open] > summary .hw-more__chev { transform: rotate(180deg); }
+[data-ngds] .hw-more > :not(summary) { margin: 0 0 var(--space-sm); }
+@media (max-width: 849.98px) {
+  [data-ngds] .hw-dl { grid-template-columns: minmax(0, 1fr); }
+  [data-ngds] .hw-dl dd { margin-bottom: var(--space-xs); }
+}
+[data-ngds] .hw-hero { position: relative; display: grid; place-items: center; justify-self: center; width: clamp(7rem, 22vh, 11rem); aspect-ratio: 1; }
+[data-ngds] .hw-hero::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: var(--radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-garden) 22%, transparent), transparent);
+}
+[data-ngds] .hw-hero__art { position: relative; display: block; width: 100%; height: 100%; }
+[data-ngds] .hw-hero__art .ngds-art { position: absolute; inset: -22%; width: 144%; height: 144%; }
+[data-ngds] .hw-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  color: var(--info);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2xs);
+}
+
+/* ---------- Firmware & OTA (UX W08.2, P4.2) ----------
+   Overview: the hub's firmware, then nodes in groups as horizontal
+   hardware cards (the Workshop's List anchor, P3 board art). A ready
+   card is a selection button with the P3 selection treatment (green
+   border and surface, a round mark); its status anchor stays the
+   node's own. The Living Update and its outcomes are OperationStage
+   (.hw-done*); the fleet composition below follows it. */
+[data-ngds] .hw-fw { padding-bottom: var(--space-md); }
+[data-ngds] .hw-fw__group { display: grid; gap: var(--space-sm); }
+[data-ngds] .hw-fw__grouphead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+[data-ngds] .hw-fw__empty { margin: 0; }
+[data-ngds] .hw-fwdropped { display: inline; }
+[data-ngds] .hw-fwdropped + .hw-fwdropped::before { content: " · "; }
+
+/* The upload page's hero (P4.2-OE1). The overview has no hero since
+   P4.2-OE3: a recurring management view opens on its toolbar. */
+[data-ngds] .hw-fwintro__hero { width: clamp(5rem, 12vh, 6.5rem); margin: 0; }
+[data-ngds] .hw-hero[data-tone="firmware"]::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--info) 22%, transparent), transparent);
+}
+[data-ngds] .hw-fwintro__badge {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  display: grid;
+  place-items: center;
+  width: var(--icon-lg);
+  aspect-ratio: 1;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--info);
+}
+[data-ngds] .hw-fwintro__badge svg { width: var(--icon-md); height: var(--icon-md); }
+
+/* The selected firmware (P4.2-OE2; informational since OE3): a heading
+   with the Library toggle, then one modular card, rows split by a quiet
+   rule. Every row shares one fixed icon rail (--icon-lg wide): the same
+   cyan icon, no backdrop, and text that starts on one vertical axis. */
+[data-ngds] .hw-fw__selected { width: 100%; max-width: 40rem; }
+[data-ngds] .hw-fw__selected .hw-section__title:focus { outline: none; }
+[data-ngds] .hw-fw__selected .hw-section__title:focus-visible { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: var(--focus-ring-offset); }
+/* A compact section action (P4.2-OE3): right of a section heading, a quiet
+   cyan text button with a full touch target. "Library" beside Selected
+   firmware; "Select all ready" / "Clear selection" beside Ready to update. */
+[data-ngds] .hw-sectionaction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--info);
+  font: var(--font-body-strong);
+  cursor: pointer;
+}
+[data-ngds] .hw-sectionaction:hover { text-decoration: underline; text-underline-offset: var(--space-2xs); }
+[data-ngds] .hw-sectionaction:focus-visible { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: var(--focus-ring-offset); }
+[data-ngds] .hw-sectionaction:disabled { cursor: default; color: var(--text-muted); text-decoration: none; }
+[data-ngds] .hw-fwlibtoggle__chev { width: var(--icon-sm); height: var(--icon-sm); transition: transform var(--motion-fast) var(--ease-out); }
+[data-ngds] .hw-fwlibtoggle[aria-expanded="true"] .hw-fwlibtoggle__chev { transform: rotate(180deg); }
+[data-ngds] .hw-fwsel {
+  display: grid;
+  width: 100%;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+[data-ngds] .hw-fwsel[data-historical] { background: var(--bg-surface-soft); }
+[data-ngds] .hw-fwsel__row,
+[data-ngds] .hw-fwsel__more > summary {
+  display: grid;
+  grid-template-columns: var(--icon-lg) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+[data-ngds] .hw-fwsel__row + .hw-fwsel__row { border-top: var(--border-width) solid var(--border-subtle); }
+[data-ngds] .hw-fwsel__row--main { padding-block: var(--space-md); }
+[data-ngds] .hw-fwsel__icon { display: grid; place-items: center; width: var(--icon-lg); color: var(--info); }
+[data-ngds] .hw-fwsel__icon svg { width: var(--icon-md); height: var(--icon-md); }
+[data-ngds] .hw-fwsel[data-artifact="none"] .hw-fwsel__row--main .hw-fwsel__icon,
+[data-ngds] .hw-fwsel[data-artifact^="store"] .hw-fwsel__row--main .hw-fwsel__icon,
+[data-ngds] .hw-fwsel[data-artifact="unavailable"] .hw-fwsel__row--main .hw-fwsel__icon,
+[data-ngds] .hw-fwsel[data-historical] .hw-fwsel__icon { color: var(--text-muted); }
+[data-ngds] .hw-fwsel__row[data-kind="invalid"] .hw-fwsel__icon { color: var(--assessment-attention); }
+[data-ngds] .hw-fwsel__row[data-kind="not_checked"] .hw-fwsel__icon { color: var(--text-secondary); }
+[data-ngds] .hw-fwsel__body { display: grid; gap: var(--space-2xs); min-width: 0; }
+[data-ngds] .hw-fwsel__body > :is(p, h2) { margin: 0; }
+[data-ngds] .hw-fwsel__version { color: var(--text-primary); font: var(--font-metric); overflow-wrap: anywhere; }
+[data-ngds] .hw-fwsel__version--none { font: var(--font-section); }
+[data-ngds] .hw-fwsel__context { color: var(--text-secondary); font: var(--font-body); }
+[data-ngds] .hw-fwsel__build { color: var(--text-secondary); font: var(--font-helper); overflow-wrap: anywhere; }
+[data-ngds] .hw-fwsel__title { color: var(--text-primary); font: var(--font-body-strong); }
+[data-ngds] .hw-fwsel__text { color: var(--text-secondary); font: var(--font-helper); }
+/* Expandable rows: the summary is the row (the P3 "Adjust camera settings" disclosure); the body sits on the text axis. */
+[data-ngds] .hw-fwsel__more { display: block; padding: 0; }
+[data-ngds] .hw-fwsel__more > summary {
+  grid-template-columns: var(--icon-lg) minmax(0, 1fr) auto;
+  min-height: var(--touch-target-min);
+  cursor: pointer;
+  list-style: none;
+}
+[data-ngds] .hw-fwsel__more > summary::-webkit-details-marker { display: none; }
+[data-ngds] .hw-fwsel__more > summary .hw-fwsel__title { color: var(--info); }
+[data-ngds] .hw-fwsel__more > summary:hover .hw-fwsel__title { text-decoration: underline; text-underline-offset: var(--space-2xs); }
+[data-ngds] .hw-fwsel__more > summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: calc(var(--focus-ring-width) * -1); }
+[data-ngds] .hw-fwsel__more > summary .hw-more__chev { color: var(--info); }
+[data-ngds] .hw-fwsel__more[open] > summary .hw-more__chev { transform: rotate(180deg); }
+[data-ngds] .hw-fwsel__more > :not(summary) {
+  margin: 0;
+  padding: 0 var(--space-md) var(--space-md) calc(var(--space-md) + var(--icon-lg) + var(--space-sm));
+}
+[data-ngds] .hw-fwsel__facts { font: var(--font-helper); }
+[data-ngds] .hw-fwsha { overflow-wrap: anywhere; word-break: break-all; font: var(--font-mono); }
+
+/* The stored free-text release notes. */
+[data-ngds] .hw-fwnotes { display: grid; gap: var(--space-sm); }
+[data-ngds] .hw-fwnotes__full { display: grid; gap: var(--space-2xs); }
+[data-ngds] .hw-fwnotes__full .hw-list { margin: 0; color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwnotes__label { margin: 0; color: var(--text-secondary); font: var(--font-caption-strong); }
+
+/* The Firmware Library (P4.2-OE3): beneath the toolbar, as the Nodes
+   filters open beneath theirs; the P3 pick treatment (green border and
+   surface, a round mark) on one button per stored file. */
+[data-ngds] .hw-fwlib {
+  display: grid;
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: 40rem;
+  padding: var(--space-md);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+[data-ngds] .hw-fwlib__legend { margin: 0; color: var(--text-secondary); font: var(--font-caption-strong); }
+[data-ngds] .hw-fwlib__list { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+[data-ngds] .hw-fwlib__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--touch-target-min);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+[data-ngds] .hw-fwlib__item:hover { border-color: var(--border-strong); }
+[data-ngds] .hw-fwlib__item[aria-current="true"] {
+  border-color: var(--selection-indicator);
+  outline: var(--border-width) solid var(--selection-indicator);
+  outline-offset: calc(var(--border-width) * -2);
+  background: var(--selection-bg);
+}
+[data-ngds] .hw-fwlib__item:focus-visible { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: var(--focus-ring-offset); }
+[data-ngds] .hw-fwlib__main { display: grid; gap: var(--space-2xs); min-width: 0; }
+[data-ngds] .hw-fwlib__version { font: var(--font-card); }
+[data-ngds] .hw-fwlib__id { color: var(--text-secondary); font: var(--font-helper); overflow-wrap: anywhere; }
+[data-ngds] .hw-fwlib__id[data-twin] .hw-mono:first-child { color: var(--text-primary); font-weight: 600; }
+[data-ngds] .hw-fwlib__sha { color: var(--text-secondary); font: var(--font-caption); font-family: var(--font-mono); overflow-wrap: anywhere; }
+[data-ngds] .hw-fwlib__sha mark { border-radius: var(--radius-sm); background: color-mix(in srgb, var(--info) 24%, transparent); color: var(--text-primary); }
+[data-ngds] .hw-fwlib__tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwlib__tag { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+[data-ngds] .hw-fwlib__tag svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--info); }
+[data-ngds] .hw-fwlib__tag:is([data-kind="usb"], [data-kind="not_checked"]) svg { color: var(--text-secondary); }
+[data-ngds] .hw-fwlib__tag[data-kind="current"] { color: var(--text-primary); font: var(--font-caption-strong); }
+[data-ngds] .hw-fwlib__radio {
+  display: grid;
+  place-items: center;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-full);
+  color: transparent;
+}
+[data-ngds] .hw-fwlib__radio svg { width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .hw-fwlib__item[aria-current="true"] .hw-fwlib__radio { border-color: var(--selection-indicator); background: var(--selection-indicator); color: var(--bg-surface); }
+[data-ngds] .hw-fwlib__empty { display: grid; justify-items: start; gap: var(--space-xs); margin: 0; }
+[data-ngds] .hw-fwlib__empty > p { margin: 0; }
+[data-ngds] .hw-fwlib__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); }
+[data-ngds] .hw-fwlib__note { flex: 1 1 16rem; margin: 0; }
+
+@media (max-width: 419.98px) {
+  /* The rail narrows to the icon itself; rows, disclosures and their bodies keep one axis. */
+  [data-ngds] .hw-fwsel__row:not(.hw-fwsel__more),
+  [data-ngds] .hw-fwsel__more > summary { grid-template-columns: var(--icon-md) minmax(0, 1fr); padding-inline: var(--space-sm); gap: var(--space-xs); }
+  [data-ngds] .hw-fwsel__more > summary { grid-template-columns: var(--icon-md) minmax(0, 1fr) auto; }
+  [data-ngds] .hw-fwsel__icon { width: var(--icon-md); }
+  [data-ngds] .hw-fwsel__more > :not(summary) { padding-inline: var(--space-sm); padding-inline-start: calc(var(--space-sm) + var(--icon-md) + var(--space-xs)); }
+  [data-ngds] .hw-fwlib { padding-inline: var(--space-sm); }
+  [data-ngds] .hw-fwlib__item { padding-inline: var(--space-sm); }
+}
+
+/* Node cards: one horizontal card for every group */
+[data-ngds] .hw-fwgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-ngds] .hw-fwgrid > li { display: grid; gap: var(--space-2xs); min-width: 0; }
+[data-ngds] .hw-fwcard {
+  position: relative;
+  display: grid;
+  grid-template-columns: min(5rem, 27%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: calc(var(--touch-target-min) * 2);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
+}
+[data-ngds] :is(a, button).hw-fwcard { cursor: pointer; }
+[data-ngds] :is(a, button).hw-fwcard:hover { border-color: var(--border-strong); }
+[data-ngds] a.hw-fwcard:hover .hw-fwcard__name { color: var(--info); }
+[data-ngds] .hw-fwcard:focus-visible { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: var(--focus-ring-offset); }
+[data-ngds] .hw-fwcard:disabled { cursor: default; background: var(--bg-surface-soft); }
+/* `button.` matches the hover rule's weight, so a selected card stays green under the pointer and after a tap. */
+[data-ngds] button.hw-fwcard--select[aria-pressed="true"] { border-color: var(--assessment-ok); background: color-mix(in srgb, var(--assessment-ok) 10%, var(--bg-surface)); }
+[data-ngds] .hw-fwcard__anchor { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+[data-ngds] .hw-fwcard__anchor .ngds-hwanchor { width: 100%; max-width: 5rem; }
+[data-ngds] .hw-fwcard__main { display: grid; gap: var(--space-2xs); min-width: 0; }
+[data-ngds] .hw-fwcard__name { font: var(--font-card); overflow-wrap: anywhere; }
+[data-ngds] .hw-fwcard__place { color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwcard__versions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--text-secondary);
+  font: var(--font-helper);
+  overflow-wrap: anywhere;
+}
+[data-ngds] .hw-fwcard__versions svg { flex: none; width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .hw-fwcard__to { color: var(--text-primary); font: var(--font-caption-strong); }
+[data-ngds] .hw-fwcard__state { color: var(--text-secondary); font: var(--font-caption-strong); }
+[data-ngds] .hw-fwcard[data-tone="ok"] .hw-fwcard__state { color: var(--assessment-ok); }
+[data-ngds] .hw-fwcard[data-tone="warning"] .hw-fwcard__state { color: var(--assessment-attention); }
+[data-ngds] .hw-fwcard[data-tone="operation"] .hw-fwcard__state,
+[data-ngds] .hw-fwcard[data-tone="info"] .hw-fwcard__state { color: var(--info); }
+[data-ngds] .hw-fwcard__why { color: var(--text-secondary); font: var(--font-helper); }
+/* The selection mark: a round indicator, empty until chosen (P3 materials). */
+[data-ngds] .hw-fwcard__mark {
+  display: grid;
+  place-items: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  border: var(--border-width-emphasis) solid var(--border-strong);
+  border-radius: var(--radius-full);
+  color: var(--action-text);
+}
+[data-ngds] .hw-fwcard--select[aria-pressed="true"] .hw-fwcard__mark { border-color: var(--assessment-ok); background: var(--assessment-ok); }
+[data-ngds] .hw-fwcard__mark svg { width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .hw-fwcard__last {
+  justify-self: start;
+  padding-inline: var(--space-sm);
+  color: var(--text-secondary);
+  font: var(--font-helper);
+}
+[data-ngds] .hw-fwcard__last:hover { color: var(--info); }
+@media (max-width: 419.98px) {
+  [data-ngds] .hw-fwcard { grid-template-columns: min(3.75rem, 27%) minmax(0, 1fr) auto; gap: var(--space-sm); padding: var(--space-sm); }
+  [data-ngds] .hw-fwcard__anchor .ngds-hwanchor { max-width: 3.75rem; }
+}
+
+/* The selection's action: stays in reach while the person chooses. */
+[data-ngds] .hw-fwbar {
+  position: sticky;
+  bottom: var(--space-md);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+}
+[data-ngds] .hw-fwbar__count { margin: 0; color: var(--text-secondary); font: var(--font-body-strong); }
+@media (max-width: 849.98px) {
+  [data-ngds] .hw-fwbar { bottom: calc(var(--touch-target-min) + var(--space-xl) + env(safe-area-inset-bottom)); }
+}
+
+/* The upload page: the same calm composition, one focused form. */
+[data-ngds] .hw-fwupload { gap: var(--space-lg); }
+/* Keep the complete identity conflict, including the selectable SHA-256. */
+[data-ngds] .hw-fwupload .ngds-notice__body { overflow-wrap: anywhere; user-select: text; }
+[data-ngds] .hw-fwupload > .hw-fwintro__hero { justify-self: center; }
+[data-ngds] .hw-fwupload__title { justify-items: center; text-align: center; }
+[data-ngds] .hw-fwupload__title .hw-title__h { font: var(--font-hero); letter-spacing: var(--tracking-page); }
+[data-ngds] .hw-fwupload__form { display: grid; gap: var(--space-md); }
+[data-ngds] .hw-fwupload__file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-width) dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+}
+[data-ngds] .hw-fwupload__file[data-chosen] { border-style: solid; border-color: var(--border-subtle); background: var(--bg-surface); }
+[data-ngds] .hw-fwupload__file[data-error] { border-color: var(--assessment-critical); }
+[data-ngds] .hw-fwupload__file > .ngds-field__error { grid-column: 1 / -1; margin: 0; }
+[data-ngds] .hw-fwupload__filename { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; margin: 0; font: var(--font-body-strong); overflow-wrap: anywhere; }
+[data-ngds] .hw-fwupload__filename svg { flex: none; width: var(--icon-md); height: var(--icon-md); color: var(--info); }
+[data-ngds] .hw-fwupload__filename--none { color: var(--text-secondary); font: var(--font-body); }
+[data-ngds] .hw-fwupload__filename--none svg { color: var(--text-secondary); }
+[data-ngds] .hw-fwupload__labels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); align-items: start; }
+[data-ngds] .hw-fwupload .hw-fwsel { max-width: none; }
+@media (max-width: 419.98px) {
+  [data-ngds] .hw-fwupload__file { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-sm); }
+  [data-ngds] .hw-fwupload__labels { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Guidance after an outcome, and the downgrade note in a review: calm blocks, not alarms. */
+[data-ngds] .hw-fwguide {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  text-align: start;
+}
+[data-ngds] .hw-fwguide > p { margin: 0; color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwguide > .hw-fwguide__title { color: var(--text-primary); font: var(--font-body-strong); }
+[data-ngds] .hw-fwwarn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--assessment-attention) 45%, var(--border-subtle));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--assessment-attention) 10%, var(--bg-surface));
+}
+[data-ngds] .hw-fwwarn > svg { width: var(--icon-md); height: var(--icon-md); color: var(--assessment-attention); }
+[data-ngds] .hw-fwwarn p { margin: 0; color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwwarn .hw-fwwarn__title { color: var(--text-primary); font: var(--font-body-strong); }
+[data-ngds] .hw-fwrow__older { color: var(--assessment-attention); font: var(--font-caption-strong); }
+[data-ngds] .hw-fwreview__context { margin: 0; color: var(--text-secondary); font: var(--font-helper); text-align: start; }
+
+/* Review: "Ready when you are." */
+[data-ngds] .hw-fwreview { gap: var(--space-md); }
+[data-ngds] :is(.hw-fwreview, .hw-fwfleet) { grid-template-columns: minmax(0, 1fr); }
+[data-ngds] .hw-fwreview .hw-title { text-align: center; }
+[data-ngds] .hw-fwstack { min-width: 0; max-width: 100%; display: flex; justify-content: center; margin-block: var(--space-sm) 0; }
+[data-ngds] .hw-fwstack__art {
+  position: relative;
+  display: block;
+  width: 7rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--border-width-emphasis) solid var(--bg-app);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+}
+[data-ngds] .hw-fwstack__art + .hw-fwstack__art { margin-inline-start: calc(var(--space-2xl) * -1); }
+[data-ngds] .hw-fwstack[data-count="1"] .hw-fwstack__art { width: 9rem; }
+[data-ngds] .hw-fwstack__art .ngds-art { position: absolute; inset: -16%; width: 132%; height: 132%; }
+[data-ngds] .hw-fwreview__firmware,
+[data-ngds] .hw-fwreview__nodes {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-md);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+[data-ngds] .hw-fwreview__firmware > p { margin: 0; }
+[data-ngds] .hw-fwreview__label { margin: 0; color: var(--text-secondary); font: var(--font-caption-strong); }
+[data-ngds] .hw-fwreview__version { font: var(--font-section); }
+[data-ngds] .hw-fwreview__build,
+[data-ngds] .hw-fwreview__shalabel { color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwreview__shalabel { margin-block-start: var(--space-xs); }
+[data-ngds] .hw-fwrows { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+[data-ngds] .hw-fwrow { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: var(--space-sm); }
+[data-ngds] .hw-fwrow__art .ngds-hwanchor { width: 3rem; }
+[data-ngds] .hw-fwrow__who { display: grid; gap: var(--space-2xs); min-width: 0; }
+[data-ngds] .hw-fwrow__name { font: var(--font-body-strong); overflow-wrap: anywhere; }
+[data-ngds] .hw-fwrow__ver { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwrow__ver svg { width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .hw-fwrow__result { font: var(--font-helper); color: var(--text-secondary); }
+[data-ngds] .hw-fwrow__result[data-result="rejected"] { color: var(--assessment-attention); }
+[data-ngds] .hw-fwreview__restart { display: flex; align-items: center; justify-content: center; gap: var(--space-xs); margin: 0; color: var(--text-secondary); font: var(--font-body); text-align: center; }
+[data-ngds] .hw-fwreview__restart svg { flex: none; width: var(--icon-md); height: var(--icon-md); }
+[data-ngds] .hw-fwrecover__facts { margin: 0; }
+
+/* The firmware an update installs, beside the Living Update's identity. */
+/* The OTA hero includes a 22% halo on either side. Bound the
+   illustration itself so the entire halo fits at enlarged root sizes. */
+[data-ngds] .hw-done:has(.hw-fwtarget) { grid-template-columns: minmax(0, 1fr); }
+[data-ngds] .hw-done:has(.hw-fwtarget) .hw-done__hero { max-width: min(100%, 66vw); }
+[data-ngds] .hw-fwtarget { display: inline-flex; align-items: center; gap: var(--space-xs); margin: 0; color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwtarget svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+/* Living Update, many nodes: a compact fleet heading, real counts, compact cards. */
+[data-ngds] .hw-workspace.hw-fwfleet { width: min(100%, 64rem); justify-items: stretch; gap: var(--space-md); }
+[data-ngds] .hw-fwfleet__hero { max-width: 82%; grid-template-columns: minmax(0, 1fr); position: relative; display: grid; place-items: center; justify-self: center; margin-block-start: var(--space-sm); }
+[data-ngds] .hw-fwfleet__aura {
+  position: absolute;
+  inset: -18% -10%;
+  border-radius: var(--radius-full);
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--ease-out);
+}
+[data-ngds] .hw-fwfleet[data-tone="working"] .hw-fwfleet__aura { opacity: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--operation-aura) 42%, transparent), transparent); animation: ngds-breathe calc(var(--motion-process) * 3) ease-in-out infinite; }
+[data-ngds] .hw-fwfleet[data-tone="confirmed"] .hw-fwfleet__aura { opacity: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-ok) 30%, transparent), transparent); }
+[data-ngds] .hw-fwfleet[data-tone="attention"] .hw-fwfleet__aura { opacity: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-attention) 24%, transparent), transparent); }
+[data-ngds] .hw-fwfleet[data-tone="checking"] .hw-fwfleet__aura { opacity: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-not-assessed) 26%, transparent), transparent); }
+[data-ngds] .hw-fwfleet .hw-fwstack__art { width: 6rem; }
+/* The stage's status symbol beside the stack (OperationStage draws it; here it is placed). */
+[data-ngds] .hw-fwfleet__hero .hw-done__check { right: -6%; bottom: -2%; }
+[data-ngds] .hw-fwfleet__title { text-align: center; }
+[data-ngds] .hw-fwcounts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+[data-ngds] .hw-fwcounts > li {
+  padding: var(--space-2xs) var(--space-sm);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  font: var(--font-caption-strong);
+}
+[data-ngds] .hw-fwcounts > li[data-historical] { background: var(--bg-surface-soft); color: var(--text-secondary); }
+[data-ngds] .hw-fwfleet__leave { margin: 0; text-align: center; }
+[data-ngds] .hw-fwfleet__group { display: grid; gap: var(--space-sm); }
+[data-ngds] .hw-fwfleet__actions { justify-self: center; width: min(100%, 24rem); }
+[data-ngds] .hw-fwmini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-ngds] .hw-fwmini {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
+  height: 100%;
+  padding: var(--space-sm) var(--space-xs);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: center;
+  text-decoration: none;
+}
+[data-ngds] a.hw-fwmini:hover { border-color: var(--border-strong); }
+[data-ngds] a.hw-fwmini:focus-visible { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: var(--focus-ring-offset); }
+[data-ngds] .hw-fwmini__art .ngds-hwanchor { width: 4rem; }
+[data-ngds] .hw-fwmini__name { font: var(--font-body-strong); overflow-wrap: anywhere; }
+[data-ngds] .hw-fwmini__state { color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .hw-fwmini__state[data-tone="ok"] { color: var(--assessment-ok); }
+[data-ngds] .hw-fwmini__state[data-tone="warning"] { color: var(--assessment-attention); }
+[data-ngds] .hw-fwmini__state[data-tone="operation"] { color: var(--info); }
+[data-ngds] .hw-fwtech__op { display: block; overflow-wrap: anywhere; }
+
+/* Reduced motion: a still aura, no breathing; colour changes are immediate. */
+@media (prefers-reduced-motion: reduce) {
+  [data-ngds] .hw-fwfleet[data-tone="working"] .hw-fwfleet__aura,
+  [data-ngds] .hw-fwfleet :is(.hw-done__symbol, .hw-done__spin, .hw-done__check) { animation: none; }
+}
+[data-ngds][data-ngds-motion="reduce"] .hw-fwfleet[data-tone="working"] .hw-fwfleet__aura,
+[data-ngds][data-ngds-motion="reduce"] .hw-fwfleet :is(.hw-done__symbol, .hw-done__spin, .hw-done__check) { animation: none; }
+[data-ngds][data-ngds-motion="reduce"] :is(.hw-fwcard, .hw-fwfleet__aura, .hw-fwlib__item, .hw-fwlibtoggle__chev) { transition: none; }
+[data-ngds][data-ngds-motion="reduce"] .hw-fwsel__more .hw-more__chev { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-ngds] :is(.hw-fwlib__item, .hw-fwlibtoggle__chev, .hw-fwsel__more .hw-more__chev) { transition: none; }
+}

@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+#
+# nodegarden-report — one diagnostic artifact for a NodeGarden support request.
+#
+# Usage:
+#   nodegarden-report            # write a report next to the install base
+#   nodegarden-report -o FILE    # write it somewhere specific
+#   nodegarden-report --stdout   # print it instead of writing a file
+#
+# Everything in the output is here because a line below asks for it by name.
+# There is no "collect everything, then filter the secrets out" step: that
+# approach fails open, and the first thing it would leak is the MQTT
+# password. Adding a new field to this report means adding a line here.
+#
+# NEVER collected: MQTT credentials, WiFi credentials, tokens, private keys,
+# the SQLite database, config/mosquitto/password_file, or the environment.
+
+set -euo pipefail
+
+BASE="${NODEGARDEN_BASE:-/opt/nodegarden}"
+OUT=""
+TO_STDOUT=0
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o|--output) OUT="${2:-}"; shift 2 ;;
+    --stdout)    TO_STDOUT=1; shift ;;
+    --base)      BASE="${2:-}"; shift 2 ;;
+    -h|--help)   sed -n '2,18p' "$0" | sed 's/^#\{0,1\} \{0,1\}//'; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
+# ── .env keys that are safe to disclose ────────────────────────
+# An explicit allow-list. HUB_WIFI_SSID is deliberately absent: it names the
+# user's network. Any key not listed here is reported as "not shown".
+SAFE_ENV_KEYS="NODEGARDEN_BASE NODEGARDEN_VERSION PUID PGID TZ DIALOUT_GID \
+HTTP_BIND_ADDR HTTP_PORT MQTT_BIND_ADDR MQTT_PORT"
+
+# Change-record keys that are safe to disclose. The record holds no secrets by
+# design, but this stays an allow-list so a future key cannot leak by default.
+SAFE_STATE_KEYS="install_mode nodegarden_version install_base last_install_utc \
+last_install_result hostname_changed_by_nodegarden previous_hostname \
+systemd_timesyncd_disabled_by_nodegarden previous_systemd_timesyncd \
+nodegarden_ntp_integration chrony_installed_by_nodegarden \
+chrony_dropin_installed chrony_confdir_appended udev_rule_installed \
+docker_group_changed docker_installed_by_nodegarden avahi_installed_by_nodegarden \
+firewall_rule_added files_outside_base"
+
+SERVICES="influxdb nodegarden-init mosquitto fastapi nginx"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+section() { printf '\n── %s %s\n' "$1" "$(printf '%.0s─' $(seq 1 $((60 - ${#1}))))"; }
+
+env_value() {
+  local key="$1" line raw=""
+  [ -f "$BASE/.env" ] || return 1
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in "$key="*) raw="${line#*=}" ;; esac
+  done < "$BASE/.env"
+  [ -n "$raw" ] || return 1
+  raw="${raw%\"}"; raw="${raw#\"}"; raw="${raw%\'}"; raw="${raw#\'}"
+  printf '%s' "$raw"
+}
+
+build_report() {
+  printf 'NodeGarden diagnostic report\n'
+  printf 'Generated: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  printf 'Install base: %s\n' "$BASE"
+
+  section "NodeGarden"
+  if [ -f "$BASE/.env" ]; then
+    local key value
+    for key in $SAFE_ENV_KEYS; do
+      if value="$(env_value "$key")"; then
+        printf '  %-18s %s\n' "$key" "$value"
+      else
+        printf '  %-18s (unset)\n' "$key"
+      fi
+    done
+    printf '  %-18s %s\n' "HUB_ADDRESS" "$(env_value HUB_ADDRESS || echo '(unset)')"
+    printf '  %-18s %s\n' "HUB_BASE_URL" "$(env_value HUB_BASE_URL || echo '(unset)')"
+    printf '  %-18s %s\n' "HUB_WIFI_SSID" "$(env_value HUB_WIFI_SSID >/dev/null 2>&1 && echo '(set, not shown)' || echo '(unset)')"
+  else
+    printf '  no .env at %s\n' "$BASE/.env"
+  fi
+
+  section "Host"
+  printf '  OS            %s\n' "$( [ -r /etc/os-release ] && (. /etc/os-release; printf '%s %s' "${NAME:-?}" "${VERSION:-}") || echo unknown)"
+  printf '  Kernel        %s\n' "$(uname -r 2>/dev/null || echo unknown)"
+  printf '  Architecture  %s\n' "$(uname -m 2>/dev/null || echo unknown)"
+  printf '  Time sync     %s\n' "$(for u in chrony chronyd systemd-timesyncd ntp ntpsec openntpd; do
+        systemctl is-active "$u" >/dev/null 2>&1 && { printf '%s' "$u"; break; }; done || true)"
+  printf '  Uptime        %s\n' "$(uptime -p 2>/dev/null || echo unknown)"
+
+  section "Docker"
+  if have docker; then
+    printf '  Docker        %s\n' "$(docker --version 2>/dev/null || echo unavailable)"
+    printf '  Compose       %s\n' "$(docker compose version 2>/dev/null || echo 'not installed')"
+  else
+    printf '  Docker is not installed\n'
+  fi
+
+  section "Disk"
+  df -h "$BASE" 2>/dev/null | sed 's/^/  /' || printf '  %s not present\n' "$BASE"
+  if [ -d "$BASE/data" ]; then
+    printf '\n  NodeGarden data usage:\n'
+    du -sh "$BASE"/data/* 2>/dev/null | sed 's/^/    /' || true
+  fi
+
+  section "Containers"
+  if have docker; then
+    docker compose -f "$BASE/docker-compose.yml" --project-directory "$BASE" ps -a 2>/dev/null | sed 's/^/  /' \
+      || printf '  could not read Compose state\n'
+  fi
+
+  section "Health"
+  local port body
+  port="$(env_value HTTP_PORT || echo 80)"
+  if have curl; then
+    body="$(curl -fsS --max-time 5 "http://127.0.0.1:${port}/api/health" 2>/dev/null || true)"
+    if [ -n "$body" ]; then
+      printf '%s\n' "$body" | sed 's/^/  /'
+    else
+      printf '  /api/health did not respond on 127.0.0.1:%s\n' "$port"
+    fi
+  fi
+
+  section "Listeners"
+  if have ss; then
+    for p in "$(env_value HTTP_PORT || echo 80)" "$(env_value MQTT_PORT || echo 1883)"; do
+      printf '  tcp/%s %s\n' "$p" \
+        "$(ss -H -lnt "sport = :${p}" >/dev/null 2>&1 && [ -n "$(ss -H -lnt "sport = :${p}" 2>/dev/null)" ] && echo listening || echo 'not listening')"
+    done
+    printf '  udp/123 %s\n' "$([ -n "$(ss -H -lnu 'sport = :123' 2>/dev/null)" ] && echo listening || echo 'not listening')"
+  fi
+
+  section "Install change record"
+  if [ -f "$BASE/.uninstall-state" ]; then
+    local skey sval
+    for skey in $SAFE_STATE_KEYS; do
+      sval="$(sed -n "s/^${skey}=//p" "$BASE/.uninstall-state" | head -n1)"
+      [ -n "$sval" ] && printf '  %-40s %s\n' "$skey" "$sval"
+    done
+  else
+    printf '  no change record at %s/.uninstall-state\n' "$BASE"
+  fi
+
+  section "Install log (last 40 lines)"
+  if [ -f "$BASE/install.log" ]; then
+    tail -n 40 "$BASE/install.log" | sed 's/^/  /'
+  else
+    printf '  no install.log\n'
+  fi
+
+  section "Container logs (last 40 lines each)"
+  if have docker; then
+    local svc
+    for svc in $SERVICES; do
+      printf '\n  ── %s\n' "$svc"
+      docker compose -f "$BASE/docker-compose.yml" --project-directory "$BASE" \
+        logs --no-color --tail=40 "$svc" 2>/dev/null | sed 's/^/    /' \
+        || printf '    unavailable\n'
+    done
+  fi
+
+  section "End of report"
+  printf '  Collected by an explicit allow-list. MQTT and WiFi credentials,\n'
+  printf '  tokens, private keys, password_file, the SQLite database and the\n'
+  printf '  process environment are never included.\n'
+}
+
+if [ "$TO_STDOUT" -eq 1 ]; then
+  build_report
+  exit 0
+fi
+
+if [ -z "$OUT" ]; then
+  OUT="${TMPDIR:-/tmp}/nodegarden-report-$(date -u +%Y%m%dT%H%M%SZ).txt"
+fi
+build_report > "$OUT"
+chmod 600 "$OUT"
+echo "Diagnostic report written to:"
+echo "  $OUT"
+echo
+echo "Please review it, then attach it to your NodeGarden issue."

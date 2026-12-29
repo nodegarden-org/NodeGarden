@@ -1,0 +1,92 @@
+[data-ngds] .hw-workspace.hw-wizard {
+  gap: clamp(var(--space-sm), 2.5vh, var(--space-lg));
+  width: min(100%, 44rem);
+  margin-inline: auto;
+}
+[data-ngds] .hw-wizard .hw-title__h { font: var(--font-page); text-wrap: balance; }
+[data-ngds] .hw-wizard .hw-title__lead { text-wrap: pretty; }
+
+/* ---------- P3-OE5 Completion ("You did it.") ---------- */
+[data-ngds] .hw-done { display: grid; justify-items: center; gap: clamp(var(--space-sm), 2.5vh, var(--space-lg)); text-align: center; }
+[data-ngds] .hw-done__hero { position: relative; display: grid; place-items: center; width: clamp(9rem, 28vh, 14rem); aspect-ratio: 1; margin-block: var(--space-sm) var(--space-xs); }
+[data-ngds] .hw-done__aura {
+  position: absolute;
+  inset: -22%;
+  border-radius: var(--radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-ok) 30%, transparent), transparent);
+}
+[data-ngds] .hw-done__aura--working { background: radial-gradient(closest-side, color-mix(in srgb, var(--operation-aura) 42%, transparent), transparent); opacity: 0; }
+[data-ngds] .hw-done__art { position: relative; display: block; width: 100%; height: 100%; }
+[data-ngds] .hw-done__art .ngds-art { position: absolute; inset: -22%; width: 144%; height: 144%; }
+[data-ngds] .hw-done__check {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  width: calc(var(--icon-lg) * 1.75);
+  height: calc(var(--icon-lg) * 1.75);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--assessment-ok);
+}
+/* Handed over from a live operation: the blue aura gives way to green, then the check appears. */
+[data-ngds] .hw-done[data-entry="transition"] .hw-done__aura--working { animation: hw-done-out calc(var(--motion-slow) * 2) var(--ease-out) 1 both; }
+[data-ngds] .hw-done[data-entry="transition"] .hw-done__aura:not(.hw-done__aura--working) { animation: hw-done-in calc(var(--motion-slow) * 2) var(--ease-out) 1 both; }
+[data-ngds] .hw-done[data-entry="transition"] .hw-done__check { animation: hw-done-check var(--motion-slow) var(--ease-out) var(--motion-slow) 1 both; }
+/* First seen here: the green aura settles and the check appears once. */
+[data-ngds] .hw-done[data-entry="reveal"] .hw-done__aura:not(.hw-done__aura--working) { animation: ngds-settle var(--motion-slow) var(--ease-out) 1 both; }
+[data-ngds] .hw-done[data-entry="reveal"] .hw-done__check { animation: hw-done-check var(--motion-slow) var(--ease-out) 1 both; }
+@keyframes hw-done-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes hw-done-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hw-done-check { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+[data-ngds] .hw-done__title { justify-items: center; }
+[data-ngds] .hw-done__identity { display: grid; justify-items: center; gap: var(--space-2xs); }
+[data-ngds] .hw-done__identity > p { margin: 0; }
+[data-ngds] .hw-done__node { font: var(--font-section); overflow-wrap: anywhere; }
+[data-ngds] .hw-done__place { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2xs) var(--space-xs); color: var(--text-secondary); font: var(--font-body); }
+[data-ngds] .hw-done__place svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--brand-garden); flex: none; }
+[data-ngds] .hw-done__status { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--assessment-ok); font: var(--font-body); }
+[data-ngds] .hw-done__status svg { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
+[data-ngds] .hw-done__readings { margin: var(--space-xs) 0 0; color: var(--text-secondary); font: var(--font-body); }
+[data-ngds] .hw-done__actions { display: grid; gap: var(--space-sm); width: 100%; }
+[data-ngds] .hw-done > .ngds-helper { margin: 0; }
+[data-ngds] .hw-done__tech { width: 100%; }
+[data-ngds] .hw-done__techbody { display: grid; gap: var(--space-xs); text-align: left; }
+/* Reduced motion: the settled state at once (specific enough to win over every entry rule above). */
+@media (prefers-reduced-motion: reduce) {
+  [data-ngds] .hw-done[data-entry] .hw-done__hero :is(.hw-done__aura, .hw-done__check) { animation: none; }
+}
+[data-ngds][data-ngds-motion="reduce"] .hw-done[data-entry] .hw-done__hero :is(.hw-done__aura, .hw-done__check) { animation: none; }
+
+/* ---------- P3-OE7 Living Apply & recovery: every state in the completion composition ---------- */
+/* The operation's tone, not plant health or an assessment. Success keeps its accepted look. */
+[data-ngds] .hw-done__aura--tone { opacity: 0; transition: opacity var(--motion-slow) var(--ease-out); }
+[data-ngds] .hw-done:not([data-tone="confirmed"]) .hw-done__aura:not(.hw-done__aura--working):not(.hw-done__aura--tone) { opacity: 0; }
+[data-ngds] .hw-done__aura--working { transition: opacity var(--motion-slow) var(--ease-out); }
+/* Working and automatic retry: the calm blue operation aura, breathing. */
+[data-ngds] .hw-done[data-tone="working"] .hw-done__aura--working { opacity: 1; animation: ngds-breathe calc(var(--motion-process) * 3) ease-in-out infinite; }
+/* Unknown outcome: neutral and steady while the hub is asked. */
+[data-ngds] .hw-done[data-tone="checking"] .hw-done__aura--tone { opacity: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-not-assessed) 26%, transparent), transparent); }
+/* The person has something to do: restrained amber. */
+[data-ngds] .hw-done[data-tone="attention"] .hw-done__aura--tone { opacity: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-attention) 24%, transparent), transparent); }
+/* History or replacement: quiet. */
+[data-ngds] .hw-done[data-tone="neutral"] .hw-done__aura--tone { opacity: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--border-strong) 18%, transparent), transparent); }
+/* The status symbol: the accepted check's ring, with one sign per state. */
+[data-ngds] .hw-done__symbol { animation: ngds-settle var(--motion-base) var(--ease-out) 1 both; }
+[data-ngds] .hw-done__symbol[data-symbol="working"], [data-ngds] .hw-done__symbol[data-symbol="retrying"] { color: var(--info); }
+[data-ngds] .hw-done__symbol[data-symbol="checking"], [data-ngds] .hw-done__symbol[data-symbol="history"] { color: var(--text-secondary); }
+[data-ngds] .hw-done__symbol[data-symbol="attention"] { color: var(--assessment-attention); }
+[data-ngds] .hw-done__spin { transform-box: view-box; transform-origin: 50% 50%; animation: ngds-spin calc(var(--motion-process) * 2) linear infinite; }
+[data-ngds] .hw-done__status[data-tone="working"] { color: var(--info); }
+[data-ngds] .hw-done__status:is([data-tone="checking"], [data-tone="neutral"]) { color: var(--text-secondary); }
+[data-ngds] .hw-done__status[data-tone="attention"] { color: var(--assessment-attention); }
+[data-ngds] .hw-done > .hw-done__leave a { font: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  [data-ngds] .hw-done[data-tone="working"] .hw-done__aura--working,
+  [data-ngds] .hw-done .hw-done__symbol,
+  [data-ngds] .hw-done .hw-done__spin { animation: none; }
+  [data-ngds] .hw-done :is(.hw-done__aura--working, .hw-done__aura--tone) { transition: none; }
+}
+[data-ngds][data-ngds-motion="reduce"] .hw-done[data-tone="working"] .hw-done__aura--working,
+[data-ngds][data-ngds-motion="reduce"] .hw-done .hw-done__symbol,
+[data-ngds][data-ngds-motion="reduce"] .hw-done .hw-done__spin { animation: none; }
+[data-ngds][data-ngds-motion="reduce"] .hw-done :is(.hw-done__aura--working, .hw-done__aura--tone) { transition: none; }

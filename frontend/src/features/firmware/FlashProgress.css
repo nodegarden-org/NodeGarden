@@ -1,0 +1,486 @@
+.fp-section {
+  margin-top: var(--space-sm);
+}
+
+.fp-desc {
+  margin: 0 0 var(--space-sm);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.fp-empty {
+  padding: var(--space-lg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.fp-field {
+  margin-bottom: var(--space-sm);
+}
+
+.fp-label {
+  display: block;
+  margin-bottom: var(--space-2xs);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.fp-select,
+.fp-input {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.fp-select:focus,
+.fp-input:focus {
+  border-color: var(--brand-garden-on-surface);
+}
+
+.fp-hint {
+  display: block;
+  margin-top: var(--space-2xs);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.fp-flash-btn,
+.fp-cancel-btn {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-lg);
+  margin-top: var(--space-xs);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.fp-flash-btn {
+  border: 1px solid var(--brand-garden);
+  background: var(--brand-garden);
+  color: var(--text-inverse);
+  font-weight: 700;
+}
+
+.fp-flash-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fp-flash-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand-garden) 88%, var(--brand-node));
+}
+
+.fp-cancel-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.fp-cancel-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.fp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.fp-done-actions {
+  margin-top: var(--space-sm);
+}
+
+.fp-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.fp-status--ok {
+  color: var(--status-ok);
+  font-weight: 650;
+}
+
+.fp-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-subtle);
+  border-top-color: var(--brand-garden-on-surface);
+  border-radius: var(--radius-full);
+  animation: fp-spin 0.8s linear infinite;
+}
+
+@keyframes fp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fp-progress {
+  padding: var(--space-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.fp-progress-header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+.fp-progress-phase {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.fp-progress-pct {
+  color: var(--text-primary);
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+
+
+
+.fp-progress-msg {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.fp-error {
+  padding: var(--space-xs) var(--space-sm);
+  margin-top: var(--space-xs);
+  border: 1px solid color-mix(in srgb, var(--status-danger) 38%, var(--border-subtle));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--status-danger) 10%, var(--bg-surface));
+  color: var(--status-danger);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-spinner {
+    animation-duration: 1.6s;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Progress — state first
+   ---------------------------------------------------------------------------
+   Two visually distinct treatments, because they mean different things. A
+   real <progress> element appears only while the flash reports counted bytes;
+   an indeterminate phase gets a sweeping indicator that shows activity
+   without implying a position. Neither is ever the only signal: the stage
+   name, the percentage and the elapsed time are all text.
+--------------------------------------------------------------------------- */
+
+.fp-progress-meter {
+  width: 100%;
+  height: 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--bg-surface-soft);
+  overflow: hidden;
+  appearance: none;
+}
+
+.fp-progress-meter::-webkit-progress-bar {
+  background: var(--bg-surface-soft);
+  border-radius: 999px;
+}
+
+.fp-progress-meter::-webkit-progress-value {
+  background: var(--brand-garden);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.fp-progress-meter::-moz-progress-bar {
+  background: var(--brand-garden);
+  border-radius: 999px;
+}
+
+.fp-progress-indeterminate {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-surface-soft);
+  overflow: hidden;
+  position: relative;
+}
+
+.fp-progress-indeterminate::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 35%;
+  border-radius: 999px;
+  background: var(--brand-garden);
+  animation: fp-sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes fp-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+
+.fp-progress-elapsed {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+/* Stage checklist ---------------------------------------------------------- */
+
+.fp-stage-list {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.fp-stage {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  padding: 0.2rem 0;
+  color: var(--text-secondary);
+}
+
+.fp-stage--done { color: var(--text-primary); }
+
+.fp-stage--active {
+  color: var(--brand-garden);
+  font-weight: 600;
+}
+
+.fp-stage--pending { opacity: 0.55; }
+
+.fp-stage-standing {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+}
+
+/* Outcomes ----------------------------------------------------------------- */
+
+.fp-outcome {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-soft);
+}
+
+.fp-outcome:focus-visible {
+  outline: 2px solid var(--brand-garden);
+  outline-offset: 2px;
+}
+
+.fp-outcome h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.fp-outcome p { margin: 0 0 0.6rem; line-height: 1.5; }
+
+.fp-outcome--ok { border-color: var(--status-ok); }
+.fp-outcome--error { border-color: var(--status-danger); }
+.fp-outcome--warn { border-color: var(--status-warning); }
+
+.fp-outcome-warning {
+  font-weight: 600;
+  color: var(--status-warning);
+}
+
+.fp-outcome-action { color: var(--text-primary); }
+
+.fp-outcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.fp-technical {
+  margin-top: 0.75rem;
+  padding: 0.7rem;
+  max-height: 14rem;
+  overflow: auto;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg-app);
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+
+.fp-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--brand-garden);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+/* Discovery handoff -------------------------------------------------------- */
+
+.fp-handoff { margin-top: 0.5rem; }
+
+.fp-next-steps {
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+
+.fp-spinner {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  border: 2px solid var(--border-subtle);
+  border-top-color: var(--brand-garden);
+  animation: fp-spin 0.8s linear infinite;
+  vertical-align: -0.1em;
+}
+
+@keyframes fp-spin { to { transform: rotate(360deg); } }
+
+/* Form ---------------------------------------------------------------------- */
+
+.fp-password-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.fp-password-row .fp-input { flex: 1 1 auto; min-width: 0; }
+
+.fp-reveal-btn {
+  flex: 0 0 auto;
+  padding: 0 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.fp-reveal-btn:hover { border-color: var(--brand-garden); }
+
+.fp-board-picker {
+  border: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.fp-board-picker legend { padding: 0; }
+
+.fp-board-options {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.fp-board-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.fp-board-option input { margin-top: 0.35rem; flex: 0 0 auto; }
+
+.fp-board-option label {
+  display: grid;
+  gap: 0.1rem;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.fp-board-option .fp-board-name { font-weight: 600; }
+
+/* A board that is not a general-purpose sensor node says so on the option
+   itself, so the constraint is visible before the board is chosen. */
+.fp-board-option .fp-board-role {
+  align-self: start;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--status-info) 14%, var(--bg-surface));
+  color: var(--status-info);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.fp-board-option .fp-board-pins,
+.fp-board-option .fp-board-hint {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.fp-board-help {
+  margin-top: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  background: var(--bg-surface-soft);
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+
+.fp-board-help ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+
+.fp-reinstall-banner {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--status-warning);
+  background: var(--bg-surface-soft);
+}
+
+.fp-reinstall-banner p { margin: 0.35rem 0 0; line-height: 1.5; }
+
+.fp-keep-connected { margin-top: 0.85rem; }
+
+/* Nothing here should animate for someone who asked it not to. */
+@media (prefers-reduced-motion: reduce) {
+  .fp-progress-indeterminate::after,
+  .fp-spinner {
+    animation: none;
+  }
+  .fp-progress-indeterminate::after { width: 100%; opacity: 0.4; }
+}
+
+.fp-stage--stopped {
+  color: var(--status-danger);
+  font-weight: 600;
+}

@@ -1,0 +1,23 @@
+# ============================================================================
+#  NodeGarden Node — 4MB flash, OTA-capable partition table.
+#  Offsets and sizes are byte values (hex). This is the standard ESP32 OTA
+#  layout (matches Arduino-ESP32 default.csv) — proven, two app slots for OTA.
+#
+#  Flash map (mirrors ARCHITECTURE_HAPPY_PATH.md "ESP32 Flash Memory Layout"):
+#    nvs      -> WiFi creds, hub address, board profile, dual-slot config (A/B)
+#    otadata  -> which OTA slot is active / pending validation
+#    app0     -> firmware slot A (ota_0)
+#    app1     -> firmware slot B (ota_1)   <- OTA writes the inactive slot
+#    spiffs   -> reserved (captive-portal assets / local logs, later steps)
+#    coredump -> crash core dump for diagnostics
+#
+#  NVS is 20KB. Phase 1 dual-slot config blobs are small; bump nvs here if a
+#  later step needs more (requires a full erase-flash on next upload).
+# ============================================================================
+# Name,     Type, SubType,  Offset,   Size,     Flags
+nvs,        data, nvs,      0x9000,   0x5000,
+otadata,    data, ota,      0xe000,   0x2000,
+app0,       app,  ota_0,    0x10000,  0x140000,
+app1,       app,  ota_1,    0x150000, 0x140000,
+spiffs,     data, spiffs,   0x290000, 0x160000,
+coredump,   data, coredump, 0x3F0000, 0x10000,

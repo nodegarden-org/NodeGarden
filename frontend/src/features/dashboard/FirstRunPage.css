@@ -1,0 +1,18 @@
+.first-run-gate {
+  display: grid;
+  min-height: 100dvh;
+  padding: var(--space-xl);
+  place-items: center;
+  background: var(--bg-app);
+}
+
+@media (max-width: 640px) {
+  .first-run__setup-card {
+    grid-template-columns: auto 1fr;
+  }
+
+  .first-run__action {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}

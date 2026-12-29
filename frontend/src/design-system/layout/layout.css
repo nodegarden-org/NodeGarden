@@ -1,0 +1,708 @@
+/* Design System v2 — Open AppShell, spatial composition, Living Welcome
+   and Attention Panel (DS-L01–L03, DS-L05; P2 reference).
+   Scoped to [data-ngds]; tokens only. The 850 px viewport threshold is
+   DS_CONTAINER_BREAKPOINTS.wide used as a candidate app breakpoint; final
+   breakpoints, mobile overflow and safe areas remain OPEN (O02, DS-Q02). */
+
+/* ---------- Shell ---------- */
+[data-ngds] .ngds-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+}
+[data-ngds] .ngds-skip {
+  position: absolute;
+  left: var(--space-md);
+  top: var(--space-md);
+  z-index: 40;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  transform: translateY(-200%);
+}
+[data-ngds] .ngds-skip:focus { transform: none; }
+[data-ngds] .ngds-shell__header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+}
+[data-ngds] .ngds-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target-min);
+  color: var(--text-primary);
+  font: var(--font-section);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+/* Layout-only wrappers of the narrow-screen floating capsule (AppShell). */
+[data-ngds] :is(.ngds-shell__frame, .ngds-shell__track, .ngds-shell__float) { display: contents; }
+[data-ngds] .ngds-brand__mark { width: var(--space-lg); height: var(--space-lg); fill: var(--brand-garden); flex: none; }
+[data-ngds] .ngds-brand__word span { color: var(--brand-garden); }
+[data-ngds] .ngds-shell__main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-lg) var(--space-lg) calc(var(--touch-target-min) + var(--space-2xl));
+}
+[data-ngds] .ngds-shell__main:focus { outline: none; }
+
+/* ---------- Dock ---------- */
+[data-ngds] .ngds-dock {
+  position: fixed;
+  z-index: 15;
+  left: var(--space-md);
+  top: 50%;
+  transform: translateY(-50%);
+}
+[data-ngds] .ngds-dock__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-2xs);
+  list-style: none;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+}
+[data-ngds] .ngds-dock__item { position: relative; display: grid; justify-items: center; gap: var(--space-2xs); }
+[data-ngds] .ngds-dock__item[data-divider]::before {
+  content: "";
+  width: var(--space-lg);
+  height: var(--border-width);
+  background: var(--border-subtle);
+}
+[data-ngds] .ngds-dock__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+[data-ngds] .ngds-dock__button svg { width: var(--icon-md); height: var(--icon-md); }
+[data-ngds] .ngds-dock__button:hover { background: var(--bg-surface-soft); color: var(--text-primary); }
+[data-ngds] .ngds-dock__button[aria-current="page"],
+[data-ngds] .ngds-dock__button[data-section] {
+  background: var(--selection-bg);
+  color: var(--selection-indicator);
+  box-shadow: inset 0 0 0 var(--border-width) var(--selection-indicator);
+}
+/* The selected circle is the indicator (no extra bar; P2 owner polish). */
+[data-ngds] .ngds-dock__button[data-unavailable] { color: var(--text-muted); cursor: not-allowed; }
+[data-ngds] .ngds-dock__button[data-unavailable] svg { opacity: 0.55; }
+/* Label: available to assistive technology always, shown on hover/focus
+   as an overlay that never reflows the layout. */
+[data-ngds] .ngds-dock__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Shown on keyboard focus, on hover where a pointer can hover, and for a
+   moment after a touch (data-label, P4.1-OE1): a tap no longer leaves a
+   sticky hover label on touch screens. */
+[data-ngds] .ngds-dock__button:focus-visible .ngds-dock__label,
+[data-ngds] .ngds-dock__button[data-label] .ngds-dock__label {
+  left: calc(100% + var(--space-sm));
+  top: 50%;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  transform: translateY(-50%);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+  color: var(--text-primary);
+  font: var(--font-helper);
+}
+@media (hover: hover) {
+  [data-ngds] .ngds-dock__button:hover .ngds-dock__label {
+    left: calc(100% + var(--space-sm));
+    top: 50%;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    transform: translateY(-50%);
+    padding: var(--space-xs) var(--space-sm);
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    box-shadow: var(--elevation-overlay);
+    color: var(--text-primary);
+    font: var(--font-helper);
+  }
+}
+[data-ngds] .ngds-dock__button[data-label] .ngds-dock__label { transition: opacity var(--motion-base) var(--ease-out); }
+[data-ngds] .ngds-dock__button[data-label="fading"]:not(:focus-visible) .ngds-dock__label { opacity: 0; }
+[data-ngds] .ngds-dock__note { color: var(--text-secondary); }
+
+/* ---------- Utility Capsule ---------- */
+[data-ngds] .ngds-capsule {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+}
+[data-ngds] .ngds-capsule__hub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--font-helper);
+  cursor: pointer;
+}
+[data-ngds] .ngds-capsule__hub:hover { background: var(--bg-surface-soft); }
+[data-ngds] .ngds-capsule__hub[aria-expanded="true"] { background: var(--selection-bg); }
+/* Connectivity details, disclosed by the hub control. */
+[data-ngds] .ngds-capsule__details {
+  position: absolute;
+  z-index: 31;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  display: grid;
+  gap: var(--space-2xs);
+  width: min(18rem, calc(100vw - var(--space-xl)));
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+}
+[data-ngds] .ngds-capsule__details[hidden] { display: none; }
+/* P3 context indicator (Demo mode, UX W09B.2): discreet but persistent. */
+[data-ngds] .ngds-capsule__mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-xs);
+  border: var(--border-width) dashed var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font: var(--font-status);
+  cursor: pointer;
+}
+[data-ngds] .ngds-capsule__mode svg { width: var(--icon-sm); height: var(--icon-sm); flex: none; color: var(--text-secondary); }
+[data-ngds] .ngds-capsule__mode:hover { background: var(--bg-surface); }
+[data-ngds] .ngds-capsule__mode[aria-expanded="true"] { background: var(--selection-bg); border-style: solid; border-color: var(--selection-indicator); }
+[data-ngds] .ngds-capsule__details-state { font: var(--font-body-strong); }
+[data-ngds] .ngds-capsule__hub svg { width: var(--icon-sm); height: var(--icon-sm); flex: none; color: var(--assessment-ok); }
+[data-ngds] .ngds-capsule__hub[data-hub="unavailable"] { color: var(--text-primary); }
+[data-ngds] .ngds-capsule__hub[data-hub="unavailable"] svg { color: var(--assessment-not-assessed); }
+[data-ngds] .ngds-capsule__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+[data-ngds] .ngds-capsule__button:hover { background: var(--bg-surface-soft); }
+[data-ngds] .ngds-capsule__button[aria-expanded="true"] { background: var(--selection-bg); color: var(--selection-indicator); }
+[data-ngds] .ngds-capsule__button svg { width: var(--icon-md); height: var(--icon-md); }
+/* Badge shape differs per state, not only its colour. */
+[data-ngds] .ngds-capsule__badge {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  width: var(--space-xs);
+  height: var(--space-xs);
+  border: var(--border-width) solid var(--bg-surface);
+  border-radius: var(--radius-full);
+  background: var(--assessment-attention);
+}
+[data-ngds] .ngds-capsule__badge[data-attention="critical"] {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  top: var(--space-2xs);
+  right: var(--space-2xs);
+  border-radius: var(--radius-xs);
+  transform: rotate(45deg);
+  background: var(--assessment-critical);
+}
+[data-ngds] .ngds-capsule__badge[data-attention="unknown"] {
+  background: var(--bg-surface);
+  border: var(--border-width-emphasis) solid var(--assessment-not-assessed);
+}
+
+/* ---------- Attention Panel (DS-L05) ---------- */
+[data-ngds] .ngds-attention {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% - var(--space-xs));
+  right: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+  width: min(400px, calc(100vw - var(--space-xl)));
+  max-height: calc(100dvh - var(--space-3xl) - var(--space-xl));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-md);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+}
+[data-ngds] .ngds-attention[hidden] { display: none; }
+[data-ngds] .ngds-attention__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+[data-ngds] .ngds-attention__heading { font: var(--font-section); }
+[data-ngds] .ngds-attention__heading:focus { outline: none; }
+[data-ngds] .ngds-attention__heading:focus-visible { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: var(--focus-ring-offset); }
+[data-ngds] .ngds-attention__section { display: grid; gap: var(--space-xs); }
+[data-ngds] .ngds-attention__list { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+[data-ngds] .ngds-attention__item {
+  display: grid;
+  gap: var(--space-2xs);
+  justify-items: start;
+  padding: var(--space-sm);
+  border: var(--border-width) solid var(--border-subtle);
+  border-left: var(--indicator-width) solid var(--assessment-color);
+  border-radius: var(--radius-md);
+}
+[data-ngds] .ngds-attention__item[data-status="closed"],
+[data-ngds] .ngds-attention__item[data-status="last_known"] { border-left-color: var(--border-strong); }
+[data-ngds] .ngds-attention__severity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--assessment-color);
+  font: var(--font-status);
+}
+[data-ngds] .ngds-attention__item:not([data-status="active"]) .ngds-attention__severity { color: var(--text-secondary); }
+[data-ngds] .ngds-attention__severity { flex-wrap: wrap; }
+[data-ngds] .ngds-attention__severity svg { width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .ngds-attention__title { font: var(--font-card); }
+[data-ngds] .ngds-attention__when { color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .ngds-attention__evidence { font: var(--font-body-strong); font-variant-numeric: tabular-nums; }
+[data-ngds] .ngds-attention__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-sm);
+  width: 100%;
+}
+[data-ngds] .ngds-attention__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  color: var(--info);
+  font: var(--font-body-strong);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2xs);
+}
+/* Provenance, thresholds and times on request (progressive disclosure). */
+[data-ngds] .ngds-attention__details { color: var(--text-secondary); }
+[data-ngds] .ngds-attention__details[open] { flex-basis: 100%; }
+[data-ngds] .ngds-attention__details > summary {
+  display: list-item;
+  padding: var(--space-sm) var(--space-xs);
+  font: var(--font-body-strong);
+  cursor: pointer;
+}
+[data-ngds] .ngds-attention__details dl { display: grid; gap: var(--space-2xs); margin: 0; padding: 0 0 var(--space-xs); }
+[data-ngds] .ngds-attention__details dl > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--space-xs); }
+[data-ngds] .ngds-attention__details dt { font: var(--font-helper); }
+[data-ngds] .ngds-attention__details dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+[data-ngds] .ngds-attention__list[data-compact] .ngds-attention__item { padding: var(--space-xs) var(--space-sm); }
+[data-ngds] .ngds-attention__item[data-closure="recovered"] .ngds-attention__severity { color: var(--assessment-ok); }
+[data-ngds] .ngds-attention__empty { font: var(--font-body-strong); }
+[data-ngds] .ngds-attention__empty .ngds-helper { display: block; font: var(--font-helper); }
+[data-ngds] .ngds-attention__coverage { padding-left: var(--space-sm); border-left: var(--indicator-width) solid var(--assessment-not-assessed); }
+[data-ngds] .ngds-attention__footer { padding-top: var(--space-sm); border-top: var(--border-width) solid var(--border-subtle); }
+
+/* ---------- Spatial composition (DS-L02) ---------- */
+/* Adaptive hero (P2 owner revision): the anchor art scales with the
+   viewport width and height, never distorted (fixed 9:8 box, the art keeps
+   its own aspect inside it). Home and every detail view share the size
+   and top offset, so Home → Garden keeps the same anchor rectangle. The
+   offset centres the anchor block in the viewport. */
+[data-ngds] .ngds-spatial {
+  --hero-art-h: calc(var(--hero-art-w) / 1.125);
+  --hero-offset: clamp(var(--space-lg), calc((100dvh - 14rem - var(--hero-art-h)) / 2), 10rem);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-2xl);
+  height: 100%;
+  min-height: 0;
+}
+[data-ngds] .ngds-spatial__anchor {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-top: var(--hero-offset);
+  min-width: 0;
+  overflow: hidden;
+}
+[data-ngds] .ngds-spatial .ngds-anchor[data-size="hero"] { width: 100%; }
+[data-ngds] .ngds-spatial .ngds-anchor[data-size="hero"] .ngds-anchor__art {
+  width: min(100%, var(--hero-art-w));
+  height: auto;
+  aspect-ratio: 9 / 8;
+}
+/* Home: the name stays the entry, quietly (no default link styling). */
+/* Home: the name stays the entry, quietly (object link default, see product.css). */
+/* Horizontal swipe between Gardens; vertical scroll and zoom stay native. */
+[data-ngds] .ngds-spatial[data-mode="welcome"] { touch-action: pan-y pinch-zoom; }
+[data-ngds] .ngds-spatial[data-slide="next"] .ngds-spatial__anchor .ngds-anchor { animation: ngds-slide-next var(--motion-slow) var(--ease-out) both; }
+[data-ngds] .ngds-spatial[data-slide="prev"] .ngds-spatial__anchor .ngds-anchor { animation: ngds-slide-prev var(--motion-slow) var(--ease-out) both; }
+@keyframes ngds-slide-next { from { opacity: 0; transform: translateX(calc(var(--motion-travel) * 6)); } }
+@keyframes ngds-slide-prev { from { opacity: 0; transform: translateX(calc(var(--motion-travel) * -6)); } }
+[data-ngds] .ngds-spatial__board {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-xs);
+}
+[data-ngds] .ngds-spatial__board[data-mode="detail"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+/* Home copy is centred on the anchor art, not stacked at the top. */
+[data-ngds] .ngds-spatial__board[data-mode="welcome"] {
+  display: grid;
+  align-content: center;
+  align-self: start;
+  min-height: calc(var(--hero-offset) * 2 + var(--hero-art-h));
+}
+
+[data-ngds] .ngds-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--font-helper);
+  color: var(--text-secondary);
+}
+[data-ngds] .ngds-crumbs li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-ngds] .ngds-crumbs li + li::before { content: "/"; color: var(--text-muted); }
+[data-ngds] .ngds-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  text-decoration-line: none;
+  text-underline-offset: var(--space-2xs);
+}
+/* Breadcrumbs are navigation: the separators and position carry the
+   affordance; hover and focus underline and darken the link. */
+[data-ngds] .ngds-crumbs a:is(:hover, :focus-visible) { color: var(--text-primary); text-decoration-line: underline; }
+[data-ngds] .ngds-crumbs [aria-current="page"] { color: var(--text-primary); }
+
+/* ---------- Living Welcome (DS-L03) ---------- */
+[data-ngds] .ngds-welcome { display: grid; gap: var(--space-lg); max-width: 46rem; }
+/* Entrance greeting: fades in, then folds away (rows 1fr → 0fr) without a
+   jump; the negative margin cancels the grid gap it would leave behind. */
+[data-ngds] .ngds-welcome__greeting {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: calc(var(--space-lg) * -1);
+  color: var(--brand-garden);
+  font: var(--font-lead);
+  animation: ngds-greet-in var(--motion-slow) var(--ease-out) both;
+  transition: grid-template-rows var(--motion-slow) var(--ease-out), opacity var(--motion-base) var(--ease-out);
+}
+[data-ngds] .ngds-welcome__greeting > p { min-height: 0; overflow: hidden; padding-bottom: var(--space-sm); }
+[data-ngds] .ngds-welcome__greeting[data-phase="leaving"] { grid-template-rows: 0fr; opacity: 0; }
+@keyframes ngds-greet-in { from { opacity: 0; transform: translateY(var(--motion-travel)); } }
+[data-ngds] .ngds-welcome__slide { display: grid; gap: var(--space-md); }
+[data-ngds] .ngds-welcome__slide[data-slide="next"] { animation: ngds-slide-next var(--motion-slow) var(--ease-out) both; }
+[data-ngds] .ngds-welcome__slide[data-slide="prev"] { animation: ngds-slide-prev var(--motion-slow) var(--ease-out) both; }
+[data-ngds] .ngds-welcome__headline { font: var(--font-hero); letter-spacing: var(--tracking-page); }
+[data-ngds] .ngds-welcome__headline:focus { outline: none; }
+[data-ngds] .ngds-welcome__explanation { max-width: 42ch; color: var(--text-secondary); font: var(--font-lead); }
+[data-ngds] .ngds-welcome__action .ngds-button svg { width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .ngds-welcome__pills { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+[data-ngds] .ngds-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: var(--font-helper);
+}
+[data-ngds] .ngds-pill[data-state] { color: var(--assessment-color); }
+[data-ngds] .ngds-pill svg { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
+[data-ngds] .ngds-welcome__nav { display: flex; align-items: center; gap: var(--space-2xs); }
+[data-ngds] .ngds-dots { display: flex; gap: var(--space-2xs); }
+[data-ngds] .ngds-dots__dot,
+[data-ngds] .ngds-dots__pause {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+[data-ngds] .ngds-dots__dot span {
+  width: var(--space-xs);
+  height: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+[data-ngds] .ngds-dots__dot[aria-pressed="true"] span {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  background: var(--text-primary);
+  box-shadow: 0 0 0 var(--focus-ring-offset) var(--bg-app), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width)) var(--text-primary);
+}
+[data-ngds] .ngds-dots__dot:hover,
+[data-ngds] .ngds-dots__pause:hover { background: var(--bg-surface-soft); }
+[data-ngds] .ngds-dots__pause svg { width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .ngds-welcome__hint { min-height: var(--touch-target-min); }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 849.98px) {
+  [data-ngds] .ngds-shell { height: auto; min-height: 100dvh; }
+  /* One top row: brand left, Utility Capsule right (P2 owner revision).
+     Floating-capsule experiment (PROVISIONAL): the brand stays in normal
+     flow and scrolls away; the track spans the page from the row down and
+     the float sticks to the top, so only the capsule and its disclosures
+     follow (AppShell useAutoHideHeader). No full-width background: the
+     capsule keeps its own surface, border and shadow. The safe-area inset
+     keeps the row and the capsule clear of a notch. */
+  [data-ngds] .ngds-shell__frame {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  [data-ngds] :is(.ngds-shell__header, .ngds-shell__float) {
+    padding: max(var(--header-block-pad), env(safe-area-inset-top))
+      max(var(--header-inline-pad), env(safe-area-inset-right))
+      var(--header-block-pad) max(var(--header-inline-pad), env(safe-area-inset-left));
+  }
+  [data-ngds] .ngds-shell__header {
+    position: static;
+    min-height: calc(max(var(--header-block-pad), env(safe-area-inset-top)) + var(--header-block-pad) + var(--capsule-block-size));
+    flex-wrap: nowrap;
+  }
+  [data-ngds] .ngds-shell__track {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+  [data-ngds] .ngds-shell__float {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: flex-end;
+  }
+  [data-ngds] .ngds-shell__float > * { pointer-events: auto; }
+  /* Hide and return: a short rise with a fade (--motion-fast, 160 ms). A
+     hidden capsule lets taps through; keyboard focus brings it back. */
+  [data-ngds] .ngds-shell__float > .ngds-capsule {
+    transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+  }
+  [data-ngds] .ngds-shell__header:has(:focus-visible) .ngds-capsule { transition: none; }
+  [data-ngds] .ngds-shell__header[data-hidden] .ngds-capsule {
+    opacity: 0;
+    transform: translateY(calc(-2 * var(--motion-travel)));
+    pointer-events: none;
+  }
+  [data-ngds] .ngds-brand { min-width: 0; }
+  [data-ngds] .ngds-shell__main {
+    padding: 0 var(--space-md) calc(var(--touch-target-min) + var(--space-2xl) + env(safe-area-inset-bottom));
+  }
+  /* Keyboard focus is scrolled clear of the floating bottom dock (DS-Q02). */
+  [data-ngds] .ngds-shell__main :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-bottom: calc(var(--touch-target-min) + var(--space-2xl) + env(safe-area-inset-bottom));
+    scroll-margin-top: calc(var(--touch-target-min) + var(--space-xl) + env(safe-area-inset-top));
+  }
+  [data-ngds] .ngds-dock {
+    left: 50%;
+    top: auto;
+    bottom: calc(var(--space-sm) + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+  }
+  [data-ngds] .ngds-dock__list { flex-direction: row; }
+  [data-ngds] .ngds-dock__item { display: flex; align-items: center; }
+  [data-ngds] .ngds-dock__item[data-divider]::before { width: var(--border-width); height: var(--space-lg); }
+  [data-ngds] .ngds-dock__button:hover .ngds-dock__label,
+  [data-ngds] .ngds-dock__button:focus-visible .ngds-dock__label,
+  [data-ngds] .ngds-dock__button[data-label] .ngds-dock__label {
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + var(--space-sm));
+    transform: translateX(-50%);
+  }
+  /* Compact connectivity: icon shape plus accessible name; the state text
+     stays for assistive technology and in the disclosed details. */
+  [data-ngds] .ngds-capsule__hub { padding: 0; }
+  [data-ngds] .ngds-capsule__hub-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  [data-ngds] .ngds-attention {
+    right: max(var(--space-md), env(safe-area-inset-right));
+    left: max(var(--space-md), env(safe-area-inset-left));
+    width: auto;
+  }
+  [data-ngds] :is(.ngds-attention, .ngds-capsule__details) {
+    max-height: calc(var(--disclosure-room) - var(--space-xs));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-ngds] .ngds-spatial {
+    --hero-art-w: clamp(160px, min(64vw, calc((100dvh - 30rem) * 1.125)), 320px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    height: auto;
+  }
+  /* Home fills the space between the top row and the dock, centred. */
+  [data-ngds] .ngds-spatial[data-mode="welcome"] { min-height: calc(100dvh - 13rem); align-content: center; }
+  [data-ngds] .ngds-spatial__anchor { padding-top: 0; overflow: visible; }
+  [data-ngds] .ngds-spatial__board { padding: 0; }
+  [data-ngds] .ngds-spatial__board[data-mode="detail"] { overflow: visible; }
+  [data-ngds] .ngds-spatial__board[data-mode="welcome"] { min-height: 0; justify-items: center; }
+  [data-ngds] .ngds-anchor[data-size="hero"] .ngds-anchor__name { font: var(--font-section); }
+  [data-ngds] .ngds-spatial[data-mode="detail"] .ngds-anchor {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    column-gap: var(--space-md);
+    text-align: left;
+    width: 100%;
+    padding: var(--space-xs) 0;
+  }
+  [data-ngds] .ngds-spatial[data-mode="detail"] .ngds-anchor .ngds-anchor__art { grid-row: 1 / span 4; width: 104px; height: 96px; aspect-ratio: auto; }
+  [data-ngds] .ngds-spatial[data-mode="detail"] .ngds-anchor .ngds-assessment { justify-items: start; }
+  [data-ngds] .ngds-welcome { justify-items: center; text-align: center; }
+  [data-ngds] .ngds-welcome__copy { justify-items: center; }
+  [data-ngds] .ngds-welcome__pills { justify-content: center; }
+}
+
+/* Short landscape phones: art and message side by side on Home, so the
+   assessment is not pushed below the fold or under the dock. */
+@media (max-width: 849.98px) and (orientation: landscape) and (max-height: 540px) {
+  [data-ngds] .ngds-spatial[data-mode="welcome"] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    min-height: calc(100dvh - 9rem);
+  }
+  [data-ngds] .ngds-spatial[data-mode="welcome"] .ngds-spatial__board { justify-items: start; }
+  [data-ngds] .ngds-spatial[data-mode="welcome"] :is(.ngds-welcome, .ngds-welcome__copy) { justify-items: start; text-align: left; }
+  [data-ngds] .ngds-spatial[data-mode="welcome"] .ngds-welcome__pills { justify-content: flex-start; }
+}
+
+/* Very narrow screens: the brand gives way before the capsule wraps. */
+@media (max-width: 359.98px) {
+  [data-ngds] .ngds-shell__header {
+    --header-block-pad: var(--space-xs);
+    --header-inline-pad: var(--space-sm);
+  }
+  [data-ngds] .ngds-brand { font: var(--font-card); }
+  [data-ngds] .ngds-brand__mark { width: var(--space-md); height: var(--space-md); }
+}
+
+/* P3: on phones a context indicator (Demo mode) widens the capsule, so the
+   brand word yields; the mark stays the accessible Home link. */
+@media (max-width: 419.98px) {
+  [data-ngds] .ngds-shell__header:has(.ngds-capsule__mode) .ngds-brand {
+    min-width: var(--touch-target-min);
+  }
+  [data-ngds] .ngds-shell__header:has(.ngds-capsule__mode) .ngds-brand__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Arrival overlay (PROVISIONAL, owner revision P3-OE1) ----------
+   A brief welcome over the app viewport in its own theme background. The
+   page underneath is already rendered; the overlay fades into it. Opacity
+   and a small rise only (no scaling); reduced motion zeroes the tokens. */
+[data-ngds] .ngds-arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  transition: opacity calc(var(--motion-slow) * 1.75) var(--ease-out);
+}
+[data-ngds] .ngds-arrival:is([data-phase="leaving"], [data-phase="dismissed"]) { opacity: 0; pointer-events: none; }
+[data-ngds] .ngds-arrival[data-phase="dismissed"] { transition-duration: var(--motion-fast); }
+[data-ngds] .ngds-arrival__content {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+  text-align: center;
+  animation: ngds-arrive var(--motion-slow) var(--ease-out) both;
+}
+[data-ngds] .ngds-arrival__mark { width: calc(var(--space-3xl) * 1.25); height: calc(var(--space-3xl) * 1.25); fill: var(--brand-garden); }
+[data-ngds] .ngds-arrival__message { margin: 0; max-width: 24ch; font: var(--font-display); letter-spacing: var(--tracking-page); }
+@keyframes ngds-arrive { from { opacity: 0; transform: translateY(var(--motion-travel)); } }

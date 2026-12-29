@@ -1,0 +1,37 @@
+# D4.5.2a-3 Wi-Fi radio owner. Installed to /usr/lib/systemd/system and
+# enabled for NetworkManager.service by stage_install_firstboot, for the D3.4
+# first-boot and D3.5 hygiene image profiles only.
+# See docs/distribution/APPLIANCE_WIFI_ONBOARDING.md §16.2 and §16.4.
+#
+# The only path that enables the Wi-Fi radio. It acts only on a
+# country_verified record of the current boot (written by
+# nodegarden-wifi-import.service), an existing NodeGarden profile and an open
+# network-owner gate (this boot's permit, no hold; §16.2 S7):
+# re-verify the global country, `nmcli radio wifi on`, re-verify the country
+# is retained. Otherwise it changes nothing and RF stays blocked.
+
+[Unit]
+Description=NodeGarden Wi-Fi radio enable through NetworkManager
+After=NetworkManager.service nodegarden-wifi-import.service
+Requisite=NetworkManager.service
+# NetworkManager's stop or restart stops this unit first, so ExecStop turns
+# the radio off while NetworkManager still runs and it persists
+# WirelessEnabled=false on a clean shutdown.
+PartOf=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -I -B /usr/lib/nodegarden-appliance/wifi/wifi_owner.py radio-on
+# Best effort: `nmcli radio wifi off`.
+ExecStop=/usr/bin/python3 -I -B /usr/lib/nodegarden-appliance/wifi/wifi_owner.py radio-off
+TimeoutStartSec=30s
+TimeoutStopSec=15s
+Restart=no
+StandardInput=null
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=NetworkManager.service

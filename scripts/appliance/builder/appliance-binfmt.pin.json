@@ -1,0 +1,29 @@
+{
+  "schema": "nodegarden/appliance-binfmt/v1",
+  "identity": {
+    "image_repository": "tonistiigi/binfmt",
+    "image_digest": "sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0",
+    "architecture": "amd64",
+    "os": "linux",
+    "config_digest": "sha256:15935d0512bf0a8e5afa1df990d971cf97a619ede08fa60f2d5966a62de6d6b7",
+    "diff_ids": [
+      "sha256:c747b796d990a647df062f87e24f1ef5e4a90a312cd9c4ae8b7d09667d57befb",
+      "sha256:6d831b0f477d9df7afe18e5a65c97e8084fef8fe10c2930b65f728ab68d0bb5b"
+    ],
+    "qemu_path": "/usr/bin/qemu-aarch64",
+    "qemu_bytes": 12412800,
+    "qemu_sha256": "1ad17b7bd5e15ce60075d0994d5c5e3914d16899a1e3119040b5c9e76e067f24",
+    "emulated_architecture": "arm64",
+    "handler_magic": "7f454c460201010000000000000000000200b700",
+    "handler_mask": "ffffffffffffff00fffffffffffffffffeffffff",
+    "required_flags": "F"
+  },
+  "evidence": {
+    "historical_tag": "tonistiigi/binfmt:latest",
+    "qemu_version": "qemu-aarch64 version 10.2.3 (v10.2.3)",
+    "observed_flags": "POCF",
+    "observed_handler_name": "qemu-aarch64",
+    "content_bytes": 32692820,
+    "why_flag_f": "The kernel opens the interpreter at registration time and holds that inode. The registered QEMU therefore lives inside the binfmt container, not on the host filesystem, and /usr/bin/qemu-aarch64 is absent on the host afterwards. Its identity is provable only BEFORE registration."
+  }
+}

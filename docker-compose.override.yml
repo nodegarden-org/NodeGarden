@@ -1,0 +1,30 @@
+# Developer override — auto-loaded by `docker compose` in a source checkout.
+#
+# Never present in a product installation: install.sh copies only
+# docker-compose.yml into $BASE, so nothing here can affect an installed
+# NodeGarden.
+#
+# The build context is the repository root with an explicit dockerfile, which
+# is how the release images are built too. One build recipe, so a developer
+# build and a release build cannot drift apart. See the root .dockerignore.
+services:
+  nodegarden-init:
+    image: nodegarden-hub:local
+    build:
+      context: .
+      dockerfile: hub/Dockerfile
+    pull_policy: build
+
+  fastapi:
+    image: nodegarden-hub:local
+    build:
+      context: .
+      dockerfile: hub/Dockerfile
+    pull_policy: build
+
+  nginx:
+    image: nodegarden-frontend:local
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    pull_policy: build

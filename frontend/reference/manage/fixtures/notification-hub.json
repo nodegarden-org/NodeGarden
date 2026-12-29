@@ -1,0 +1,100 @@
+{
+  "disabled": {
+    "global_notifications_enabled": true,
+    "items": [
+      {
+        "channel_id": "nc_0000000000000001",
+        "channel_type": "telegram",
+        "configured": true,
+        "enabled": false,
+        "label": "Garden alerts",
+        "last_sent_at": "2026-12-17T10:00:00Z"
+      }
+    ]
+  },
+  "empty": {
+    "global_notifications_enabled": true,
+    "items": []
+  },
+  "failure": {
+    "message": "Send failed",
+    "success": false
+  },
+  "missing": {
+    "global_notifications_enabled": false,
+    "items": [
+      {
+        "channel_id": "nc_0000000000000001",
+        "channel_type": "telegram",
+        "configured": false,
+        "enabled": false,
+        "label": "Garden alerts",
+        "last_sent_at": "2026-12-17T12:00:00Z"
+      }
+    ]
+  },
+  "multiple": {
+    "global_notifications_enabled": true,
+    "items": [
+      {
+        "channel_id": "nc_0000000000000001",
+        "channel_type": "telegram",
+        "configured": true,
+        "enabled": true,
+        "label": "Garden alerts",
+        "last_sent_at": "2026-12-17T10:00:00Z"
+      },
+      {
+        "channel_id": "nc_0000000000000002",
+        "channel_type": "telegram",
+        "configured": true,
+        "enabled": false,
+        "label": "Greenhouse",
+        "last_sent_at": null
+      }
+    ]
+  },
+  "muted": {
+    "global_notifications_enabled": false,
+    "items": [
+      {
+        "channel_id": "nc_0000000000000001",
+        "channel_type": "telegram",
+        "configured": true,
+        "enabled": false,
+        "label": "Garden alerts",
+        "last_sent_at": "2026-12-17T10:00:00Z"
+      }
+    ]
+  },
+  "newChannel": {
+    "channel_id": "nc_0000000000000001",
+    "channel_type": "telegram",
+    "configured": true,
+    "enabled": true,
+    "label": "Garden alerts",
+    "last_sent_at": null
+  },
+  "sent": {
+    "message": "Sent",
+    "success": true
+  },
+  "sentAt": "2026-12-17T12:00:00Z",
+  "typical": {
+    "global_notifications_enabled": true,
+    "items": [
+      {
+        "channel_id": "nc_0000000000000001",
+        "channel_type": "telegram",
+        "configured": true,
+        "enabled": true,
+        "label": "Garden alerts",
+        "last_sent_at": "2026-12-17T10:00:00Z"
+      }
+    ]
+  },
+  "unconfigured": {
+    "message": "Not configured",
+    "success": false
+  }
+}

@@ -1,0 +1,46 @@
+-- Board profile capability model.
+--
+-- A board profile used to describe pins by omission: pin_map_json listed the
+-- GPIOs NodeGarden was willing to offer, so "this pin does not exist on the
+-- header" and "this pin exists but Standard Mode will not use it" looked
+-- identical. Pro Mode has to tell those apart — it offers the second with a
+-- warning and refuses the first — and the future WiringGuide has to name pins
+-- the way the silkscreen does, which was not recorded anywhere.
+--
+-- The pin facts themselves stay inside pin_map_json rather than exploding into
+-- scalar columns, matching how this table already stores structured profile
+-- capability. Each entry gains: label (printed silkscreen name), adc_channel,
+-- explicit analog_in/digital_in/digital_out, strapping, and a restrictions[]
+-- list carrying severity + reason + optional runtime condition. The legacy
+-- "types" key is still written, but is now derived from those facts instead of
+-- being authored separately, so it cannot drift into a second truth.
+--
+-- Three facts have no home in pin_map and get columns:
+--
+--   reference_layout        Which concrete physical board this profile means.
+--                           Clones vary; a profile that means "some 30-pin
+--                           ESP32" cannot produce a wiring diagram anyone can
+--                           follow, so each profile now names one reference.
+--   power_rails_json        3V3 / 5V / GND as electrical rails with their
+--                           printed labels and how many pins carry them. The
+--                           planner cares which rail, never which GND pin.
+--   preferred_resources_json  Ordered resource preference per class (analog,
+--                           onewire, digital). The board owns "which pin to
+--                           spend first"; a later SensorRecipe owns "what a
+--                           probe needs". This is what replaces per-device
+--                           board defaults such as "pH is always GPIO36".
+--
+-- Nullable with no default: these are reference data, written by the seed on
+-- every startup (see seed.run_seed), not user data to be preserved. Existing
+-- installs pick up corrected pin truth on their next boot — deliberately, since
+-- the previous values were wrong in ways that affect wiring (a FireBeetle
+-- profile offering GPIO32/33, which that board does not bring out at all).
+--
+-- nodes.board_profile_id is untouched. Rows whose board identity is still
+-- 'unknown' keep pointing at whatever profile the old guessing path wrote;
+-- migration 010's semantics continue to apply and such a row must not drive
+-- automatic Standard planning regardless of how good this pin data is.
+
+ALTER TABLE board_profiles ADD COLUMN reference_layout TEXT;
+ALTER TABLE board_profiles ADD COLUMN power_rails_json TEXT;
+ALTER TABLE board_profiles ADD COLUMN preferred_resources_json TEXT;

@@ -1,0 +1,120 @@
+/* Media settings use the Configuration shell, fields and card typography. */
+[data-ngds] .ms-workspace .ref-nc__head + * { grid-template-columns: minmax(0, 1fr); }
+[data-ngds] .ms-workspace .ref-nc__head + .ms-summary { padding-top: var(--space-2xs); border: 0; }
+[data-ngds] .ref-settings .ms-total { font: var(--font-page); font-variant-numeric: tabular-nums; }
+[data-ngds] .ms-bar {
+  height: var(--space-sm);
+  background: var(--assessment-ok);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+[data-ngds] .ms-bar span { display: block; background: var(--info); height: 100%; }
+[data-ngds] .ms-summary dl { display: grid; gap: var(--space-sm); }
+[data-ngds] .ms-summary dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+[data-ngds] .ms-summary dt { position: relative; padding-left: var(--space-lg); }
+[data-ngds] .ms-summary dt span { display: block; }
+[data-ngds] .ms-summary dt::before {
+  content: "";
+  position: absolute;
+  top: .4em;
+  left: 0;
+  width: .7em;
+  height: .7em;
+  background: var(--info);
+  border-radius: var(--radius-full);
+}
+[data-ngds] .ms-summary dl div:last-child dt::before { background: var(--assessment-ok); }
+[data-ngds] .ms-summary dd { font: var(--font-body-strong); font-variant-numeric: tabular-nums; }
+[data-ngds] .ms-workspace .ref-nc__head + .ms-fields { gap: 0; padding-block-start: 0; }
+[data-ngds] .ms-field {
+  container: ms-field / inline-size;
+  padding-block: var(--space-xs);
+  min-width: 0;
+}
+[data-ngds] .ms-field + .ms-field { border-top: var(--border-width) solid var(--border-subtle); }
+[data-ngds] .ms-choice { position: relative; }
+[data-ngds] .ms-choice .ngds-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-xs);
+}
+[data-ngds] .ms-choice label { font: var(--font-body); color: var(--text-secondary); }
+[data-ngds] .ms-choice .ngds-select {
+  width: auto;
+  field-sizing: content;
+  min-width: 5rem;
+  padding: 0 var(--space-lg) 0 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  text-align: right;
+  text-align-last: right;
+  margin-inline-start: auto;
+  cursor: pointer;
+}
+[data-ngds] .ms-choice .ngds-select option { background: var(--bg-surface); color: var(--text-primary); }
+[data-ngds] .ms-choice > svg {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc((var(--touch-target-min) - var(--icon-md)) / 2);
+  color: var(--info);
+  pointer-events: none;
+}
+[data-ngds] .ms-workspace .ngds-helper { color: var(--text-secondary); }
+[data-ngds] .ms-result { font: var(--font-helper); color: var(--text-secondary); padding-bottom: var(--space-xs); }
+[data-ngds] .ref-settings .ms-result strong { color: var(--assessment-ok); font: var(--font-body-strong); }
+[data-ngds] .ms-result[role="alert"] { color: var(--assessment-critical); }
+[data-ngds] .ms-buttons, [data-ngds] .ms-diff {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding-block: var(--space-xs);
+}
+[data-ngds] .ms-workspace .ng-modal { max-height: 96%; }
+[data-ngds] .ms-workspace .ng-modal-foot button { flex-basis: 8rem; }
+[data-ngds] .ms-diff { justify-content: space-evenly; text-align: center; color: var(--text-secondary); }
+[data-ngds] .ms-diff strong { display: block; font: var(--font-section); color: var(--text-primary); }
+[data-ngds] .ms-diff span:last-child strong { color: var(--assessment-critical); }
+[data-ngds] .ms-compare figure { container: ms-sizes / inline-size; }
+[data-ngds] .ms-frames {
+  position: relative;
+  margin-block-end: var(--space-sm);
+  aspect-ratio: 16/9;
+  font: var(--font-helper);
+}
+[data-ngds] .ms-frames span {
+  position: absolute;
+  inset: auto auto 0 0;
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2xs);
+  text-align: end;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+[data-ngds] .ms-frames b { font-weight: inherit; }
+[data-ngds] .ms-frames span:first-child { color: var(--assessment-ok); z-index: 2; }
+[data-ngds] .ms-frames span:nth-child(2) { color: var(--info); z-index: 1; }
+[data-ngds] .ms-frames span:last-child { color: var(--text-secondary); }
+[data-ngds] .ms-workspace .ms-compare summary { min-height: var(--touch-target-min); }
+@container ms-field (max-width: 15rem) {
+  [data-ngds] .ms-choice .ngds-select { width: 100%; text-align-last: left; }
+  [data-ngds] .ms-choice .ngds-field { display: grid; grid-template-columns: minmax(0,1fr); }
+}
+@container ms-sizes (max-width: 13rem) {
+  [data-ngds] .ms-frames span:first-child b { display: none; }
+  [data-ngds] .ms-frames span:first-child::after { content: "SD"; }
+}
+@container ms-field (max-width: 14rem) {
+  [data-ngds] .ms-diff { flex-direction: column; }
+  [data-ngds] .ms-diff svg { transform: rotate(90deg); }
+}

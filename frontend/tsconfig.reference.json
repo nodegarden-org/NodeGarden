@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.reference.tsbuildinfo",
+    "resolveJsonModule": true
+  },
+  "include": ["reference", "src/design-system"]
+}

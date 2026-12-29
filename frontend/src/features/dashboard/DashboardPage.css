@@ -1,0 +1,119 @@
+.dashboard-page {
+  width: 100%;
+}
+
+.dashboard-page .ng-page-header {
+  margin-bottom: var(--space-xl);
+}
+
+.dashboard-page .ng-page-header__breadcrumb {
+  margin-bottom: var(--space-2xs);
+}
+
+.dashboard-page .ng-page-header__title-row h1 {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.overview-eyebrow {
+  color: var(--brand-garden-on-surface);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dashboard-page .ng-page-header__right .ng-btn,
+.overview-empty__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.dashboard-garden-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: var(--space-lg);
+}
+
+.overview-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  background: var(--bg-surface-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+}
+
+.overview-pill--steady {
+  color: var(--assessment-ok);
+  background: color-mix(in srgb, var(--assessment-ok) 14%, var(--bg-surface));
+}
+
+.overview-pill--warning {
+  color: var(--assessment-attention);
+  background: color-mix(in srgb, var(--assessment-attention) 16%, var(--bg-surface));
+}
+
+.overview-pill--critical {
+  color: var(--assessment-critical);
+  background: color-mix(in srgb, var(--assessment-critical) 14%, var(--bg-surface));
+}
+
+.overview-pill--readings-unavailable,
+.overview-pill--waiting,
+.overview-pill--dormant,
+.overview-pill--welcome {
+  color: var(--assessment-not-assessed);
+  background: color-mix(in srgb, var(--assessment-not-assessed) 15%, var(--bg-surface));
+}
+
+.overview-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-lg) var(--space-3xl);
+  text-align: center;
+}
+
+.overview-empty__icon {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  margin-bottom: var(--space-sm);
+  border-radius: var(--radius-lg);
+  place-items: center;
+  color: var(--brand-garden-on-surface);
+  background: var(--bg-surface-soft);
+}
+
+.overview-empty h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.01em;
+}
+
+.overview-empty p {
+  max-width: 56ch;
+  margin: 0 0 var(--space-md);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+@media (max-width: 520px) {
+  .dashboard-garden-grid {
+    grid-template-columns: 1fr;
+  }
+}

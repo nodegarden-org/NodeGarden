@@ -1,0 +1,26 @@
+[data-ngds] .adv-workspace :is(.adv-explanation, .adv-network) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+}
+[data-ngds] .adv-workspace .ms-choice .ngds-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+[data-ngds] .adv-workspace .ms-choice > svg { bottom: 50%; transform: translateY(50%); }
+[data-ngds] .adv-workspace .adv-configured { color: var(--assessment-ok); }
+[data-ngds] .adv-workspace .adv-configured svg { width: 1em; height: 1em; margin-inline-end: var(--space-2xs); vertical-align: -.15em; }
+[data-ngds] .adv-workspace .ref-more > summary { display: flex; justify-content: space-between; color: var(--text-secondary);
+  /* Allow the shared chevron to rotate inside the disclosure. */
+  padding-inline-end: var(--space-xs); }
+[data-ngds] .adv-network .ref-more dl { font: var(--font-helper); }
+[data-ngds] .adv-network .ref-more dl + dl { padding-top: var(--space-sm); border-top: var(--border-width) solid var(--border-subtle); }
+[data-ngds] .adv-network { container: credentials / inline-size; }
+@container ms-field (max-width: 17rem) {
+  [data-ngds] .adv-workspace .ms-choice .ngds-field { grid-template-columns: minmax(0, 1fr); }
+  [data-ngds] .adv-workspace .ms-choice > svg { bottom: calc(var(--touch-target-min) / 2); }
+}
+@container credentials (max-width: 17rem) {
+  [data-ngds] .adv-network .ref-nc__rows > div { flex-wrap: wrap; row-gap: var(--space-2xs); }
+  [data-ngds] .adv-network .ref-nc__rows dt { max-width: 100%; }
+}

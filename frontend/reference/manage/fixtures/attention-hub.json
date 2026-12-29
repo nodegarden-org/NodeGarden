@@ -1,0 +1,3234 @@
+{
+  "now": "2026-12-16T22:55:00Z",
+  "node": "90723C",
+  "bound": {
+    "water_temp_1": {
+      "id": "water_temp_1",
+      "measurement": "water_temperature",
+      "instanceKey": "ds18b20#1"
+    },
+    "ph_1": {
+      "id": "ph_1",
+      "measurement": "ph",
+      "instanceKey": "analog_ph#1"
+    }
+  },
+  "journal": [
+    {
+      "item_id": "alert:boundary",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Older pH rule",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-09T23:55:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "boundary",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "rule_changed",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-09T22:55:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:disabled",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Earlier pH limit",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-14T13:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "disabled",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "rule_disabled",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-14T12:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:late-a",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Older pH rule",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-16T23:55:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "late-a",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "rule_changed",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-16T22:55:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:late-b",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Older pH rule",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-16T23:55:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "late-b",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "rule_changed",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-16T22:55:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:outside",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Older pH rule",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-09T23:54:59+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "outside",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "rule_changed",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-09T22:54:59Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:prior-10",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Previous reservoir limit",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-10T11:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "prior-10",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "user",
+        "closure_reason": "manual",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-10T10:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:prior-11",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Previous reservoir limit",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-11T11:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "prior-11",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "rule_changed",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-11T10:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:prior-12",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Previous reservoir limit",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-12T11:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "prior-12",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "rule_deleted",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-12T10:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:prior-13",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Previous reservoir limit",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-13T11:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "prior-13",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "node_moved",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-13T10:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:prior-14",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Previous reservoir limit",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-14T11:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "backyard",
+          "snapshot_name": "Backyard Garden",
+          "current_name": "Backyard Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90724A",
+          "snapshot_name": "Trial probe",
+          "current_name": null,
+          "availability": "deleted"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "prior-14",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "node_generation_changed",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-14T10:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:prior-15",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Previous reservoir limit",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-15T11:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "prior-15",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "topology_changed",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-15T10:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:prior-16",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Previous reservoir limit",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-16T11:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "prior-16",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "legacy_duplicate",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-16T10:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:removed",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Propagation pH",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-08",
+        "effective_at": "2026-12-08T13:00:00+01:00",
+        "end_at": "2026-12-12T13:00:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-08T12:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": null,
+        "node": {
+          "entity_type": "node",
+          "entity_id": "retired",
+          "snapshot_name": "Propagation Node",
+          "current_name": null,
+          "availability": "deleted"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "removed",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "former_probe",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "node_removed",
+        "triggered_at": "2026-12-08T12:00:00Z",
+        "last_triggered_at": "2026-12-08T12:00:00Z",
+        "resolved_at": "2026-12-12T12:00:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:returned",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "pH above target",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T00:25:00+01:00",
+        "end_at": "2026-12-16T01:42:00+01:00",
+        "precision": "datetime",
+        "recorded_at": "2026-12-15T23:25:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "returned",
+        "alert_rule_id": null,
+        "rule_name": null,
+        "measurement_id": "ph_1",
+        "severity": "warning",
+        "trigger_value": 7.5,
+        "threshold_context": {
+          "operator": "gt",
+          "threshold_value": 7.2
+        },
+        "lifecycle_status": "resolved",
+        "resolution_source": "auto",
+        "closure_reason": "measurement_recovered",
+        "triggered_at": "2026-12-15T23:25:00Z",
+        "last_triggered_at": "2026-12-15T23:30:00Z",
+        "resolved_at": "2026-12-16T00:42:00Z"
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-001",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Cool reservoir",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T21:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T20:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-001",
+        "alert_rule_id": "lower-1",
+        "rule_name": "Cool reservoir",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.1
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T20:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-002",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Water below target",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-002",
+        "alert_rule_id": "lower-2",
+        "rule_name": "Water below target",
+        "measurement_id": "water_temp_1",
+        "severity": "critical",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.2
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-003",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 3",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-003",
+        "alert_rule_id": "lower-3",
+        "rule_name": "Reservoir limit 3",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.3
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-004",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 4",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-004",
+        "alert_rule_id": "lower-4",
+        "rule_name": "Reservoir limit 4",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.4
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-005",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 5",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-005",
+        "alert_rule_id": "lower-5",
+        "rule_name": "Reservoir limit 5",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.5
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-006",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 6",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-006",
+        "alert_rule_id": "lower-6",
+        "rule_name": "Reservoir limit 6",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.6
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-007",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 7",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-007",
+        "alert_rule_id": "lower-7",
+        "rule_name": "Reservoir limit 7",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.7
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-008",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 8",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-008",
+        "alert_rule_id": "lower-8",
+        "rule_name": "Reservoir limit 8",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.8
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-009",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 9",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-009",
+        "alert_rule_id": "lower-9",
+        "rule_name": "Reservoir limit 9",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 20.9
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-010",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 10",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-010",
+        "alert_rule_id": "lower-10",
+        "rule_name": "Reservoir limit 10",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 21.0
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-011",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 11",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-011",
+        "alert_rule_id": "lower-11",
+        "rule_name": "Reservoir limit 11",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 21.1
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    },
+    {
+      "item_id": "alert:cold-012",
+      "item_type": "alert",
+      "category": "alert",
+      "subtype": "alert_episode",
+      "title": "Reservoir limit 12",
+      "body_preview": null,
+      "revision": null,
+      "time": {
+        "effective_date": "2026-12-16",
+        "effective_at": "2026-12-16T22:00:00+01:00",
+        "end_at": null,
+        "precision": "datetime",
+        "recorded_at": "2026-12-16T21:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "context": {
+        "garden": {
+          "entity_type": "garden",
+          "entity_id": "terrace",
+          "snapshot_name": null,
+          "current_name": "Terrace Garden",
+          "availability": "available"
+        },
+        "system": {
+          "entity_type": "system",
+          "entity_id": "strawberry-tower",
+          "snapshot_name": null,
+          "current_name": "Strawberry Tower",
+          "availability": "available"
+        },
+        "node": {
+          "entity_type": "node",
+          "entity_id": "90723C",
+          "snapshot_name": "Reservoir Node",
+          "current_name": "Reservoir Node",
+          "availability": "available"
+        },
+        "related": []
+      },
+      "grow": null,
+      "media": [],
+      "alert_episode": {
+        "alert_event_id": "cold-012",
+        "alert_rule_id": "lower-12",
+        "rule_name": "Reservoir limit 12",
+        "measurement_id": "water_temp_1",
+        "severity": "warning",
+        "trigger_value": 19.8,
+        "threshold_context": {
+          "operator": "lt",
+          "threshold_value": 21.2
+        },
+        "lifecycle_status": "open",
+        "resolution_source": null,
+        "closure_reason": null,
+        "triggered_at": "2026-12-16T21:00:00Z",
+        "last_triggered_at": "2026-12-16T22:55:00Z",
+        "resolved_at": null
+      },
+      "allowed_actions": [
+        "open"
+      ]
+    }
+  ],
+  "pages": {
+    "blank": [
+      {
+        "items": [],
+        "has_more": false
+      }
+    ],
+    "single": [
+      {
+        "items": [
+          {
+            "alert_event_id": "cold-001",
+            "alert_rule_id": "lower-1",
+            "rule_name": "Cool reservoir",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Cool reservoir",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.1
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T20:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T20:00:00Z"
+          }
+        ],
+        "has_more": false
+      }
+    ],
+    "pair": [
+      {
+        "items": [
+          {
+            "alert_event_id": "cold-002",
+            "alert_rule_id": "lower-2",
+            "rule_name": "Water below target",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "critical",
+            "title": "Water below target",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.2
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-001",
+            "alert_rule_id": "lower-1",
+            "rule_name": "Cool reservoir",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Cool reservoir",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.1
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T20:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T20:00:00Z"
+          }
+        ],
+        "has_more": false
+      }
+    ],
+    "many": [
+      {
+        "items": [
+          {
+            "alert_event_id": "cold-012",
+            "alert_rule_id": "lower-12",
+            "rule_name": "Reservoir limit 12",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 12",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 21.2
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-011",
+            "alert_rule_id": "lower-11",
+            "rule_name": "Reservoir limit 11",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 11",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 21.1
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-010",
+            "alert_rule_id": "lower-10",
+            "rule_name": "Reservoir limit 10",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 10",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 21.0
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-16T21:00:00Z",
+          "before_alert_event_id": "cold-010"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "cold-009",
+            "alert_rule_id": "lower-9",
+            "rule_name": "Reservoir limit 9",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 9",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.9
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-008",
+            "alert_rule_id": "lower-8",
+            "rule_name": "Reservoir limit 8",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 8",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.8
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-007",
+            "alert_rule_id": "lower-7",
+            "rule_name": "Reservoir limit 7",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 7",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.7
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-16T21:00:00Z",
+          "before_alert_event_id": "cold-007"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "cold-006",
+            "alert_rule_id": "lower-6",
+            "rule_name": "Reservoir limit 6",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 6",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.6
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-005",
+            "alert_rule_id": "lower-5",
+            "rule_name": "Reservoir limit 5",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 5",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.5
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-004",
+            "alert_rule_id": "lower-4",
+            "rule_name": "Reservoir limit 4",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 4",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.4
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-16T21:00:00Z",
+          "before_alert_event_id": "cold-004"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "cold-003",
+            "alert_rule_id": "lower-3",
+            "rule_name": "Reservoir limit 3",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Reservoir limit 3",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.3
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-002",
+            "alert_rule_id": "lower-2",
+            "rule_name": "Water below target",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "critical",
+            "title": "Water below target",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.2
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T21:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T21:00:00Z"
+          },
+          {
+            "alert_event_id": "cold-001",
+            "alert_rule_id": "lower-1",
+            "rule_name": "Cool reservoir",
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "water_temp_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Cool reservoir",
+            "trigger_value": 19.8,
+            "threshold_context": {
+              "operator": "lt",
+              "threshold_value": 20.1
+            },
+            "lifecycle_status": "open",
+            "resolution_source": null,
+            "closure_reason": null,
+            "triggered_at": "2026-12-16T20:00:00Z",
+            "last_triggered_at": "2026-12-16T22:55:00Z",
+            "resolved_at": null,
+            "created_at": "2026-12-16T20:00:00Z"
+          }
+        ],
+        "has_more": false
+      }
+    ],
+    "recent": [
+      {
+        "items": [
+          {
+            "alert_event_id": "returned",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "ph_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "pH above target",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "measurement_recovered",
+            "triggered_at": "2026-12-15T23:25:00Z",
+            "last_triggered_at": "2026-12-15T23:30:00Z",
+            "resolved_at": "2026-12-16T00:42:00Z",
+            "created_at": "2026-12-15T23:25:00Z"
+          },
+          {
+            "alert_event_id": "removed",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "retired",
+            "node_name": "Propagation Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Propagation pH",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "node_removed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-12T12:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "disabled",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Earlier pH limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_disabled",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-14T12:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": false
+      }
+    ],
+    "closures": [
+      {
+        "items": [
+          {
+            "alert_event_id": "returned",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "ph_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "pH above target",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "measurement_recovered",
+            "triggered_at": "2026-12-15T23:25:00Z",
+            "last_triggered_at": "2026-12-15T23:30:00Z",
+            "resolved_at": "2026-12-16T00:42:00Z",
+            "created_at": "2026-12-15T23:25:00Z"
+          },
+          {
+            "alert_event_id": "removed",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "retired",
+            "node_name": "Propagation Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Propagation pH",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "node_removed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-12T12:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-16",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "legacy_duplicate",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-16T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-08T12:00:00Z",
+          "before_alert_event_id": "prior-16"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "prior-15",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "topology_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-15T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-14",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90724A",
+            "node_name": "Trial probe",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "node_generation_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-14T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-13",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "node_moved",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-13T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-08T12:00:00Z",
+          "before_alert_event_id": "prior-13"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "prior-12",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_deleted",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-12T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-11",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-11T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-10",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "user",
+            "closure_reason": "manual",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-10T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-08T12:00:00Z",
+          "before_alert_event_id": "prior-10"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "disabled",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Earlier pH limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_disabled",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-14T12:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": false
+      }
+    ],
+    "archive": [
+      {
+        "items": [
+          {
+            "alert_event_id": "returned",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "ph_1",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "pH above target",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "measurement_recovered",
+            "triggered_at": "2026-12-15T23:25:00Z",
+            "last_triggered_at": "2026-12-15T23:30:00Z",
+            "resolved_at": "2026-12-16T00:42:00Z",
+            "created_at": "2026-12-15T23:25:00Z"
+          },
+          {
+            "alert_event_id": "removed",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "retired",
+            "node_name": "Propagation Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Propagation pH",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "node_removed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-12T12:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-16",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "legacy_duplicate",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-16T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-08T12:00:00Z",
+          "before_alert_event_id": "prior-16"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "prior-15",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "topology_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-15T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-14",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90724A",
+            "node_name": "Trial probe",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "node_generation_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-14T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-13",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "node_moved",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-13T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-08T12:00:00Z",
+          "before_alert_event_id": "prior-13"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "prior-12",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_deleted",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-12T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-11",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-11T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "prior-10",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Previous reservoir limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "user",
+            "closure_reason": "manual",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-10T10:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-08T12:00:00Z",
+          "before_alert_event_id": "prior-10"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "outside",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Older pH rule",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-09T22:54:59Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "late-b",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Older pH rule",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-16T22:55:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "late-a",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Older pH rule",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-16T22:55:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": {
+          "before_triggered_at": "2026-12-08T12:00:00Z",
+          "before_alert_event_id": "late-a"
+        }
+      },
+      {
+        "items": [
+          {
+            "alert_event_id": "disabled",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Earlier pH limit",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_disabled",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-14T12:00:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          },
+          {
+            "alert_event_id": "boundary",
+            "alert_rule_id": null,
+            "rule_name": null,
+            "node_id": "90723C",
+            "node_name": "Reservoir Node",
+            "measurement_id": "former_probe",
+            "alert_type": "threshold_breach",
+            "severity": "warning",
+            "title": "Older pH rule",
+            "trigger_value": 7.5,
+            "threshold_context": {
+              "operator": "gt",
+              "threshold_value": 7.2
+            },
+            "lifecycle_status": "resolved",
+            "resolution_source": "auto",
+            "closure_reason": "rule_changed",
+            "triggered_at": "2026-12-08T12:00:00Z",
+            "last_triggered_at": "2026-12-08T12:00:00Z",
+            "resolved_at": "2026-12-09T22:55:00Z",
+            "created_at": "2026-12-08T12:00:00Z"
+          }
+        ],
+        "has_more": false
+      }
+    ]
+  },
+  "assessment": {
+    "quiet": {
+      "generated_at": "2026-12-16T22:55:00Z",
+      "health": {
+        "status": "green",
+        "primary_reason": null,
+        "alert_counts": {
+          "critical": 0,
+          "warning_or_error": 0
+        }
+      },
+      "reason": {
+        "type": "offline_node",
+        "message": "Climate Node is offline",
+        "garden_id": "terrace",
+        "garden_name": "Terrace Garden",
+        "system_id": null,
+        "system_name": null,
+        "node_id": "71E4C9",
+        "node_name": "Climate Node",
+        "measurement_id": null,
+        "state": null,
+        "connectivity_status": "offline",
+        "severity": null
+      }
+    },
+    "warning": {
+      "generated_at": "2026-12-16T22:55:00Z",
+      "health": {
+        "status": "yellow",
+        "primary_reason": {
+          "type": "alert",
+          "message": "Cool reservoir",
+          "garden_id": "terrace",
+          "garden_name": "Terrace Garden",
+          "system_id": "strawberry-tower",
+          "system_name": "Strawberry Tower",
+          "node_id": "90723C",
+          "node_name": "Reservoir Node",
+          "measurement_id": "water_temp_1",
+          "state": "ok",
+          "connectivity_status": null,
+          "severity": "warning"
+        },
+        "alert_counts": {
+          "critical": 0,
+          "warning_or_error": 1
+        }
+      },
+      "reason": {
+        "type": "offline_node",
+        "message": "Climate Node is offline",
+        "garden_id": "terrace",
+        "garden_name": "Terrace Garden",
+        "system_id": null,
+        "system_name": null,
+        "node_id": "71E4C9",
+        "node_name": "Climate Node",
+        "measurement_id": null,
+        "state": null,
+        "connectivity_status": "offline",
+        "severity": null
+      }
+    },
+    "critical": {
+      "generated_at": "2026-12-16T22:55:00Z",
+      "health": {
+        "status": "red",
+        "primary_reason": {
+          "type": "alert",
+          "message": "Water below target",
+          "garden_id": "terrace",
+          "garden_name": "Terrace Garden",
+          "system_id": "strawberry-tower",
+          "system_name": "Strawberry Tower",
+          "node_id": "90723C",
+          "node_name": "Reservoir Node",
+          "measurement_id": "water_temp_1",
+          "state": "ok",
+          "connectivity_status": null,
+          "severity": "critical"
+        },
+        "alert_counts": {
+          "critical": 1,
+          "warning_or_error": 1
+        }
+      },
+      "reason": {
+        "type": "offline_node",
+        "message": "Climate Node is offline",
+        "garden_id": "terrace",
+        "garden_name": "Terrace Garden",
+        "system_id": null,
+        "system_name": null,
+        "node_id": "71E4C9",
+        "node_name": "Climate Node",
+        "measurement_id": null,
+        "state": null,
+        "connectivity_status": "offline",
+        "severity": null
+      }
+    },
+    "paged": {
+      "generated_at": "2026-12-16T22:55:00Z",
+      "health": {
+        "status": "red",
+        "primary_reason": {
+          "type": "alert",
+          "message": "Water below target",
+          "garden_id": "terrace",
+          "garden_name": "Terrace Garden",
+          "system_id": "strawberry-tower",
+          "system_name": "Strawberry Tower",
+          "node_id": "90723C",
+          "node_name": "Reservoir Node",
+          "measurement_id": "water_temp_1",
+          "state": "ok",
+          "connectivity_status": null,
+          "severity": "critical"
+        },
+        "alert_counts": {
+          "critical": 1,
+          "warning_or_error": 11
+        }
+      },
+      "reason": {
+        "type": "offline_node",
+        "message": "Climate Node is offline",
+        "garden_id": "terrace",
+        "garden_name": "Terrace Garden",
+        "system_id": null,
+        "system_name": null,
+        "node_id": "71E4C9",
+        "node_name": "Climate Node",
+        "measurement_id": null,
+        "state": null,
+        "connectivity_status": "offline",
+        "severity": null
+      }
+    }
+  },
+  "rules": {
+    "initial": {
+      "items": [
+        {
+          "alert_rule_id": "lower-1",
+          "name": "Cool reservoir",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.1,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T20:00:00Z",
+          "updated_at": "2026-12-16T20:00:00Z"
+        }
+      ]
+    },
+    "notifying": {
+      "items": [
+        {
+          "alert_rule_id": "lower-1",
+          "name": "Cool reservoir",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.1,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": true,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T20:00:00Z",
+          "updated_at": "2026-12-16T22:55:00Z"
+        }
+      ]
+    },
+    "pair": {
+      "items": [
+        {
+          "alert_rule_id": "lower-1",
+          "name": "Cool reservoir",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.1,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T20:00:00Z",
+          "updated_at": "2026-12-16T22:55:00Z"
+        },
+        {
+          "alert_rule_id": "lower-2",
+          "name": "Water below target",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.2,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "critical",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        }
+      ]
+    },
+    "impact": {
+      "total_provisioned_nodes": 8,
+      "matched_node_count": 1,
+      "unknown_config_node_count": 0
+    },
+    "all": {
+      "items": [
+        {
+          "alert_rule_id": "lower-1",
+          "name": "Cool reservoir",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.1,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T20:00:00Z",
+          "updated_at": "2026-12-16T22:55:00Z"
+        },
+        {
+          "alert_rule_id": "lower-10",
+          "name": "Reservoir limit 10",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 21.0,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-11",
+          "name": "Reservoir limit 11",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 21.1,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-12",
+          "name": "Reservoir limit 12",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 21.2,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-3",
+          "name": "Reservoir limit 3",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.3,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-4",
+          "name": "Reservoir limit 4",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.4,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-5",
+          "name": "Reservoir limit 5",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.5,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-6",
+          "name": "Reservoir limit 6",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.6,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-7",
+          "name": "Reservoir limit 7",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.7,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-8",
+          "name": "Reservoir limit 8",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.8,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-9",
+          "name": "Reservoir limit 9",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.9,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "warning",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        },
+        {
+          "alert_rule_id": "lower-2",
+          "name": "Water below target",
+          "measurement_id": "water_temp_1",
+          "operator": "lt",
+          "threshold_value": 20.2,
+          "threshold_min": null,
+          "threshold_max": null,
+          "severity": "critical",
+          "scope_type": "global",
+          "scope_id": null,
+          "scope_name": null,
+          "enabled": true,
+          "notify": false,
+          "cooldown_seconds": null,
+          "created_at": "2026-12-16T21:00:00Z",
+          "updated_at": "2026-12-16T21:00:00Z"
+        }
+      ]
+    }
+  }
+}

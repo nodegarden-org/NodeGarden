@@ -1,0 +1,89 @@
+/* Connected Daily Experience (P2 reference) — page composition only.
+   The shell, anchor, board, welcome and panel styles are the design
+   system's (src/design-system/layout). Tokens only; never imported by src/. */
+
+/* ---------- Reference band: visibly not product UI ---------- */
+[data-ngds] .ref-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-xs) var(--space-lg);
+  border-bottom: var(--border-width) dashed var(--border-strong);
+  background: var(--bg-surface-soft);
+  font: var(--font-helper);
+  color: var(--text-secondary);
+}
+[data-ngds] .ref-band__note { flex: 1 1 18rem; }
+[data-ngds] .ref-band__controls[open] { flex-basis: 100%; }
+[data-ngds] .ref-band__scenario { margin-left: var(--space-2xs); color: var(--text-secondary); }
+[data-ngds] .ref-band__receipt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+[data-ngds] .ref-band__controls summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  cursor: pointer;
+  color: var(--text-primary);
+}
+[data-ngds] .ref-band__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-xs) var(--space-md);
+  padding-bottom: var(--space-xs);
+}
+[data-ngds] .ref-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  color: var(--info);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2xs);
+}
+
+/* ---------- Board composition ---------- */
+[data-ngds] .ref-page { display: grid; gap: var(--space-md); align-content: start; padding-bottom: var(--space-2xl); }
+[data-ngds] .ref-board-head { display: grid; gap: var(--space-xs); }
+[data-ngds] .ref-stack { display: grid; gap: var(--space-lg); align-content: start; padding-top: var(--space-md); }
+[data-ngds] .ref-stack > .ngds-facts > .ngds-panel__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-ngds] .ref-page .ngds-tabpanel > .ngds-board { padding-top: var(--space-md); }
+[data-ngds] .ref-section { display: grid; gap: var(--space-sm); }
+[data-ngds] .ref-section__title { font: var(--font-section); }
+[data-ngds] .ref-cards {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+/* Row cards adapt to the board width: one column on phones, two or more
+   when the Information Board has room. */
+[data-ngds] .ref-cards[data-layout="row"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+[data-ngds] .ref-readings {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+}
+
+/* ---------- Home: cross-garden hint ---------- */
+[data-ngds] .ref-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-sm);
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--assessment-attention);
+  font: var(--font-status);
+  cursor: pointer;
+}
+[data-ngds] .ref-hint[data-severity="critical"] { color: var(--assessment-critical); }
+[data-ngds] .ref-hint svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+@media (max-width: 849.98px) {
+  [data-ngds] .ref-band { padding: var(--space-xs) var(--space-md); }
+}

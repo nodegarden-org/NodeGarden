@@ -1,0 +1,172 @@
+/* P3 first-experience components (Design System v2, A5 reference).
+   Tokens only. Motion is task state (DS-M02): a calm breathing aura while
+   working or checking, steady on a result, none under reduced motion. */
+
+/* ---------- Operation aura on the Visual Anchor (DS-M02) ---------- */
+[data-ngds] .ngds-anchor[data-operation] .ngds-anchor__aura {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--operation-aura) 42%, transparent), transparent);
+}
+[data-ngds] .ngds-anchor[data-operation="working"] .ngds-anchor__aura {
+  animation: ngds-breathe calc(var(--motion-process) * 3) ease-in-out infinite;
+}
+[data-ngds] .ngds-anchor[data-operation="confirmed"] .ngds-anchor__aura {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-ok) 32%, transparent), transparent);
+  animation: ngds-settle var(--motion-slow) var(--ease-out) 1 both;
+}
+[data-ngds] .ngds-anchor[data-operation="unknown"] .ngds-anchor__aura {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-not-assessed) 22%, transparent), transparent);
+}
+@keyframes ngds-breathe {
+  0% { opacity: 0.55; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 0.55; transform: scale(0.96); }
+}
+@keyframes ngds-settle {
+  from { opacity: 0.4; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- Growth anchor (Living Bootstrap, UX W09A.2) ---------- */
+[data-ngds] .ngds-growth-anchor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--hero-art-w));
+  aspect-ratio: 9 / 8;
+}
+[data-ngds] .ngds-growth-anchor .ngds-art { position: relative; width: 100%; height: 100%; }
+[data-ngds] .ngds-growth-anchor__aura {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-not-assessed) 26%, transparent), transparent);
+}
+[data-ngds] .ngds-growth-anchor[data-tone="active"] .ngds-growth-anchor__aura { background: radial-gradient(closest-side, color-mix(in srgb, var(--operation-aura) 26%, transparent), transparent); }
+[data-ngds] .ngds-growth-anchor[data-tone="done"] .ngds-growth-anchor__aura { background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-ok) 26%, transparent), transparent); }
+[data-ngds] .ngds-growth-anchor[data-tone="attention"] .ngds-growth-anchor__aura { background: radial-gradient(closest-side, color-mix(in srgb, var(--assessment-attention) 26%, transparent), transparent); }
+[data-ngds] .ngds-growth-anchor:is([data-tone="active"], [data-tone="neutral"]) .ngds-growth-anchor__aura {
+  animation: ngds-breathe calc(var(--motion-process) * 3) ease-in-out infinite;
+}
+[data-ngds] .ngds-growth-anchor[data-frozen] .ngds-growth-anchor__aura { animation: none; opacity: 0.6; }
+[data-ngds] .ngds-growth-anchor .ngds-growth { transition: transform var(--motion-base) var(--ease-out); }
+
+/* ---------- Semantic wiring (UX W09C.09) ---------- */
+[data-ngds] .ngds-wire-frame { container-type: inline-size; min-width: 0; }
+[data-ngds] .ngds-wire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+  margin: 0;
+  padding: var(--space-md);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+[data-ngds] .ngds-wire[data-state="active"] { border-color: var(--selection-indicator); box-shadow: inset 0 0 0 var(--border-width) var(--selection-indicator); }
+[data-ngds] .ngds-wire[data-state="done"] { background: var(--bg-surface-soft); }
+[data-ngds] .ngds-wire__end {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2xs);
+  min-width: 0;
+  text-align: center;
+}
+[data-ngds] .ngds-wire__art { display: block; width: 88px; height: 78px; }
+[data-ngds] .ngds-wire__art .ngds-art { width: 100%; height: 100%; }
+[data-ngds] .ngds-wire__object { font: var(--font-helper); color: var(--text-secondary); overflow-wrap: anywhere; }
+[data-ngds] .ngds-wire__label {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(var(--touch-target-min) * 1.5);
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-sm);
+  border: var(--border-width-emphasis) solid var(--wire-signal);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--font-metric-narrow);
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+[data-ngds] .ngds-wire__line {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-2xs);
+  min-height: calc(var(--touch-target-min) * 1.5);
+}
+[data-ngds] .ngds-wire__line svg { width: var(--indicator-width); height: calc(var(--touch-target-min) * 1.2); overflow: visible; }
+[data-ngds] .ngds-wire__stroke { stroke: var(--wire-signal); stroke-width: 3; vector-effect: non-scaling-stroke; }
+/* Role colours are illustrative; label text, icon and line pattern carry the role. */
+[data-ngds] .ngds-wire[data-role="power"] .ngds-wire__label { border-color: var(--wire-power); }
+[data-ngds] .ngds-wire[data-role="power"] .ngds-wire__stroke { stroke: var(--wire-power); }
+[data-ngds] .ngds-wire[data-role="ground"] .ngds-wire__label { border-color: var(--wire-ground); }
+[data-ngds] .ngds-wire[data-role="ground"] .ngds-wire__stroke { stroke: var(--wire-ground); }
+[data-ngds] .ngds-wire[data-role="part"] .ngds-wire__label { border-color: var(--text-secondary); }
+[data-ngds] .ngds-wire[data-role="part"] .ngds-wire__stroke { stroke: var(--text-secondary); }
+[data-ngds] .ngds-wire[data-role="signal"] .ngds-wire__stroke { stroke-dasharray: 2 5; stroke-linecap: round; }
+[data-ngds] .ngds-wire[data-role="part"] .ngds-wire__stroke { stroke-dasharray: 8 4; }
+[data-ngds] .ngds-wire__role {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--text-secondary);
+  font: var(--font-status);
+}
+[data-ngds] .ngds-wire__role svg { width: var(--icon-xs); height: var(--icon-xs); }
+[data-ngds] .ngds-wire__caption { display: grid; gap: var(--space-2xs); color: var(--text-secondary); font: var(--font-body); }
+[data-ngds] .ngds-wire__caption strong { color: var(--text-primary); font-family: var(--font-mono); }
+[data-ngds] .ngds-wire__done { display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .ngds-wire__done svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--assessment-ok); }
+/* Vertical on phones: sensor, line, board. Horizontal with room. */
+@container (min-width: 430px) {
+  [data-ngds] .ngds-wire { grid-template-columns: minmax(0, 1fr) minmax(var(--space-3xl), 1fr) minmax(0, 1fr); align-items: center; }
+  [data-ngds] .ngds-wire__caption { grid-column: 1 / -1; }
+  [data-ngds] .ngds-wire__line svg { width: 100%; height: var(--space-sm); }
+}
+/* Meaningful motion (UX W09C.09): first terminal, second terminal, then
+   the connection. Prior steps stay visible; reduced motion is static. */
+[data-ngds] .ngds-wire[data-animate] .ngds-wire__label[data-step="1"] { animation: ngds-wire-mark var(--motion-slow) var(--ease-out) 1 both; }
+[data-ngds] .ngds-wire[data-animate] .ngds-wire__label[data-step="2"] { animation: ngds-wire-mark var(--motion-slow) var(--ease-out) var(--motion-slow) 1 both; }
+[data-ngds] .ngds-wire[data-animate] .ngds-wire__stroke { stroke-dashoffset: 0; animation: ngds-wire-draw var(--motion-slow) var(--ease-out) calc(var(--motion-slow) * 2) 1 both; }
+@keyframes ngds-wire-mark {
+  from { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 var(--space-2xs) color-mix(in srgb, var(--selection-indicator) 35%, transparent); }
+  to { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes ngds-wire-draw { from { opacity: 0.15; } to { opacity: 1; } }
+
+/* ---------- Wizard steps ---------- */
+[data-ngds] .ngds-steps { container-type: inline-size; }
+[data-ngds] .ngds-steps__compact { margin: 0; }
+[data-ngds] .ngds-steps__list { display: none; margin: 0; padding: 0; list-style: none; }
+@container (min-width: 640px) {
+  [data-ngds] .ngds-steps__compact { display: none; }
+  [data-ngds] .ngds-steps__list { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+}
+[data-ngds] .ngds-steps__item > :is(a, span) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-sm);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font: var(--font-status);
+  text-decoration-line: none;
+}
+[data-ngds] .ngds-steps__item > a:is(:hover, :focus-visible) { text-decoration-line: underline; }
+[data-ngds] .ngds-steps__item svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--assessment-ok); }
+[data-ngds] .ngds-steps__item[data-state="current"] > span {
+  border-color: var(--selection-indicator);
+  background: var(--selection-bg);
+  color: var(--text-primary);
+}
+
+/* ---------- Reduced motion: no breathing, no catch-up travel ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-ngds] :is(.ngds-anchor__aura, .ngds-growth-anchor__aura, .ngds-wire__label, .ngds-wire__stroke) { animation: none; }
+}
+[data-ngds][data-ngds-motion="reduce"] :is(.ngds-anchor__aura, .ngds-growth-anchor__aura, .ngds-wire__label, .ngds-wire__stroke) { animation: none; }

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "target_id": "esp32",
+  "mcu_family": "esp32",
+  "chip": "esp32",
+  "pio_environment": "esp32-node-release",
+  "board": "esp32dev",
+  "flash_size": "4MB",
+  "flash_mode": "dio",
+  "flash_freq": "40m",
+  "generated_at": "2026-08-21T14:14:10Z",
+  "artifacts": [
+    {
+      "role": "bootloader",
+      "file": "bootloader.bin",
+      "offset": 4096,
+      "size": 17536,
+      "sha256": "3d234a7471f67b013686dabd4dee7c1fa915c9928463616a94bc9297acf1abf8",
+      "source": "bundle"
+    },
+    {
+      "role": "partition_table",
+      "file": "partition-table.bin",
+      "offset": 32768,
+      "size": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1",
+      "source": "bundle"
+    },
+    {
+      "role": "ota_data_initial",
+      "file": "ota_data_initial.bin",
+      "offset": 57344,
+      "size": 8192,
+      "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+      "source": "bundle"
+    },
+    {
+      "role": "application",
+      "file": null,
+      "offset": 65536,
+      "size": null,
+      "sha256": null,
+      "source": "firmware_store"
+    }
+  ],
+  "partitions": [
+    {
+      "name": "nvs",
+      "type": "data",
+      "subtype": "nvs",
+      "offset": 36864,
+      "size": 20480
+    },
+    {
+      "name": "otadata",
+      "type": "data",
+      "subtype": "ota",
+      "offset": 57344,
+      "size": 8192
+    },
+    {
+      "name": "app0",
+      "type": "app",
+      "subtype": "ota_0",
+      "offset": 65536,
+      "size": 1310720
+    },
+    {
+      "name": "app1",
+      "type": "app",
+      "subtype": "ota_1",
+      "offset": 1376256,
+      "size": 1310720
+    },
+    {
+      "name": "spiffs",
+      "type": "data",
+      "subtype": "spiffs",
+      "offset": 2686976,
+      "size": 1441792
+    },
+    {
+      "name": "coredump",
+      "type": "data",
+      "subtype": "coredump",
+      "offset": 4128768,
+      "size": 65536
+    }
+  ]
+}

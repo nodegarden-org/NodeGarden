@@ -1,0 +1,26 @@
+-- Standard-planning eligibility as a board fact.
+--
+-- The WiringPlanner has to know whether it may plan for a board at all. The
+-- ESP32-CAM is the case that forces the question: ten header GPIOs, and the
+-- camera bus, the microSD slot, the console and the strapping pins have claims
+-- on nearly every one. There is no honest Standard sensor plan to produce, and
+-- producing one anyway would mean handing out a pin the camera needs.
+--
+-- The alternative was `if board_profile_id == "bp_esp32cam"` inside the
+-- planner. That is a board decision written down in the wrong file: invisible
+-- to anyone reading the profile, invisible to the API, and duplicated the next
+-- time a board joins the list. So it is a profile column, alongside the pin
+-- capability model migration 011 established.
+--
+--   standard_planning_json  {"enabled": bool, "reason": str|null,
+--                            "note": str|null}
+--
+-- `reason` is a code the frontend can branch on; `note` is the sentence a
+-- person reads. A board with enabled=false must carry a reason — the catalog
+-- constructor refuses to build one without.
+--
+-- Nullable with no default: reference data, rewritten from the canonical
+-- catalog by the seed on every startup (see seed.run_seed), never user data.
+-- Existing installs pick it up on their next boot.
+
+ALTER TABLE board_profiles ADD COLUMN standard_planning_json TEXT;

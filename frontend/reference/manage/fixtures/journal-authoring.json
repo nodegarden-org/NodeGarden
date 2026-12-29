@@ -1,0 +1,150 @@
+{
+  "create": {
+    "client_request_id": "winter",
+    "subtype": "note",
+    "title": "Winter water check",
+    "effective": {
+      "date": "2026-12-16",
+      "time": "09:10"
+    },
+    "body": null,
+    "scope": {
+      "type": "system",
+      "id": "strawberry-tower"
+    }
+  },
+  "before": {
+    "item_id": "je_000000000000000d",
+    "item_type": "entry",
+    "category": "activity",
+    "subtype": "note",
+    "title": "Winter water check",
+    "body_preview": null,
+    "revision": 1,
+    "time": {
+      "effective_date": "2026-12-16",
+      "effective_at": "2026-12-16T09:10+01:00",
+      "precision": "datetime",
+      "recorded_at": "2026-12-16T22:55:00Z",
+      "timezone": "Europe/Berlin"
+    },
+    "context": {
+      "garden": {
+        "entity_type": "garden",
+        "entity_id": "terrace",
+        "snapshot_name": "Terrace Garden",
+        "current_name": "Terrace Garden",
+        "availability": "available"
+      },
+      "system": {
+        "entity_type": "system",
+        "entity_id": "strawberry-tower",
+        "snapshot_name": "Strawberry Tower",
+        "current_name": "Strawberry Tower",
+        "availability": "available"
+      },
+      "node": null,
+      "related": []
+    },
+    "grow": null,
+    "media": [],
+    "allowed_actions": [
+      "open",
+      "edit",
+      "delete"
+    ],
+    "body": null
+  },
+  "patch": {
+    "expected_revision": 1,
+    "body": "Water level unchanged."
+  },
+  "after": {
+    "item_id": "je_000000000000000d",
+    "item_type": "entry",
+    "category": "activity",
+    "subtype": "note",
+    "title": "Winter water check",
+    "body_preview": "Water level unchanged.",
+    "revision": 2,
+    "time": {
+      "effective_date": "2026-12-16",
+      "effective_at": "2026-12-16T09:10+01:00",
+      "precision": "datetime",
+      "recorded_at": "2026-12-16T22:55:00Z",
+      "timezone": "Europe/Berlin"
+    },
+    "context": {
+      "garden": {
+        "entity_type": "garden",
+        "entity_id": "terrace",
+        "snapshot_name": "Terrace Garden",
+        "current_name": "Terrace Garden",
+        "availability": "available"
+      },
+      "system": {
+        "entity_type": "system",
+        "entity_id": "strawberry-tower",
+        "snapshot_name": "Strawberry Tower",
+        "current_name": "Strawberry Tower",
+        "availability": "available"
+      },
+      "node": null,
+      "related": []
+    },
+    "grow": null,
+    "media": [],
+    "allowed_actions": [
+      "open",
+      "edit",
+      "delete"
+    ],
+    "body": "Water level unchanged."
+  },
+  "explicit": {
+    "effective_date": "2026-12-15",
+    "effective_at": "2026-12-15T11:20+00:00",
+    "precision": "datetime",
+    "recorded_at": "2026-12-16T22:55:00Z",
+    "timezone": "UTC"
+  },
+  "dst": {
+    "03-28": {
+      "effective_date": "2026-03-28",
+      "effective_at": "2026-03-28T09:10+01:00",
+      "precision": "datetime",
+      "recorded_at": "2026-12-16T22:55:00Z",
+      "timezone": "Europe/Berlin"
+    },
+    "03-29": {
+      "effective_date": "2026-03-29",
+      "effective_at": "2026-03-29T09:10+02:00",
+      "precision": "datetime",
+      "recorded_at": "2026-12-16T22:55:00Z",
+      "timezone": "Europe/Berlin"
+    },
+    "10-24": {
+      "effective_date": "2026-10-24",
+      "effective_at": "2026-10-24T09:10+02:00",
+      "precision": "datetime",
+      "recorded_at": "2026-12-16T22:55:00Z",
+      "timezone": "Europe/Berlin"
+    },
+    "10-25": {
+      "effective_date": "2026-10-25",
+      "effective_at": "2026-10-25T09:10+01:00",
+      "precision": "datetime",
+      "recorded_at": "2026-12-16T22:55:00Z",
+      "timezone": "Europe/Berlin"
+    }
+  },
+  "utc": {
+    "timezone": "UTC",
+    "today": "2026-12-16",
+    "has_any_items": true,
+    "sources": {
+      "manual": "available",
+      "alerts": "available"
+    }
+  }
+}

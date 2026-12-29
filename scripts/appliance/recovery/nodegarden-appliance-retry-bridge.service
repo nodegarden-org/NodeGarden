@@ -1,0 +1,70 @@
+# D4.4.2.1 retry bridge. Installed to /usr/lib/systemd/system and enabled
+# under multi-user.target by stage_install_firstboot, for the D3.4 first-boot
+# and D3.5 hygiene image profiles only. Its one capability -- start
+# nodegarden-appliance-retry-convergence.service -- is granted by polkit
+# (60-nodegarden-appliance-retry-bridge.rules), not by this unit.
+# See docs/distribution/APPLIANCE_RETRY_BRIDGE.md.
+
+[Unit]
+Description=NodeGarden Appliance retry bridge (asks the local retry helper, nothing else)
+# network.target only for a clean shutdown; systemd-sysusers.service only as a
+# backstop for the files-backed identity polkit resolves. Deliberately NOT
+# after, wanting or bound to docker.service, the NodeGarden stack or
+# nodegarden-appliance-converge.service, and NOT ordered on
+# network-online.target: the bridge must answer precisely when those are
+# absent, waiting or failed.
+After=network.target systemd-sysusers.service
+# Never rate-limit restarts into a permanently stopped bridge.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+# Fixed, argument-less. -I: isolated (no environment, user site or script
+# directory on sys.path). -B: never write bytecode under the read-only root.
+ExecStart=/usr/bin/python3 -I -B /usr/lib/nodegarden-appliance/bridge/retry_bridge.py
+StandardInput=null
+Restart=always
+RestartSec=5s
+
+# The network-facing process is unprivileged. A files-backed system identity,
+# materialized into the image from the canonical sysusers.d entry, is what
+# polkit matches its one rule against.
+User=nodegarden-retry-bridge
+Group=nodegarden-retry-bridge
+# polkit authorizes over the system bus; no setuid helper is involved, so no
+# privilege may ever be gained by exec.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Everything read-only. No ReadWritePaths: the bridge writes nowhere.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+# Hides /proc/1 from systemctl's chroot detection; the bridge sets
+# SYSTEMD_IGNORE_CHROOT=1 for its systemctl calls because of it.
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# AF_INET for the IPv4-only listener; AF_UNIX for the system bus systemctl
+# and polkit use. No AF_INET6, no PrivateNetwork, no IP address filter.
+RestrictAddressFamilies=AF_INET AF_UNIX
+UMask=0077
+# At most 8 request threads, one systemctl child and the listener.
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

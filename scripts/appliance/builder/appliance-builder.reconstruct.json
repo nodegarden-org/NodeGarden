@@ -1,0 +1,354 @@
+{
+  "schema": "nodegarden/appliance-builder-reconstruction/v1",
+  "identity_authority": "appliance-builder.pin.json",
+  "source_dockerfile": "scripts/appliance/runner/Dockerfile",
+  "base": {
+    "reference": "debian:trixie-slim",
+    "digest": "sha256:d7e12182ce18b85b93007c1dedf31f2d29e01ccf3182cc4017c709b6259bc132",
+    "package_count": 78,
+    "package_state_sha256": "701ca127c34ca625a343d6407fc03862aa2a861a89fcb74a08d784e0619f2477"
+  },
+  "snapshot": {
+    "service": "http://snapshot.debian.org/archive",
+    "timestamp": "20260824T000000Z",
+    "epoch": 1787529600,
+    "attested_by": "debuerreotype 0.17 — debian.sh --arch 'amd64' out/ 'trixie' '@1787529600'",
+    "keyring": "/usr/share/keyrings/debian-archive-keyring.pgp",
+    "archives": [
+      {
+        "name": "debian",
+        "suites": [
+          "trixie",
+          "trixie-updates"
+        ],
+        "components": [
+          "main"
+        ]
+      },
+      {
+        "name": "debian-security",
+        "suites": [
+          "trixie-security"
+        ],
+        "components": [
+          "main"
+        ]
+      }
+    ]
+  },
+  "transaction": {
+    "options": [
+      "-y",
+      "--no-install-recommends"
+    ],
+    "requested": [
+      {
+        "package": "bash",
+        "version": "5.2.37-2+b9"
+      },
+      {
+        "package": "ca-certificates",
+        "version": "20250419"
+      },
+      {
+        "package": "curl",
+        "version": "8.14.1-2+deb13u4"
+      },
+      {
+        "package": "xz-utils",
+        "version": "5.8.1-1+deb13u1"
+      },
+      {
+        "package": "util-linux",
+        "version": "2.41.5-0+deb13u1"
+      },
+      {
+        "package": "fdisk",
+        "version": "2.41.5-0+deb13u1"
+      },
+      {
+        "package": "e2fsprogs",
+        "version": "1.47.2-3+b11"
+      },
+      {
+        "package": "dosfstools",
+        "version": "4.2-1.2"
+      },
+      {
+        "package": "coreutils",
+        "version": "9.7-3"
+      },
+      {
+        "package": "findutils",
+        "version": "4.10.0-3"
+      },
+      {
+        "package": "sed",
+        "version": "4.9-2+deb13u1"
+      },
+      {
+        "package": "gawk",
+        "version": "1:5.2.1-2+b1"
+      },
+      {
+        "package": "qemu-user-static",
+        "version": "1:10.0.11+ds-0+deb13u1"
+      },
+      {
+        "package": "python3-minimal",
+        "version": "3.13.5-1"
+      }
+    ],
+    "resolution_pins": [
+      {
+        "package": "ca-certificates",
+        "version": "20250419",
+        "architecture": "all"
+      },
+      {
+        "package": "curl",
+        "version": "8.14.1-2+deb13u4",
+        "architecture": "amd64"
+      },
+      {
+        "package": "dosfstools",
+        "version": "4.2-1.2",
+        "architecture": "amd64"
+      },
+      {
+        "package": "e2fsprogs",
+        "version": "1.47.2-3+b11",
+        "architecture": "amd64"
+      },
+      {
+        "package": "fdisk",
+        "version": "2.41.5-0+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "gawk",
+        "version": "1:5.2.1-2+b1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libbrotli1",
+        "version": "1.1.0-2+b7",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libcom-err2",
+        "version": "1.47.2-3+b11",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libcurl4t64",
+        "version": "8.14.1-2+deb13u4",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libexpat1",
+        "version": "2.8.3-1~deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libext2fs2t64",
+        "version": "1.47.2-3+b11",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libfdisk1",
+        "version": "2.41.5-0+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libffi8",
+        "version": "3.4.8-2",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libgnutls30t64",
+        "version": "3.8.9-3+deb13u4",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libgssapi-krb5-2",
+        "version": "1.21.3-5+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libidn2-0",
+        "version": "2.3.8-2",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libk5crypto3",
+        "version": "1.21.3-5+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libkeyutils1",
+        "version": "1.6.3-6",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libkrb5-3",
+        "version": "1.21.3-5+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libkrb5support0",
+        "version": "1.21.3-5+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libldap2",
+        "version": "2.6.10+dfsg-1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libmpfr6",
+        "version": "4.2.2-1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libncursesw6",
+        "version": "6.5+20250216-2",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libnghttp2-14",
+        "version": "1.64.0-1.1+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libnghttp3-9",
+        "version": "1.8.0-1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libp11-kit0",
+        "version": "0.25.5-3",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libpsl5t64",
+        "version": "0.21.2-1.1+b1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libpython3.13-minimal",
+        "version": "3.13.5-2+deb13u4",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libreadline8t64",
+        "version": "8.2-6",
+        "architecture": "amd64"
+      },
+      {
+        "package": "librtmp1",
+        "version": "2.4+20151223.gitfa8646d.1-2+b5",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libsasl2-2",
+        "version": "2.1.28+dfsg1-9",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libsasl2-modules-db",
+        "version": "2.1.28+dfsg1-9",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libsigsegv2",
+        "version": "2.14-1+b2",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libss2",
+        "version": "1.47.2-3+b11",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libssh2-1t64",
+        "version": "1.11.1-1+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libtasn1-6",
+        "version": "4.20.0-2+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "libunistring5",
+        "version": "1.3-2",
+        "architecture": "amd64"
+      },
+      {
+        "package": "logsave",
+        "version": "1.47.2-3+b11",
+        "architecture": "amd64"
+      },
+      {
+        "package": "openssl",
+        "version": "3.5.6-1~deb13u2",
+        "architecture": "amd64"
+      },
+      {
+        "package": "python3-minimal",
+        "version": "3.13.5-1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "python3.13-minimal",
+        "version": "3.13.5-2+deb13u4",
+        "architecture": "amd64"
+      },
+      {
+        "package": "qemu-user",
+        "version": "1:10.0.11+ds-0+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "qemu-user-binfmt",
+        "version": "1:10.0.11+ds-0+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "qemu-user-static",
+        "version": "1:10.0.11+ds-0+deb13u1",
+        "architecture": "amd64"
+      },
+      {
+        "package": "readline-common",
+        "version": "8.2-6",
+        "architecture": "all"
+      },
+      {
+        "package": "xz-utils",
+        "version": "5.8.1-1+deb13u1",
+        "architecture": "amd64"
+      }
+    ],
+    "removed": [],
+    "changed": []
+  },
+  "expected": {
+    "package_count": 124,
+    "package_state_sha256": "38ca8f9631ec5de189a60c3a8029834b00856a1782c3cda7a339fff5cc13f739",
+    "rootfs_schema": "nodegarden/appliance-builder/rootfs/v1",
+    "rootfs_path_count": 5133,
+    "rootfs_fingerprint_sha256": "38a2f9d6982abb09aeab8374094f78b5071d97810b6213f75dfc4c342fba1073",
+    "runtime_config_schema": "nodegarden/appliance-builder/runtime-config/v1",
+    "runtime_config_fingerprint_sha256": "d4d4e60761151913914fe6c22fa3819fd24f1fdc8bd3de55e7b6d50675971a61",
+    "generated_content_paths": {
+      "var/cache/ldconfig/aux-cache": "ldconfig's binary auxiliary cache, regenerated by the last trigger run and keyed on inode/mtime of the libraries it saw.",
+      "var/log/alternatives.log": "update-alternatives' journal, likewise timestamped per action.",
+      "var/log/apt/eipp.log.xz": "apt's compressed EDSP/EIPP solver trace for the transaction.",
+      "var/log/apt/history.log": "apt's own transaction journal. Records Start-Date/End-Date and the verbatim command line, so it differs by construction: the reconstruction asks for the same packages in version-pinned form. Its Install: line — the actual resolved closure — is byte-identical.",
+      "var/log/apt/term.log": "the captured terminal output of the same transaction, timestamped.",
+      "var/log/dpkg.log": "dpkg's per-action journal, one wall-clock timestamp per line."
+    }
+  }
+}

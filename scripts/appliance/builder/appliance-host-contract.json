@@ -1,0 +1,200 @@
+{
+  "schema": "nodegarden/appliance-builder-host/v1",
+  "platform": {
+    "os": ["linux"],
+    "architecture": ["x86_64", "amd64"]
+  },
+  "docker": {
+    "daemon_os": ["linux"],
+    "daemon_architecture": ["x86_64", "amd64"],
+    "refuse_rootless": true,
+    "refuse_userns_remap": true,
+    "minimum_engine_version": null,
+    "minimum_api_version": null
+  },
+  "profiles": {
+    "build": [
+      "platform",
+      "docker_daemon",
+      "docker_execution_model",
+      "docker_userns",
+      "privileged",
+      "bind_mount",
+      "loop_devices",
+      "partition_scan",
+      "ext4",
+      "vfat",
+      "network_namespace",
+      "arm64_binfmt"
+    ],
+    "qualify": [
+      "platform",
+      "docker_daemon",
+      "docker_execution_model",
+      "docker_userns",
+      "privileged",
+      "bind_mount",
+      "loop_devices",
+      "partition_scan",
+      "ext4",
+      "vfat",
+      "arm64_binfmt"
+    ],
+    "acquire": [
+      "platform",
+      "docker_daemon",
+      "docker_execution_model",
+      "docker_userns",
+      "privileged",
+      "bind_mount",
+      "loop_devices",
+      "partition_scan",
+      "ext4",
+      "arm64_binfmt"
+    ]
+  },
+  "checks": {
+    "platform": {
+      "kind": "host",
+      "label": "Linux x86_64",
+      "requirement": "The host kernel is Linux and the CPU architecture is x86_64.",
+      "consumers": [
+        "the approved factory substrate is x86-64 Linux emulating ARM64; native ARM64 is not a second authoritative path"
+      ]
+    },
+    "docker_daemon": {
+      "kind": "host",
+      "label": "Docker daemon reachable",
+      "requirement": "A Docker CLI exists, the daemon answers as the invoking user, and the daemon is Linux on a contract architecture.",
+      "consumers": [
+        "build-appliance-image.sh dispatches the privileged runner",
+        "qualify-appliance-image.sh dispatches the privileged runner",
+        "acquire-appliance-dependencies.sh dispatches the privileged runner",
+        "deps/prove-offline-install.sh dispatches the privileged runner"
+      ]
+    },
+    "docker_execution_model": {
+      "kind": "host",
+      "label": "Docker execution model",
+      "requirement": "The daemon is not running rootless.",
+      "consumers": [
+        "every entry point runs docker run --privileged and drives host loop devices through it"
+      ]
+    },
+    "docker_userns": {
+      "kind": "host",
+      "label": "Docker user namespace policy",
+      "requirement": "The daemon does not run with userns-remap.",
+      "consumers": [
+        "build-appliance-image.sh chowns its finished artifact to the invoking UID:GID through a bind mount",
+        "docker run --privileged requires --userns=host under a remapped daemon, which no entry point passes"
+      ]
+    },
+    "privileged": {
+      "kind": "probe",
+      "label": "privileged execution",
+      "requirement": "A privileged container holds CAP_SYS_ADMIN, CAP_MKNOD and CAP_SYS_CHROOT.",
+      "consumers": [
+        "lib.sh appliance_mount and appliance_loop_attach need CAP_SYS_ADMIN",
+        "lib.sh appliance_wait_for_partitions creates partition nodes with mknod",
+        "stages.sh runs the ARM64 package transaction under chroot"
+      ]
+    },
+    "bind_mount": {
+      "kind": "probe",
+      "label": "bind semantics",
+      "requirement": "Host and container see one another's writes through a bind mount, a :ro bind refuses writes, and a container-side chown to the invoking UID:GID lands as that UID:GID on the host.",
+      "consumers": [
+        "build-appliance-image.sh mounts the repository :ro, the payload :ro and the output directory read-write",
+        "build-appliance-image.sh handoff_final_outputs chowns the artifact and its evidence sidecar to the operator"
+      ]
+    },
+    "loop_devices": {
+      "kind": "probe",
+      "label": "loop devices",
+      "requirement": "/dev/loop-control is usable and losetup attaches a regular file inside the workspace.",
+      "consumers": [
+        "lib.sh appliance_loop_attach, used by every stage that opens the working image"
+      ]
+    },
+    "partition_scan": {
+      "kind": "probe",
+      "label": "partition scan",
+      "requirement": "losetup --partscan publishes the backing file's partitions, and their nodes address the device the kernel currently reports.",
+      "consumers": [
+        "lib.sh appliance_wait_for_partitions",
+        "stages.sh stage_inspect_layout, stage_expand_rootfs, stage_mount_image"
+      ]
+    },
+    "ext4": {
+      "kind": "probe",
+      "label": "ext4",
+      "requirement": "An ext4 filesystem on a loop partition mounts read-write, round-trips a file, and unmounts.",
+      "consumers": [
+        "stages.sh stage_mount_image mounts the Raspberry Pi OS root filesystem and writes the whole target userspace into it",
+        "qualify-appliance-image.sh mounts the finished root filesystem"
+      ]
+    },
+    "vfat": {
+      "kind": "probe",
+      "label": "VFAT",
+      "requirement": "A VFAT filesystem on a loop partition mounts, round-trips a file, and unmounts.",
+      "consumers": [
+        "stages.sh stage_mount_image mounts the Pi 4 boot partition",
+        "qualify-appliance-image.sh checks the Pi 4 boot structure through it"
+      ]
+    },
+    "network_namespace": {
+      "kind": "probe",
+      "label": "network namespaces",
+      "requirement": "unshare --net enters a namespace whose only interface is loopback.",
+      "consumers": [
+        "stages.sh stage_install_docker runs the frozen package transaction under unshare --net",
+        "deps/prove-offline-install.sh proves the transaction namespace is isolated"
+      ]
+    },
+    "arm64_binfmt": {
+      "kind": "binfmt",
+      "label": "ARM64 binfmt setup for this boot",
+      "requirement": "D3.6.2B's build-time gate passes: the approved handler is registered, carries flag F with the pinned magic and mask, and this boot has a matching NodeGarden setup record.",
+      "consumers": [
+        "stages.sh stage_arm64_gate and every chroot that follows it",
+        "qualify-appliance-image.sh Level 2 runs the image's own ARM64 dpkg, docker and systemctl",
+        "acquire-appliance-dependencies.sh resolves packages inside the ARM64 chroot"
+      ]
+    }
+  },
+  "evidence": {
+    "fields": [
+      "kernel_release",
+      "kernel_version",
+      "host_architecture",
+      "docker_client_version",
+      "docker_engine_version",
+      "docker_api_version",
+      "containerd_version",
+      "runc_version",
+      "storage_driver",
+      "storage_driver_type",
+      "cgroup_driver",
+      "cgroup_version",
+      "operating_system",
+      "docker_root_dir",
+      "security_options",
+      "boot_id"
+    ],
+    "why_no_version_floor": "Every version-sensitive thing production asks Docker for is exercised by the probes themselves: --pull=never, --privileged, --rm and -v are all used to run the probe container, so a CLI or daemon too old to honour them fails the probe rather than a version comparison. Nothing in the Appliance host path has a syntactic floor a functional probe cannot state better, so minimum_engine_version and minimum_api_version are deliberately null and the observed versions below are evidence, not authority.",
+    "why_these_profiles": "Audited from what each entry point actually performs on the host. build (build-appliance-image.sh, deps/prove-offline-install.sh) runs the package transaction under unshare --net and mounts both the ext4 root and the VFAT boot partition. qualify mounts both partitions and runs the image's own ARM64 userspace, but starts no transaction, so it does not need a network namespace. acquire mounts only the ext4 root of the pinned base image and resolves packages against the live network, so it needs neither VFAT nor namespace isolation.",
+    "observed_on": {
+      "note": "One known-good host, recorded as reference while the capabilities above were derived. NONE of these values is a requirement, and a host that differs in every one of them still passes if the capabilities hold.",
+      "operating_system": "Linux Mint 22.2",
+      "kernel_release": "6.8.0-138-generic",
+      "host_architecture": "x86_64",
+      "docker_engine_version": "29.1.3",
+      "docker_api_version": "1.52",
+      "storage_driver": "overlayfs",
+      "storage_driver_type": "io.containerd.snapshotter.v1",
+      "cgroup_version": "2"
+    }
+  }
+}

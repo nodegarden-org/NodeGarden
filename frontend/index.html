@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=double-leaf-1" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=double-leaf-1" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=double-leaf-1" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=double-leaf-1" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=double-leaf-1" />
+    <meta name="theme-color" content="" />
+    <title>NodeGarden</title>
+    <!-- Choose the palette before Vite's stylesheet can paint the canvas. -->
+    <script>
+      (() => {
+        let choice;
+        try { choice = localStorage.getItem("nodegarden.theme"); } catch { /* use system */ }
+        const root = document.documentElement;
+        root.dataset.theme = choice === "light" || choice === "dark" ? choice
+          : window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Read the loaded palette before the deferred app takes over. -->
+    <script>
+      (() => {
+        const color = getComputedStyle(document.documentElement).getPropertyValue("--bg-app").trim();
+        if (color) document.querySelector('meta[name="theme-color"]').content = color;
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

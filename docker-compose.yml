@@ -1,0 +1,292 @@
+# /opt/nodegarden/docker-compose.yml
+#
+# NodeGarden Hub Stack
+# Runs the complete hub: API, MQTT broker, time-series database,
+# and web frontend behind a reverse proxy.
+#
+# Prerequisites:
+#   - Install script has created all directories under data/ and config/
+#   - .env file present with NODEGARDEN_BASE and an explicit
+#     NODEGARDEN_VERSION. The version is deliberately required rather than
+#     defaulted: a stack that quietly falls back to a floating tag stops
+#     being reproducible across restarts.
+#
+# The stack itself needs no host services. Avahi (mDNS) and Chrony (NTP for
+# nodes) are host integrations: standard on the NodeGarden Appliance, optional
+# and opt-in when installing onto an existing Linux machine. See
+# docs/HOST_SERVICES.md.
+#
+# Usage:
+#   docker compose up -d        — start the stack
+#   docker compose pull          — pull updated images
+#   docker compose logs -f       — follow all logs
+#   docker compose down          — stop (data is preserved)
+
+name: nodegarden
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+networks:
+  nodegarden-internal:
+    driver: bridge
+
+services:
+
+  # ────────────────────────────────────────────────────────────
+  # InfluxDB — Time-series database
+  #
+  # Starts first, no dependencies. Stores sensor readings,
+  # diagnostics, battery data, and calibration streams.
+  # Only reachable from the internal network (no external port).
+  # All setup (database, retention policies, continuous queries)
+  # is handled by nodegarden-init via the HTTP API.
+  # ────────────────────────────────────────────────────────────
+  influxdb:
+    image: influxdb:1.8.10
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    networks:
+      - nodegarden-internal
+    environment:
+      TZ: ${TZ:-UTC}
+      INFLUXDB_REPORTING_DISABLED: "true"
+      INFLUXDB_HTTP_AUTH_ENABLED: "false"
+      INFLUXDB_HTTP_LOG_ENABLED: "false"
+      INFLUXDB_HTTP_PPROF_ENABLED: "false"
+      INFLUXDB_DATA_CACHE_MAX_MEMORY_SIZE: "128m"
+      INFLUXDB_DATA_MAX_SERIES_PER_DATABASE: "100000"
+    volumes:
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/data/influxdb
+        target: /var/lib/influxdb
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "influx", "-host", "127.0.0.1", "-port", "8086", "-execute", "SHOW DATABASES"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    stop_grace_period: 60s
+    logging: *default-logging
+
+  # ────────────────────────────────────────────────────────────
+  # Init — One-shot bootstrap service
+  #
+  # Same image as FastAPI, different entrypoint. Runs once on
+  # every stack start, then exits. All other services wait for
+  # successful completion before starting.
+  #
+  # Responsibilities:
+  #   1. Run SQLite migrations
+  #   2. Bootstrap or validate MQTT credentials in SQLite
+  #   3. Generate Mosquitto password_file from SQLite
+  #   4. Create InfluxDB database, retention policies, and
+  #      continuous queries (with retry for API readiness)
+  # ────────────────────────────────────────────────────────────
+  nodegarden-init:
+    image: ghcr.io/nodegarden-org/hub:${NODEGARDEN_VERSION:?NODEGARDEN_VERSION must be pinned — see .env.example}
+    entrypoint: ["python", "-m", "nodegarden.init"]
+    restart: "no"
+    user: "${PUID:-1000}:${PGID:-1000}"
+    networks:
+      - nodegarden-internal
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-UTC}
+      NODEGARDEN_SQLITE_PATH: /data/sqlite/nodegarden.db
+      MOSQUITTO_PASSWORD_FILE: /config/mosquitto/password_file
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_DB: nodegarden
+    volumes:
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/data/sqlite
+        target: /data/sqlite
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/config/mosquitto
+        target: /config/mosquitto
+        bind:
+          create_host_path: false
+    logging: *default-logging
+
+  # ────────────────────────────────────────────────────────────
+  # Mosquitto — MQTT broker
+  #
+  # Routes messages between ESP32 nodes and FastAPI.
+  # Container port 1883, published to the LAN on ${MQTT_PORT:-1883}.
+  # Persistence enabled for retained messages (hardware_info)
+  # and client session state.
+  #
+  # Auth: global. Port 1883 requires credentials. There is deliberately
+  # no anonymous listener — `per_listener_settings true` stops Mosquitto
+  # queueing QoS1 messages for the hub's offline persistent session, so
+  # the health check probes the authenticated listener instead (below).
+  #
+  # The password_file is read-only from Mosquitto's perspective.
+  # It is written by nodegarden-init and read by Mosquitto.
+  # ────────────────────────────────────────────────────────────
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    networks:
+      - nodegarden-internal
+    ports:
+      - "${MQTT_BIND_ADDR:-0.0.0.0}:${MQTT_PORT:-1883}:1883"
+    depends_on:
+      nodegarden-init:
+        condition: service_completed_successfully
+    volumes:
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/config/mosquitto
+        target: /mosquitto/config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/data/mosquitto
+        target: /mosquitto/data
+        bind:
+          create_host_path: false
+    healthcheck:
+      # Liveness without credentials: an anonymous CONNECT to the
+      # authenticated listener must be *refused* (mosquitto_sub exits 5,
+      # "not authorised"). That proves the broker is listening, speaking
+      # MQTT and enforcing auth. A broker that is down exits 1 instead.
+      test: ["CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -p 1883 -t '$$SYS/#' -E; [ $$? -eq 5 ]"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    stop_grace_period: 30s
+    logging: *default-logging
+
+  # ────────────────────────────────────────────────────────────
+  # FastAPI — Hub application service
+  #
+  # API, MQTT ingestion, command dispatch, calibration
+  # orchestration, camera ingestion, OTA delivery, USB flashing.
+  #
+  # Reads MQTT credentials from SQLite, not from password_file.
+  # USB access via cgroup rules for Hub-Direct Flashing (Path B).
+  # No external port — Nginx proxies all HTTP/WS traffic.
+  #
+  # Runtime reconnects (MQTT, InfluxDB) are application logic,
+  # not handled by Compose. depends_on only guarantees initial
+  # start order.
+  # ────────────────────────────────────────────────────────────
+  fastapi:
+    image: ghcr.io/nodegarden-org/hub:${NODEGARDEN_VERSION:?NODEGARDEN_VERSION must be pinned — see .env.example}
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    networks:
+      - nodegarden-internal
+    depends_on:
+      nodegarden-init:
+        condition: service_completed_successfully
+      influxdb:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-UTC}
+      # The release version this Hub reports on /api/health. Same value the
+      # installer pinned from the repository's root VERSION file.
+      NODEGARDEN_VERSION: ${NODEGARDEN_VERSION:-}
+      NODEGARDEN_SQLITE_PATH: /data/sqlite/nodegarden.db
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_DB: nodegarden
+      MQTT_BROKER_HOST: mosquitto
+      MQTT_BROKER_PORT: "1883"
+      SNAPSHOT_STORAGE_PATH: /data/snapshots
+      TIMELAPSE_STORAGE_PATH: /data/timelapse
+      FIRMWARE_STORAGE_PATH: /data/firmware
+      # Broker address written into every node's factory NVS image. install.sh
+      # writes a node-reachable address in both installation modes; this mDNS
+      # value is only a direct-Compose fallback.
+      HUB_ADDRESS: ${HUB_ADDRESS:-nodegarden.local}
+      # Broker port nodes dial — the port Compose publishes on the host, which
+      # is not the container-internal 1883 above when the operator moved it.
+      HUB_MQTT_PORT: ${MQTT_PORT:-1883}
+      # Base URL nodes fetch Hub-hosted HTTP artifacts from. install.sh derives
+      # it from HUB_ADDRESS and the externally published HTTP_PORT.
+      HUB_BASE_URL: ${HUB_BASE_URL:-http://nodegarden.local:80}
+      # Pre-fills the SSID field on the flash page. Optional.
+      HUB_WIFI_SSID: ${HUB_WIFI_SSID:-}
+    volumes:
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/data/sqlite
+        target: /data/sqlite
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/data/snapshots
+        target: /data/snapshots
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/data/timelapse
+        target: /data/timelapse
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${NODEGARDEN_BASE:-/opt/nodegarden}/data/firmware
+        target: /data/firmware
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /dev
+        target: /dev
+        bind:
+          create_host_path: false
+    device_cgroup_rules:
+      - "c 188:* rmw"
+      - "c 166:* rmw"
+    group_add:
+      - "${DIALOUT_GID:-20}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    stop_grace_period: 30s
+    logging: *default-logging
+
+  # ────────────────────────────────────────────────────────────
+  # Nginx — Reverse proxy and frontend
+  #
+  # Custom image containing the React SPA and Nginx config.
+  # Single external port (default 80). Three routing rules:
+  #   /api/*  → FastAPI (HTTP reverse proxy)
+  #   /ws/*   → FastAPI (WebSocket upgrade + proxy)
+  #   /*      → React SPA (try_files with SPA fallback)
+  #
+  # No volumes — SPA files and Nginx config are baked into the
+  # image. Updates arrive via docker compose pull.
+  # ────────────────────────────────────────────────────────────
+  nginx:
+    image: ghcr.io/nodegarden-org/frontend:${NODEGARDEN_VERSION:?NODEGARDEN_VERSION must be pinned — see .env.example}
+    restart: unless-stopped
+    networks:
+      - nodegarden-internal
+    ports:
+      - "${HTTP_BIND_ADDR:-0.0.0.0}:${HTTP_PORT:-80}:8080"
+    depends_on:
+      fastapi:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -T 3 -O /dev/null http://127.0.0.1:8080/nginx-health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    stop_grace_period: 10s
+    logging: *default-logging

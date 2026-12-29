@@ -1,0 +1,83 @@
+{
+  "artifact": {
+    "build_hash": "fe1b2c3",
+    "download_path": "/api/ota/artifacts/a20a1ef778eeac0aabab9b61a5323d5b7a4ddf566f43fda17e73f732eec1b49d.bin",
+    "sha256": "a20a1ef778eeac0aabab9b61a5323d5b7a4ddf566f43fda17e73f732eec1b49d",
+    "size": 5600,
+    "version": "0.5.0-qual.1"
+  },
+  "command_id": "cmd_cdf716948686013f",
+  "events": [
+    {
+      "disposition": "applied",
+      "event": "created",
+      "from_state": "queued",
+      "recorded_at": "2026-11-25T10:58:53Z",
+      "seq": 1,
+      "source": "hub",
+      "to_state": "queued"
+    }
+  ],
+  "events_truncated": false,
+  "evidence": {
+    "confirmed_boot_id": null,
+    "confirmed_fw_build_hash": null,
+    "confirmed_fw_version": null,
+    "dispatch_attempts": 0,
+    "events_dropped": 0,
+    "events_recorded": 1,
+    "health_observations": 0,
+    "health_observations_required": 2,
+    "installed_boot_id": null
+  },
+  "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+  "from_firmware": {
+    "build_hash": "old1234",
+    "version": "0.1.0"
+  },
+  "installation_outcome": "pending",
+  "node_generation": "gen_40d50ddc0e8b34c06ffab1ed4a8a64c9",
+  "node_id": "3c71bf",
+  "operation_id": "ota_33181aaf1f400ef6a37380d036ef0705",
+  "outcome": {
+    "class": null,
+    "reason": null,
+    "source": null
+  },
+  "protocol": {
+    "fingerprint": "31a8bf29fbbe8a6fcd185c857b804b025f35b489dc1097a211312788e5a0328b",
+    "op_seq": 1,
+    "protocol_v": 1
+  },
+  "request_key": "ui-11111111111111111111111111111111",
+  "state": "queued",
+  "state_class": "active",
+  "target_policy": {
+    "board_profile_id": "bp_devkit30",
+    "board_target": "esp32",
+    "release_target": "esp32",
+    "source": "board_profile_release_target_v1",
+    "verified_property_of_binary": false
+  },
+  "timestamps": {
+    "accepted_at": null,
+    "confirmed_at": null,
+    "created_at": "2026-11-25T10:58:53Z",
+    "dispatch_attempted_at": null,
+    "installed_at": null,
+    "phase_deadline_at": "2026-11-26T10:58:53Z",
+    "terminal_at": null,
+    "unknown_at": null,
+    "updated_at": "2026-11-25T10:58:53Z"
+  },
+  "transport": {
+    "ack_status": null,
+    "acked_at": null,
+    "delivery_attempts": 0,
+    "delivery_status": "pending",
+    "expires_at": "2026-11-26T10:58:53Z",
+    "last_sent_at": null,
+    "note": "MQTT delivery of the command only; never an installation result."
+  },
+  "unknown_reason": null
+}

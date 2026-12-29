@@ -1,0 +1,554 @@
+{
+  "apt": {
+    "architecture": "arm64",
+    "keys": [
+      {
+        "fingerprint": "1F89983E0081FDE018F3CC9673A4F27B8DD47936",
+        "fingerprints": [
+          "04B54C3CDCA79751B16BC6B5225629DF75B188BD",
+          "05AB90340C0C5E797F44A8C8254CF3B5AEC0A8F0",
+          "1F89983E0081FDE018F3CC9673A4F27B8DD47936",
+          "41587F7DB8C774BCCF131416762F67A0B2C39DE4",
+          "4D64FEC119C2029067D6E791F8D2585B8783D481",
+          "5E04A1E3223A19A20706E20F9904613D4CCE68C6",
+          "A4285295FC7B1A81600062A9605C66F00D6C9793",
+          "AC530D520F2F3269F5E98313A48449044AAD5C5D",
+          "B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8"
+        ],
+        "id": "debian-archive-keyring",
+        "installed_at": "/usr/share/keyrings/debian-archive-keyring.pgp",
+        "note": "Ships inside the SHA256-pinned base image; fixed by that pin.",
+        "path": "/usr/share/keyrings/debian-archive-keyring.pgp",
+        "sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+        "source": "pinned-base-image",
+        "uid": "Debian archive keyring"
+      },
+      {
+        "fingerprint": "9DC858229FC7DD38854AE2D88D81803C0EBFCD88",
+        "fingerprints": [
+          "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+        ],
+        "id": "docker-release-ce-deb",
+        "installed_at": "/etc/apt/keyrings/docker.asc",
+        "note": "Frozen reviewed input. The build never fetches this key.",
+        "path": "scripts/appliance/deps/keys/docker-linux-debian.asc",
+        "sha256": "1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570",
+        "source": "reviewed-in-repository",
+        "uid": "Docker Release (CE deb) <docker@docker.com>"
+      },
+      {
+        "fingerprint": "CF8A1AF502A2AA2D763BAE7E82B129927FA3303E",
+        "fingerprints": [
+          "CF8A1AF502A2AA2D763BAE7E82B129927FA3303E"
+        ],
+        "id": "raspberrypi-archive-keyring",
+        "installed_at": "/usr/share/keyrings/raspberrypi-archive-keyring.pgp",
+        "note": "Ships inside the SHA256-pinned base image; fixed by that pin.",
+        "path": "/usr/share/keyrings/raspberrypi-archive-keyring.pgp",
+        "sha256": "3a29901549ae65a910de13a32551e6eea7f45ba1fd70f0cb67e5c70d98488071",
+        "source": "pinned-base-image",
+        "uid": "Raspberry Pi archive keyring"
+      }
+    ],
+    "repositories": [
+      {
+        "architectures": "all amd64 arm64 armel armhf i386 ppc64el riscv64 s390x",
+        "codename": "trixie",
+        "components": "main contrib non-free-firmware non-free",
+        "id": "debian-trixie",
+        "indices": [
+          {
+            "bytes": 56104035,
+            "path": "main_binary-arm64_Packages",
+            "sha256": "7d45e6f90e5cc4e4f215c4e4965ac2e6076572c9e5cbb5f88dfc880c76002a96"
+          }
+        ],
+        "label": "Debian",
+        "origin": "Debian",
+        "release_bytes": 140416,
+        "release_file": "InRelease",
+        "release_sha256": "98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed",
+        "signed_by": "debian-archive-keyring",
+        "suite": "trixie",
+        "upstream_suite": "stable",
+        "uri": "http://deb.debian.org/debian"
+      },
+      {
+        "architectures": "amd64 arm64 armhf s390x ppc64el",
+        "codename": "",
+        "components": "stable edge test nightly",
+        "id": "docker-trixie",
+        "indices": [
+          {
+            "bytes": 283766,
+            "path": "stable_binary-arm64_Packages",
+            "sha256": "cadca9d1aa9700792dce16f6fc288e320011269e95286d2521dabce19b8399c2"
+          }
+        ],
+        "label": "Docker CE",
+        "origin": "Docker",
+        "release_bytes": 32480,
+        "release_file": "InRelease",
+        "release_sha256": "8deb54e98802a3d82cdcddf161676a1fec82dab5c228c74e92711b2cb85f4107",
+        "signed_by": "docker-release-ce-deb",
+        "suite": "trixie",
+        "upstream_suite": "trixie",
+        "uri": "https://download.docker.com/linux/debian"
+      }
+    ],
+    "transaction": {
+      "expected": {
+        "install": [
+          {
+            "architecture": "arm64",
+            "name": "avahi-utils",
+            "version": "0.8-16"
+          },
+          {
+            "architecture": "arm64",
+            "name": "chrony",
+            "version": "4.6.1-3+deb13u2"
+          },
+          {
+            "architecture": "arm64",
+            "name": "containerd.io",
+            "version": "2.3.3-1~debian.13~trixie"
+          },
+          {
+            "architecture": "arm64",
+            "name": "docker-ce",
+            "version": "5:29.7.2-1~debian.13~trixie"
+          },
+          {
+            "architecture": "arm64",
+            "name": "docker-ce-cli",
+            "version": "5:29.7.2-1~debian.13~trixie"
+          },
+          {
+            "architecture": "arm64",
+            "name": "docker-compose-plugin",
+            "version": "5.5.0-1~debian.13~trixie"
+          },
+          {
+            "architecture": "arm64",
+            "name": "iptables",
+            "version": "1.8.11-2"
+          },
+          {
+            "architecture": "arm64",
+            "name": "libavahi-client3",
+            "version": "0.8-16"
+          },
+          {
+            "architecture": "arm64",
+            "name": "libip4tc2",
+            "version": "1.8.11-2"
+          },
+          {
+            "architecture": "arm64",
+            "name": "libip6tc2",
+            "version": "1.8.11-2"
+          },
+          {
+            "architecture": "arm64",
+            "name": "pigz",
+            "version": "2.8-1+b1"
+          }
+        ],
+        "remove": [
+          {
+            "architecture": "arm64",
+            "name": "systemd-timesyncd",
+            "version": "257.13-1~deb13u1"
+          }
+        ],
+        "upgrade": [
+          {
+            "architecture": "arm64",
+            "name": "liblzma5",
+            "version": "5.8.1-1+deb13u1"
+          },
+          {
+            "architecture": "arm64",
+            "name": "xz-utils",
+            "version": "5.8.1-1+deb13u1"
+          }
+        ]
+      },
+      "object_bytes": 66131100,
+      "object_count": 13,
+      "objects": [
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 5487,
+            "declared_licenses": [],
+            "path": "/usr/share/doc/avahi-utils/copyright",
+            "sha256": "66849d0ab7cbf0d770e40e00276ed8d264ed8974c0e064fb12814c0f80430c5d"
+          },
+          "filename": "avahi-utils_0.8-16_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 323,
+          "name": "avahi-utils",
+          "priority": "optional",
+          "repository": "debian-trixie",
+          "section": "net",
+          "sha256": "ed96882de1c24c600f262d4a6d57ea87aea970f16373c9a801b0064ee472e2f2",
+          "size": 45824,
+          "source_package": "avahi",
+          "stanza": "Package: avahi-utils\nSource: avahi\nVersion: 0.8-16\nInstalled-Size: 323\nMaintainer: Utopia Maintenance Team <pkg-utopia-maintainers@lists.alioth.debian.org>\nArchitecture: arm64\nDepends: libavahi-client3 (= 0.8-16), libavahi-common3 (= 0.8-16), libc6 (>= 2.38), libgdbm6t64 (>= 1.16), avahi-daemon (= 0.8-16)\nDescription: Avahi browsing, publishing and discovery utilities\nHomepage: https://avahi.org/\nDescription-md5: 58895f03e39692a5213ffb4d5bbc3564\nTag: implemented-in::c, interface::commandline, network::scanner,\n protocol::dns, role::program, scope::utility, use::scanning\nSection: net\nPriority: optional\nFilename: pool/main/a/avahi/avahi-utils_0.8-16_arm64.deb\nSize: 45824\nMD5sum: 2ea48d1424dceb5b76124e74dce7f08c\nSHA256: ed96882de1c24c600f262d4a6d57ea87aea970f16373c9a801b0064ee472e2f2",
+          "upstream_pool_path": "pool/main/a/avahi/avahi-utils_0.8-16_arm64.deb",
+          "version": "0.8-16"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 6194,
+            "declared_licenses": [
+              "GPL-2",
+              "GPL-2+",
+              "RSA-MD"
+            ],
+            "path": "/usr/share/doc/chrony/copyright",
+            "sha256": "b2218e4bf9bcf2ab72394b6f207fe080efb3781088487f97efe5ffd6b8396892"
+          },
+          "filename": "chrony_4.6.1-3+deb13u2_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 760,
+          "name": "chrony",
+          "priority": "optional",
+          "repository": "debian-trixie",
+          "section": "net",
+          "sha256": "efae2e04c60f675126b0251c391f7df23e87e8c776445516a282f5b7bba4769a",
+          "size": 299584,
+          "source_package": "chrony",
+          "stanza": "Package: chrony\nVersion: 4.6.1-3+deb13u2\nInstalled-Size: 760\nMaintainer: Vincent Blut <vincent.debian@free.fr>\nArchitecture: arm64\nReplaces: time-daemon\nProvides: time-daemon\nDepends: adduser (>= 3.130), iproute2, tzdata, ucf, libc6 (>= 2.38), libcap2 (>= 1:2.10), libedit2 (>= 2.11-20080614-0), libgnutls30t64 (>= 3.8.1), libnettle8t64 (>= 3.9~), libseccomp2 (>= 2.5.5-2~)\nPre-Depends: init-system-helpers (>= 1.54~)\nSuggests: dnsutils, networkd-dispatcher\nConflicts: time-daemon\nBreaks: network-manager (<< 1.20.0-1~)\nDescription: Versatile implementation of the Network Time Protocol\nHomepage: https://chrony-project.org\nDescription-md5: 9cabd69bfb142e997bb5d5447abe3ddd\nTag: implemented-in::c, interface::commandline, interface::daemon,\n interface::text-mode, network::server, network::service, role::program,\n uitoolkit::ncurses, use::configuring, use::monitor, use::timekeeping\nSection: net\nPriority: optional\nFilename: pool/main/c/chrony/chrony_4.6.1-3+deb13u2_arm64.deb\nSize: 299584\nMD5sum: a629b67eaf008b6dc0fb3f5da2f35c76\nSHA256: efae2e04c60f675126b0251c391f7df23e87e8c776445516a282f5b7bba4769a",
+          "upstream_pool_path": "pool/main/c/chrony/chrony_4.6.1-3+deb13u2_arm64.deb",
+          "version": "4.6.1-3+deb13u2"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 1055,
+            "declared_licenses": [
+              "Apache-2.0"
+            ],
+            "path": "/usr/share/doc/containerd.io/copyright",
+            "sha256": "75117cb25ae194921521e457ddd0575f29a2e1ba14de1b075f3b92dcc5b98671"
+          },
+          "filename": "containerd.io_2.3.3-1~debian.13~trixie_arm64.deb",
+          "index": "download.docker.com_linux_debian_dists_trixie_stable_binary-arm64_Packages",
+          "installed_size_kb": 81169,
+          "name": "containerd.io",
+          "priority": "optional",
+          "repository": "docker-trixie",
+          "section": "devel",
+          "sha256": "b9463ea0a35f2c17b0020b188e1afa52dd0378f68e09d881bb365a767b5467f0",
+          "size": 19102648,
+          "source_package": "containerd.io",
+          "stanza": "Package: containerd.io\nArchitecture: arm64\nVersion: 2.3.3-1~debian.13~trixie\nPriority: optional\nSection: devel\nMaintainer: Containerd team <help@containerd.io>\nInstalled-Size: 81169\nProvides: containerd, runc\nDepends: libc6 (>= 2.38), libseccomp2 (>= 2.6.0)\nConflicts: containerd, runc\nReplaces: containerd, runc\nFilename: dists/trixie/pool/stable/arm64/containerd.io_2.3.3-1~debian.13~trixie_arm64.deb\nSize: 19102648\nMD5sum: bc254a7815a12aa3c60f7a68c01966db\nSHA1: e04084e66643275fdcc26fde6fde7b70d6538d4d\nSHA256: b9463ea0a35f2c17b0020b188e1afa52dd0378f68e09d881bb365a767b5467f0\nSHA512: dbd863cff135622b70b28d17c573f6f1198183a7b27dca19ef54a2419835e3fc466df8fd985e1aadf0a4f7b1fa6159805ad445225371f2966691aa44690c7446\nHomepage: https://containerd.io\nDescription: An open and reliable container runtime",
+          "upstream_pool_path": "dists/trixie/pool/stable/arm64/containerd.io_2.3.3-1~debian.13~trixie_arm64.deb",
+          "version": "2.3.3-1~debian.13~trixie"
+        },
+        {
+          "architecture": "arm64",
+          "filename": "docker-ce_29.7.2-1~debian.13~trixie_arm64.deb",
+          "index": "download.docker.com_linux_debian_dists_trixie_stable_binary-arm64_Packages",
+          "installed_size_kb": 103227,
+          "name": "docker-ce",
+          "priority": "optional",
+          "repository": "docker-trixie",
+          "section": "admin",
+          "sha256": "20fcd8dc1cc176236bf3be0c5a70a3c656f240f6dc4072d10fac50f7a4d7b093",
+          "size": 20526048,
+          "source_package": "docker-ce",
+          "stanza": "Package: docker-ce\nArchitecture: arm64\nVersion: 5:29.7.2-1~debian.13~trixie\nPriority: optional\nSection: admin\nMaintainer: Docker <support@docker.com>\nInstalled-Size: 103227\nPre-Depends: init-system-helpers (>= 1.54~)\nDepends: containerd.io (>= 2.1.5), docker-ce-cli, iptables, nftables, libc6 (>= 2.34), libsystemd0\nRecommends: apparmor, ca-certificates, docker-ce-rootless-extras, git, pigz, procps, xz-utils\nSuggests: cgroupfs-mount | cgroup-lite\nConflicts: docker.io\nReplaces: docker-ce-cli (<< 5:28.0.0)\nFilename: dists/trixie/pool/stable/arm64/docker-ce_29.7.2-1~debian.13~trixie_arm64.deb\nSize: 20526048\nMD5sum: f9c2510fa5e3ab9a5aa049983d1684d0\nSHA1: 34f8f400230e1db459a901bad04d7dbfabce6035\nSHA256: 20fcd8dc1cc176236bf3be0c5a70a3c656f240f6dc4072d10fac50f7a4d7b093\nSHA512: 0b38472f847e9446f77adabbe7a5c82ecabc6370d52f95d023fac12c6581f088efe421c321e429568ba911775e22b3608e8da3cc0acab6d1f57dd5c5bff44919\nHomepage: https://www.docker.com\nDescription: Docker: the open-source application container engine\n Docker is a product for you to build, ship and run any application as a\n lightweight container\n .\n Docker containers are both hardware-agnostic and platform-agnostic. This means\n they can run anywhere, from your laptop to the largest cloud compute instance\n and everything in between - and they don't require you to use a particular\n language, framework or packaging system. That makes them great building blocks\n for deploying and scaling web apps, databases, and backend services without\n depending on a particular stack or provider.",
+          "upstream_pool_path": "dists/trixie/pool/stable/arm64/docker-ce_29.7.2-1~debian.13~trixie_arm64.deb",
+          "version": "5:29.7.2-1~debian.13~trixie"
+        },
+        {
+          "architecture": "arm64",
+          "filename": "docker-ce-cli_29.7.2-1~debian.13~trixie_arm64.deb",
+          "index": "download.docker.com_linux_debian_dists_trixie_stable_binary-arm64_Packages",
+          "installed_size_kb": 42374,
+          "name": "docker-ce-cli",
+          "priority": "optional",
+          "repository": "docker-trixie",
+          "section": "admin",
+          "sha256": "6bb694f01789b9869e99e34df3492104c0150d12df93192034db5f88cf0f7c8c",
+          "size": 15292412,
+          "source_package": "docker-ce",
+          "stanza": "Package: docker-ce-cli\nArchitecture: arm64\nVersion: 5:29.7.2-1~debian.13~trixie\nPriority: optional\nSection: admin\nSource: docker-ce\nMaintainer: Docker <support@docker.com>\nInstalled-Size: 42374\nDepends: libc6 (>= 2.34)\nRecommends: docker-buildx-plugin, docker-compose-plugin\nSuggests: docker-model-plugin\nConflicts: docker-cli, docker.io\nBreaks: docker-ce (<< 5:0)\nReplaces: docker-ce (<< 5:0)\nFilename: dists/trixie/pool/stable/arm64/docker-ce-cli_29.7.2-1~debian.13~trixie_arm64.deb\nSize: 15292412\nMD5sum: f1930a9931f22cf9132a82c30ac896b8\nSHA1: 661dc87e9b88f07826f8a73dcc1d4a36e7dea91e\nSHA256: 6bb694f01789b9869e99e34df3492104c0150d12df93192034db5f88cf0f7c8c\nSHA512: b39d7b390a41984ec68bd99bc6315a67303b1c56c8f30b18c3125c08b0dff94d47dfc0cdbb54c554de737bc5712eb5513ce266fc29daa34d40453fbeb22081da\nHomepage: https://www.docker.com\nDescription: Docker CLI: the open-source application container engine\n Docker is a product for you to build, ship and run any application as a\n lightweight container\n .\n Docker containers are both hardware-agnostic and platform-agnostic. This means\n they can run anywhere, from your laptop to the largest cloud compute instance\n and everything in between - and they don't require you to use a particular\n language, framework or packaging system. That makes them great building blocks\n for deploying and scaling web apps, databases, and backend services without\n depending on a particular stack or provider.",
+          "upstream_pool_path": "dists/trixie/pool/stable/arm64/docker-ce-cli_29.7.2-1~debian.13~trixie_arm64.deb",
+          "version": "5:29.7.2-1~debian.13~trixie"
+        },
+        {
+          "architecture": "arm64",
+          "filename": "docker-compose-plugin_5.5.0-1~debian.13~trixie_arm64.deb",
+          "index": "download.docker.com_linux_debian_dists_trixie_stable_binary-arm64_Packages",
+          "installed_size_kb": 45396,
+          "name": "docker-compose-plugin",
+          "priority": "optional",
+          "repository": "docker-trixie",
+          "section": "admin",
+          "sha256": "a229d690cab07152778531900f402ea169216cd16f30f422a7e284a7f5496d9f",
+          "size": 9408172,
+          "source_package": "docker-compose-plugin",
+          "stanza": "Package: docker-compose-plugin\nArchitecture: arm64\nVersion: 5.5.0-1~debian.13~trixie\nPriority: optional\nSection: admin\nMaintainer: Docker <support@docker.com>\nInstalled-Size: 45396\nRecommends: docker-buildx-plugin (>= 0.17.0)\nEnhances: docker-ce-cli\nFilename: dists/trixie/pool/stable/arm64/docker-compose-plugin_5.5.0-1~debian.13~trixie_arm64.deb\nSize: 9408172\nMD5sum: 8e68f8702ecf514ca1026e79e0a22e42\nSHA1: c4a6fdd1f0cdd3e5e48c569833ea60f45475076a\nSHA256: a229d690cab07152778531900f402ea169216cd16f30f422a7e284a7f5496d9f\nSHA512: b1d88465daa4f35ca964c2b73e30db55ae83ad589803564d2139962e5109de00c28b40fb3a0cc088f5f420c4a5cb98d5ea9943536047dfd5ba0bff1708c72e96\nHomepage: https://github.com/docker/compose\nDescription: Docker Compose (V2) plugin for the Docker CLI.\n .\n This plugin provides the 'docker compose' subcommand.\n .\n The binary can also be run standalone as a direct replacement for\n Docker Compose V1 ('docker-compose').",
+          "upstream_pool_path": "dists/trixie/pool/stable/arm64/docker-compose-plugin_5.5.0-1~debian.13~trixie_arm64.deb",
+          "version": "5.5.0-1~debian.13~trixie"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 13982,
+            "declared_licenses": [
+              "Artistic",
+              "GPL-2",
+              "GPL-2+",
+              "custom"
+            ],
+            "path": "/usr/share/doc/iptables/copyright",
+            "sha256": "1f222344466008db3d978986ddf49e088473c807073d5d36a0d0768c54effd95"
+          },
+          "filename": "iptables_1.8.11-2_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 8438,
+          "name": "iptables",
+          "priority": "optional",
+          "repository": "debian-trixie",
+          "section": "net",
+          "sha256": "441a3c4b202f83cb1c2609c9eff768229ce991c2f49bea37416168028bc23e95",
+          "size": 353592,
+          "source_package": "iptables",
+          "stanza": "Package: iptables\nVersion: 1.8.11-2\nInstalled-Size: 8438\nMaintainer: Debian Netfilter Packaging Team <team+pkg-netfilter-team@tracker.debian.org>\nArchitecture: arm64\nDepends: libip4tc2 (= 1.8.11-2), libip6tc2 (= 1.8.11-2), libxtables12 (= 1.8.11-2), netbase (>= 6.0), libc6 (>= 2.38), libmnl0 (>= 1.0.3-4~), libnetfilter-conntrack3 (>= 1.0.6), libnfnetlink0 (>= 1.0.2), libnftnl11 (>= 1.1.6)\nRecommends: nftables\nSuggests: firewalld, kmod\nDescription: administration tools for packet filtering and NAT\nMulti-Arch: foreign\nHomepage: https://www.netfilter.org/\nDescription-md5: dc4b91f4ed9a9f9fb4896c64ab1f7992\nTag: admin::configuring, implemented-in::c, interface::commandline,\n network::firewall, protocol::ethernet, protocol::ip, protocol::tcp,\n protocol::udp, role::program, role::shared-lib, scope::utility,\n security::firewall, use::monitor, works-with::network-traffic\nSection: net\nPriority: optional\nFilename: pool/main/i/iptables/iptables_1.8.11-2_arm64.deb\nSize: 353592\nMD5sum: 36b682be5e5555a5ad6662e7d21c4386\nSHA256: 441a3c4b202f83cb1c2609c9eff768229ce991c2f49bea37416168028bc23e95",
+          "upstream_pool_path": "pool/main/i/iptables/iptables_1.8.11-2_arm64.deb",
+          "version": "1.8.11-2"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 5487,
+            "declared_licenses": [],
+            "path": "/usr/share/doc/libavahi-client3/copyright",
+            "sha256": "66849d0ab7cbf0d770e40e00276ed8d264ed8974c0e064fb12814c0f80430c5d"
+          },
+          "filename": "libavahi-client3_0.8-16_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 175,
+          "name": "libavahi-client3",
+          "priority": "optional",
+          "repository": "debian-trixie",
+          "section": "libs",
+          "sha256": "aad7c1a4f0e8b9131881ebdd61150bb9e15f11534aafe4877e61fefc266f1586",
+          "size": 46740,
+          "source_package": "avahi",
+          "stanza": "Package: libavahi-client3\nSource: avahi\nVersion: 0.8-16\nInstalled-Size: 175\nMaintainer: Utopia Maintenance Team <pkg-utopia-maintainers@lists.alioth.debian.org>\nArchitecture: arm64\nDepends: libavahi-common3 (= 0.8-16), libc6 (>= 2.34), libdbus-1-3 (>= 1.10)\nDescription: Avahi client library\nMulti-Arch: same\nHomepage: https://avahi.org/\nDescription-md5: 23a3240e3fa4fb5375126d82ae53d14b\nTag: role::shared-lib\nSection: libs\nPriority: optional\nFilename: pool/main/a/avahi/libavahi-client3_0.8-16_arm64.deb\nSize: 46740\nMD5sum: 98b875e34b1c8592efe0983101abf764\nSHA256: aad7c1a4f0e8b9131881ebdd61150bb9e15f11534aafe4877e61fefc266f1586",
+          "upstream_pool_path": "pool/main/a/avahi/libavahi-client3_0.8-16_arm64.deb",
+          "version": "0.8-16"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 13982,
+            "declared_licenses": [
+              "Artistic",
+              "GPL-2",
+              "GPL-2+",
+              "custom"
+            ],
+            "path": "/usr/share/doc/libip4tc2/copyright",
+            "sha256": "1f222344466008db3d978986ddf49e088473c807073d5d36a0d0768c54effd95"
+          },
+          "filename": "libip4tc2_1.8.11-2_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 98,
+          "name": "libip4tc2",
+          "priority": "optional",
+          "repository": "debian-trixie",
+          "section": "libs",
+          "sha256": "e2d86b0b1b5d06b529cf60f3876970b02c1ae1147555bfcf1c5b17bfdae992ca",
+          "size": 19552,
+          "source_package": "iptables",
+          "stanza": "Package: libip4tc2\nSource: iptables\nVersion: 1.8.11-2\nInstalled-Size: 98\nMaintainer: Debian Netfilter Packaging Team <team+pkg-netfilter-team@tracker.debian.org>\nArchitecture: arm64\nDepends: libc6 (>= 2.17)\nDescription: netfilter libip4tc library\nMulti-Arch: same\nHomepage: https://www.netfilter.org/\nDescription-md5: 6cf8584710987c66eced830acf7ec565\nTag: role::shared-lib\nSection: libs\nPriority: optional\nFilename: pool/main/i/iptables/libip4tc2_1.8.11-2_arm64.deb\nSize: 19552\nMD5sum: 086cd52db395e59d295cfcaf03783848\nSHA256: e2d86b0b1b5d06b529cf60f3876970b02c1ae1147555bfcf1c5b17bfdae992ca",
+          "upstream_pool_path": "pool/main/i/iptables/libip4tc2_1.8.11-2_arm64.deb",
+          "version": "1.8.11-2"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 13982,
+            "declared_licenses": [
+              "Artistic",
+              "GPL-2",
+              "GPL-2+",
+              "custom"
+            ],
+            "path": "/usr/share/doc/libip6tc2/copyright",
+            "sha256": "1f222344466008db3d978986ddf49e088473c807073d5d36a0d0768c54effd95"
+          },
+          "filename": "libip6tc2_1.8.11-2_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 98,
+          "name": "libip6tc2",
+          "priority": "optional",
+          "repository": "debian-trixie",
+          "section": "libs",
+          "sha256": "3ab7581ae06d0b7109ec60907a063ef167446e492f30918dcb20faed810d172d",
+          "size": 19800,
+          "source_package": "iptables",
+          "stanza": "Package: libip6tc2\nSource: iptables\nVersion: 1.8.11-2\nInstalled-Size: 98\nMaintainer: Debian Netfilter Packaging Team <team+pkg-netfilter-team@tracker.debian.org>\nArchitecture: arm64\nDepends: libc6 (>= 2.17)\nDescription: netfilter libip6tc library\nMulti-Arch: same\nHomepage: https://www.netfilter.org/\nDescription-md5: 6d93d5b7c7e8efee9e6f708e19b3f4f8\nTag: role::shared-lib\nSection: libs\nPriority: optional\nFilename: pool/main/i/iptables/libip6tc2_1.8.11-2_arm64.deb\nSize: 19800\nMD5sum: b18ee2348a4eea6afe039a2e858342bc\nSHA256: 3ab7581ae06d0b7109ec60907a063ef167446e492f30918dcb20faed810d172d",
+          "upstream_pool_path": "pool/main/i/iptables/libip6tc2_1.8.11-2_arm64.deb",
+          "version": "1.8.11-2"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 11875,
+            "declared_licenses": [
+              "0BSD",
+              "Different licenses apply to different files in this package. Here",
+              "FSFUL",
+              "FSFULLR",
+              "GPL-2+",
+              "GPL-3.0-or-later-WITH-Autoconf-exception-macro",
+              "LGPL-2.1+",
+              "PD",
+              "PD-debian",
+              "noderivs",
+              "none",
+              "permissive-nowarranty"
+            ],
+            "path": "/usr/share/doc/liblzma5/copyright",
+            "sha256": "d755588e2d89d7845d0d4e718ac45d49ae9fc53cec4540af105963c20598f9d7"
+          },
+          "filename": "liblzma5_5.8.1-1+deb13u1_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 435,
+          "name": "liblzma5",
+          "priority": "optional",
+          "repository": "debian-trixie",
+          "section": "libs",
+          "sha256": "6a7b98005f84fc26d66a45e432f70d0793646a734f8c44cd1626b3ffa8edd7c6",
+          "size": 302720,
+          "source_package": "xz-utils",
+          "stanza": "Package: liblzma5\nSource: xz-utils\nVersion: 5.8.1-1+deb13u1\nInstalled-Size: 435\nMaintainer: Sebastian Andrzej Siewior <sebastian@breakpoint.cc>\nArchitecture: arm64\nDepends: libc6 (>= 2.34)\nBreaks: liblzma2 (<< 5.1.1alpha+20110809-3~)\nDescription: XZ-format compression library\nMulti-Arch: same\nHomepage: https://tukaani.org/xz/\nDescription-md5: 0ceca09eb4ab99863be3578fa55e7d2b\nTag: role::shared-lib\nSection: libs\nPriority: optional\nFilename: pool/main/x/xz-utils/liblzma5_5.8.1-1+deb13u1_arm64.deb\nSize: 302720\nMD5sum: 442ae1a890e7c5eb5d63a82bed5bff98\nSHA256: 6a7b98005f84fc26d66a45e432f70d0793646a734f8c44cd1626b3ffa8edd7c6",
+          "upstream_pool_path": "pool/main/x/xz-utils/liblzma5_5.8.1-1+deb13u1_arm64.deb",
+          "version": "5.8.1-1+deb13u1"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 1250,
+            "declared_licenses": [
+              "This software is provided 'as-is', without any express or implied"
+            ],
+            "path": "/usr/share/doc/pigz/copyright",
+            "sha256": "7058cd1d1ed788f2aa89b8ebac790350c4b249129275ba9502796c52d3c9db0d"
+          },
+          "filename": "pigz_2.8-1+b1_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 154,
+          "name": "pigz",
+          "priority": "optional",
+          "repository": "debian-trixie",
+          "section": "utils",
+          "sha256": "c0a856c49f9a7eba26977dce80439340aa143bef3db92f4b8278ee5e3ee54a1d",
+          "size": 56276,
+          "source_package": "pigz",
+          "stanza": "Package: pigz\nSource: pigz (2.8-1)\nVersion: 2.8-1+b1\nInstalled-Size: 154\nMaintainer: Eduard Bloch <blade@debian.org>\nArchitecture: arm64\nDepends: libc6 (>= 2.34), zlib1g (>= 1:1.2.6)\nPre-Depends: dpkg (>= 1.15.6)\nDescription: Parallel Implementation of GZip\nHomepage: http://zlib.net/pigz/\nDescription-md5: fd286a4db2d19ea76a5ee0f4ee8ce912\nTag: implemented-in::c, role::program, use::compressing, works-with::archive,\n works-with::file\nSection: utils\nPriority: optional\nFilename: pool/main/p/pigz/pigz_2.8-1+b1_arm64.deb\nSize: 56276\nMD5sum: 9bd1773194e2f4890325b23a15fd28c4\nSHA256: c0a856c49f9a7eba26977dce80439340aa143bef3db92f4b8278ee5e3ee54a1d",
+          "upstream_pool_path": "pool/main/p/pigz/pigz_2.8-1+b1_arm64.deb",
+          "version": "2.8-1+b1"
+        },
+        {
+          "architecture": "arm64",
+          "copyright": {
+            "bytes": 11875,
+            "declared_licenses": [
+              "0BSD",
+              "Different licenses apply to different files in this package. Here",
+              "FSFUL",
+              "FSFULLR",
+              "GPL-2+",
+              "GPL-3.0-or-later-WITH-Autoconf-exception-macro",
+              "LGPL-2.1+",
+              "PD",
+              "PD-debian",
+              "noderivs",
+              "none",
+              "permissive-nowarranty"
+            ],
+            "path": "/usr/share/doc/xz-utils/copyright",
+            "sha256": "d755588e2d89d7845d0d4e718ac45d49ae9fc53cec4540af105963c20598f9d7"
+          },
+          "filename": "xz-utils_5.8.1-1+deb13u1_arm64.deb",
+          "index": "deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+          "installed_size_kb": 1500,
+          "name": "xz-utils",
+          "priority": "standard",
+          "repository": "debian-trixie",
+          "section": "utils",
+          "sha256": "07b6145c6c934d744c712c252b293ce506d427ea127c7f77b711c518aead54b3",
+          "size": 657732,
+          "source_package": "xz-utils",
+          "stanza": "Package: xz-utils\nVersion: 5.8.1-1+deb13u1\nInstalled-Size: 1500\nMaintainer: Sebastian Andrzej Siewior <sebastian@breakpoint.cc>\nArchitecture: arm64\nReplaces: lzip (<< 1.8~rc2), manpages-de (<< 4.17.0-2~bpo11+1), manpages-fr (<< 4.17.0-2~bpo11+1), xz-lzma\nProvides: lzma\nDepends: libc6 (>= 2.34), liblzma5 (>= 5.6.2)\nConflicts: lzma (<< 9.22-1), xz-lzma\nBreaks: lzip (<< 1.8~rc2), manpages-de (<< 4.17.0-2~bpo11+1), manpages-fr (<< 4.17.0-2~bpo11+1), pristine-tar (<< 1.50+nmu1)\nDescription: XZ-format compression utilities\nMulti-Arch: foreign\nHomepage: https://tukaani.org/xz/\nDescription-md5: ea97a558c8575aebbed2c11cbd20e0f2\nTag: implemented-in::c, interface::commandline, role::program,\n scope::utility, use::checking, use::compressing, use::storing,\n works-with::archive, works-with::file\nSection: utils\nPriority: standard\nFilename: pool/main/x/xz-utils/xz-utils_5.8.1-1+deb13u1_arm64.deb\nSize: 657732\nMD5sum: 95ea7560fbeda3859daf75eb6a10526d\nSHA256: 07b6145c6c934d744c712c252b293ce506d427ea127c7f77b711c518aead54b3",
+          "upstream_pool_path": "pool/main/x/xz-utils/xz-utils_5.8.1-1+deb13u1_arm64.deb",
+          "version": "5.8.1-1+deb13u1"
+        }
+      ],
+      "pin_source": "existing-lock",
+      "requests": [
+        {
+          "options": [
+            "--no-install-recommends"
+          ],
+          "order": 1,
+          "packages": [
+            "containerd.io",
+            "docker-ce",
+            "docker-ce-cli",
+            "docker-compose-plugin",
+            "iptables",
+            "pigz",
+            "procps",
+            "xz-utils"
+          ],
+          "stage": "docker"
+        },
+        {
+          "options": [
+            "--no-install-recommends"
+          ],
+          "order": 2,
+          "packages": [
+            "avahi-daemon",
+            "avahi-utils",
+            "chrony"
+          ],
+          "stage": "host-prereqs"
+        }
+      ],
+      "satisfied_by_base": [
+        "avahi-daemon",
+        "procps"
+      ]
+    }
+  },
+  "base": {
+    "debian_codename": "trixie",
+    "image_file": "2026-06-18-raspios-trixie-arm64-lite.img.xz",
+    "manifest_file": "rpi4-arm64.base-packages.txt",
+    "package_count": 632,
+    "package_state_sha256": "c76c44e270d30e1f86f4c30b912defbf8bcd2e1298c6d156d31d937961c0929b",
+    "sha256_compressed": "acff736ca7945e3b305f07cda4abdb870910e12634991da69783611756e381b3",
+    "sha256_decompressed": "e235fd24fc5f039c08daba7d3abc04aecc7313f979d16d2a3fdad29dd44c33a9"
+  },
+  "digest": "5af58b688264068a86c6978579edd0355a533e34944a6f22baafd6b6ff4cb866",
+  "final_state": {
+    "manifest_file": "rpi4-arm64.final-packages.txt",
+    "package_count": 642,
+    "package_state_sha256": "86272d3d85d273f0e7a252584e4624d22860a3917769a3d07d79982c77d5fb81"
+  },
+  "schema": "nodegarden/appliance-inputs/v1",
+  "target": "rpi4-arm64"
+}

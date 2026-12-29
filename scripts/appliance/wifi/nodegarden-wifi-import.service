@@ -1,0 +1,53 @@
+# D4.5.2a-3 Wi-Fi provisioning importer and radio fence. Installed to
+# /usr/lib/systemd/system and enabled for NetworkManager.service and
+# multi-user.target by stage_install_firstboot, for the D3.4 first-boot and
+# D3.5 hygiene image profiles only.
+# See docs/distribution/APPLIANCE_WIFI_ONBOARDING.md §16.2.
+#
+# Every boot, before NetworkManager starts: fence the radio (WirelessEnabled
+# false in NetworkManager's state file, rfkill soft block), import or refuse a
+# boot-FAT provisioning artifact and logically scrub it, then apply and verify
+# the committed regulatory country while RF is still blocked. It never enables
+# RF; nodegarden-wifi-radio.service does, through NetworkManager, and only on
+# this run's country_verified record.
+#
+# It also keeps NetworkManager's start gate (nodegarden-wifi-gate.conf, §16.2
+# S7): it issues the permit as soon as NetworkManager is known inactive and
+# its persisted radio state is off, or, when NetworkManager is active or its
+# state unknown, records a hold for the rest of the boot and exits 3.
+
+[Unit]
+Description=NodeGarden Wi-Fi provisioning import and radio fence
+# Default dependencies stay on: After=sysinit.target basic.target.
+After=local-fs.target boot-firmware.mount systemd-rfkill.service
+Before=network-pre.target NetworkManager.service nodegarden-wifi-radio.service
+Wants=network-pre.target
+# Deliberately absent: Requires=, BindsTo=, Requisite=, RequiresMountsFor=,
+# OnFailure= towards anything, and any Condition*= that could skip the fence.
+# NetworkManager only Wants= this unit, and Before= is satisfied by completion
+# or failure alike: this unit's exit status never decides whether
+# NetworkManager starts. Only NetworkManager's gate does, and no Wi-Fi
+# provisioning outcome withholds the permit.
+
+[Service]
+Type=oneshot
+# A later NetworkManager restart in the same boot does not re-import.
+RemainAfterExit=yes
+# Fixed argv: -I isolated (no environment, user site or script directory on
+# sys.path), -B no bytecode. The one word selects the importer.
+ExecStart=/usr/bin/python3 -I -B /usr/lib/nodegarden-appliance/wifi/wifi_owner.py import
+# Bounds the worst-case delay this unit can add to NetworkManager.
+TimeoutStartSec=90s
+Restart=no
+UMask=0077
+# The artifact is held in memory while it is parsed: never in a core dump.
+LimitCORE=0
+StandardInput=null
+# Deliberately no filesystem or device namespacing (ProtectSystem=,
+# ReadWritePaths=, PrivateDevices=, ...): a namespace that cannot be set up
+# fails the unit before ExecStart, which would skip the radio fence. The
+# importer writes only its fixed paths and opens every one with O_NOFOLLOW.
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=NetworkManager.service multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=NodeGarden Appliance bootstrap and convergence
+After=local-fs.target docker.service
+ConditionPathExists=/usr/lib/nodegarden-appliance/payload/APPLIANCE_PAYLOAD
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/nodegarden-appliance/runtime/nodegarden-appliance-converge
+StandardInput=null
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=60s
+RestartPreventExitStatus=20 21 22 23
+

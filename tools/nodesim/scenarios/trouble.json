@@ -1,0 +1,35 @@
+{
+  "broker": {"host": "127.0.0.1", "port": 1883},
+  "seed": 99,
+  "nodes": [
+    {
+      "node_id": "bad001",
+      "board_profile": "esp32-devkit-v1",
+      "power_policy": "wired",
+      "reject_config": "scenario_rejection",
+      "devices": {"water_temp_1": {"type": "ds18b20", "pin": 4}},
+      "intervals": {"water_temp_1": 5}
+    },
+    {
+      "node_id": "bad002",
+      "provisioned": true,
+      "board_profile": "esp32-devkit-v1",
+      "power_policy": "wired",
+      "silence_after": 20,
+      "devices": {"light_1": {"type": "bh1750", "bus": "i2c"}},
+      "intervals": {"light_1": 5}
+    },
+    {
+      "node_id": "bad003",
+      "provisioned": true,
+      "board_profile": "esp32-devkit-v1",
+      "power_policy": "wired",
+      "devices": {"ph_1": {"type": "analog_ph", "pin": 35}},
+      "intervals": {"ph_1": 5},
+      "values": {
+        "ph_1": {"start": 6.2, "min": 4.0, "max": 9.0, "drift_per_read": 0.35, "drift_target": 8.5}
+      }
+    }
+  ]
+}
+

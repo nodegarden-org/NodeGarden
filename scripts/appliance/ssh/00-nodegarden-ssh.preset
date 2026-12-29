@@ -1,0 +1,11 @@
+# NodeGarden Appliance SSH policy: secure by default, unrestricted by choice.
+#
+# systemd applies presets on the first boot of the uninitialized machine-id.
+# Debian ships no catch-all rule, so without these lines that first boot
+# would enable the OpenSSH daemon and its port-22 socket. These rules govern
+# that default only: a deliberate `systemctl enable ssh`, as the sshswitch
+# boot marker performs, is unaffected.
+disable ssh.service
+disable ssh.socket
+disable sshd@.service
+enable sshswitch.service

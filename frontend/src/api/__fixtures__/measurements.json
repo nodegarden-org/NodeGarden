@@ -1,0 +1,276 @@
+{
+  "items": [
+    {
+      "measurement": "air_temperature",
+      "label": "Air temperature",
+      "tier": "primary",
+      "semantic_type": "temperature",
+      "canonical_unit": "°C",
+      "note": null,
+      "recipes": [
+        {
+          "recipe_id": "air_bme280_compatible",
+          "recipe_version": 1,
+          "display_name": "BME280 climate sensor",
+          "beginner_label": "Air climate sensor",
+          "support_level": "standard",
+          "device_type": "bme280",
+          "qualification": "qualified",
+          "detection": "identified",
+          "detection_reported": true,
+          "output": "air_temp",
+          "also_provides": [
+            "humidity",
+            "air_pressure"
+          ]
+        },
+        {
+          "recipe_id": "air_bmp280_detected",
+          "recipe_version": 1,
+          "display_name": "BMP280 pressure/temperature sensor",
+          "beginner_label": "Air temperature and pressure sensor",
+          "support_level": "detected_only",
+          "device_type": "bmp280",
+          "qualification": "qualified",
+          "detection": "identified",
+          "detection_reported": true,
+          "output": "air_temp",
+          "also_provides": [
+            "air_pressure"
+          ]
+        }
+      ]
+    },
+    {
+      "measurement": "humidity",
+      "label": "Humidity",
+      "tier": "primary",
+      "semantic_type": "humidity",
+      "canonical_unit": "%RH",
+      "note": null,
+      "recipes": [
+        {
+          "recipe_id": "air_bme280_compatible",
+          "recipe_version": 1,
+          "display_name": "BME280 climate sensor",
+          "beginner_label": "Air climate sensor",
+          "support_level": "standard",
+          "device_type": "bme280",
+          "qualification": "qualified",
+          "detection": "identified",
+          "detection_reported": true,
+          "output": "humidity",
+          "also_provides": [
+            "air_temperature",
+            "air_pressure"
+          ]
+        }
+      ]
+    },
+    {
+      "measurement": "water_temperature",
+      "label": "Water temperature",
+      "tier": "primary",
+      "semantic_type": "temperature",
+      "canonical_unit": "°C",
+      "note": null,
+      "recipes": [
+        {
+          "recipe_id": "water_temp_ds18b20_3wire",
+          "recipe_version": 1,
+          "display_name": "DS18B20 waterproof temperature probe",
+          "beginner_label": "Waterproof temperature probe",
+          "support_level": "standard",
+          "device_type": "ds18b20",
+          "qualification": "qualified",
+          "detection": "bus_presence",
+          "detection_reported": false,
+          "output": null,
+          "also_provides": []
+        }
+      ]
+    },
+    {
+      "measurement": "ph",
+      "label": "pH",
+      "tier": "primary",
+      "semantic_type": "acidity",
+      "canonical_unit": "pH",
+      "note": null,
+      "recipes": [
+        {
+          "recipe_id": "ph_gravity_v2_compatible",
+          "recipe_version": 1,
+          "display_name": "Analog pH probe and interface board",
+          "beginner_label": "pH probe",
+          "support_level": "standard",
+          "device_type": "analog_ph",
+          "qualification": "qualified",
+          "detection": "undetectable",
+          "detection_reported": false,
+          "output": null,
+          "also_provides": []
+        }
+      ]
+    },
+    {
+      "measurement": "ec",
+      "label": "EC",
+      "tier": "primary",
+      "semantic_type": "conductivity",
+      "canonical_unit": "µS/cm",
+      "note": null,
+      "recipes": [
+        {
+          "recipe_id": "ec_budget_tds_analog_compatible",
+          "recipe_version": 1,
+          "display_name": "Budget analog conductivity probe",
+          "beginner_label": "EC probe (budget)",
+          "support_level": "standard",
+          "device_type": "analog_ec",
+          "qualification": "qualified",
+          "detection": "undetectable",
+          "detection_reported": false,
+          "output": null,
+          "also_provides": []
+        },
+        {
+          "recipe_id": "ec_bnc_k1_analog_compatible",
+          "recipe_version": 1,
+          "display_name": "BNC K=1 analog EC probe",
+          "beginner_label": "EC probe (BNC)",
+          "support_level": "standard",
+          "device_type": "analog_ec",
+          "qualification": "qualified",
+          "detection": "undetectable",
+          "detection_reported": false,
+          "output": null,
+          "also_provides": []
+        },
+        {
+          "recipe_id": "ec_industrial_continuous_unqualified",
+          "recipe_version": 1,
+          "display_name": "Industrial continuous EC chain",
+          "beginner_label": "EC probe (industrial)",
+          "support_level": "pro",
+          "device_type": "analog_ec",
+          "qualification": "pending_reference_qualification",
+          "detection": "undetectable",
+          "detection_reported": false,
+          "output": null,
+          "also_provides": []
+        }
+      ]
+    },
+    {
+      "measurement": "light",
+      "label": "Light",
+      "tier": "primary",
+      "semantic_type": "illuminance",
+      "canonical_unit": "lux",
+      "note": null,
+      "recipes": [
+        {
+          "recipe_id": "light_bh1750_compatible",
+          "recipe_version": 1,
+          "display_name": "BH1750 ambient light sensor",
+          "beginner_label": "Light sensor",
+          "support_level": "standard",
+          "device_type": "bh1750",
+          "qualification": "qualified",
+          "detection": "bus_presence",
+          "detection_reported": false,
+          "output": null,
+          "also_provides": []
+        }
+      ]
+    },
+    {
+      "measurement": "air_pressure",
+      "label": "Air pressure",
+      "tier": "show_more",
+      "semantic_type": "pressure",
+      "canonical_unit": "hPa",
+      "note": null,
+      "recipes": [
+        {
+          "recipe_id": "air_bme280_compatible",
+          "recipe_version": 1,
+          "display_name": "BME280 climate sensor",
+          "beginner_label": "Air climate sensor",
+          "support_level": "standard",
+          "device_type": "bme280",
+          "qualification": "qualified",
+          "detection": "identified",
+          "detection_reported": true,
+          "output": "pressure",
+          "also_provides": [
+            "air_temperature",
+            "humidity"
+          ]
+        },
+        {
+          "recipe_id": "air_bmp280_detected",
+          "recipe_version": 1,
+          "display_name": "BMP280 pressure/temperature sensor",
+          "beginner_label": "Air temperature and pressure sensor",
+          "support_level": "detected_only",
+          "device_type": "bmp280",
+          "qualification": "qualified",
+          "detection": "identified",
+          "detection_reported": true,
+          "output": "pressure",
+          "also_provides": [
+            "air_temperature"
+          ]
+        }
+      ]
+    },
+    {
+      "measurement": "water_level_switch",
+      "label": "Low-water switch",
+      "tier": "show_more",
+      "semantic_type": "state",
+      "canonical_unit": null,
+      "note": "A two-state switch, not a continuous reservoir level",
+      "recipes": [
+        {
+          "recipe_id": "level_float_switch_2wire",
+          "recipe_version": 1,
+          "display_name": "Water level switch",
+          "beginner_label": "Low-water switch",
+          "support_level": "standard",
+          "device_type": "float_switch",
+          "qualification": "qualified",
+          "detection": "undetectable",
+          "detection_reported": false,
+          "output": null,
+          "also_provides": []
+        }
+      ]
+    },
+    {
+      "measurement": "soil_moisture",
+      "label": "Soil moisture",
+      "tier": "show_more",
+      "semantic_type": "moisture",
+      "canonical_unit": null,
+      "note": "Percentage only after a dry/wet range is set",
+      "recipes": [
+        {
+          "recipe_id": "soil_capacitive_v12_compatible",
+          "recipe_version": 1,
+          "display_name": "Capacitive soil moisture sensor",
+          "beginner_label": "Soil moisture sensor",
+          "support_level": "standard",
+          "device_type": "analog_soil",
+          "qualification": "qualified",
+          "detection": "undetectable",
+          "detection_reported": false,
+          "output": null,
+          "also_provides": []
+        }
+      ]
+    }
+  ]
+}

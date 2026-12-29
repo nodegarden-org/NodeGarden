@@ -1,0 +1,143 @@
+/* P4.5a uses the setup workspace and selection tiles in the connected shell. */
+[data-ngds] .ref-workspace.ref-settings {
+  width: min(100%, 40rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  font: var(--font-body);
+  overflow-wrap: anywhere;
+}
+[data-ngds] .ref-settings :is(a, summary, button) { scroll-margin-block: 6rem 8rem; }
+[data-ngds] .ref-settings :is(a, summary) {
+  color: var(--info);
+  text-decoration: none;
+  min-height: var(--touch-target-min);
+  cursor: pointer;
+}
+[data-ngds] .ref-settings :is(a, summary):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+}
+[data-ngds] .ref-settings :is(svg) { width: var(--icon-md); height: var(--icon-md); flex: none; }
+[data-ngds] .ref-settings .ref-mtile__check svg { width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .st-categories, [data-ngds] .st-spaces, [data-ngds] .st-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-content: start;
+}
+[data-ngds] .ref-settings :is(.st-category, .st-space, .st-advanced, summary) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+  align-items: center;
+  color: var(--text-primary);
+}
+[data-ngds] .st-category, [data-ngds] .st-garden {
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+[data-ngds] .st-category { padding: var(--space-sm); }
+[data-ngds] .st-icon {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  border-radius: var(--radius-md);
+  color: var(--info);
+  background: var(--selection-bg);
+}
+[data-ngds] .ref-settings strong { font: var(--font-section); }
+[data-ngds] .st-description { display: block; color: var(--text-secondary); font: var(--font-body); }
+[data-ngds] .st-category > svg, [data-ngds] .st-space > svg:last-child { color: var(--text-secondary); }
+[data-ngds] .st-category:hover { border-color: var(--border-strong); }
+[data-ngds] .st-category[aria-current] { border-color: var(--selection-indicator); background: var(--selection-bg); }
+[data-ngds] .st-advanced {
+  border-top: var(--border-width) solid var(--border-subtle);
+  margin-top: var(--space-xs);
+  padding-top: var(--space-xs);
+}
+[data-ngds] .ref-settings .st-advanced { min-height: calc(var(--touch-target-min) + var(--space-xs)); font: var(--font-card); }
+[data-ngds] .st-advanced[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+[data-ngds] .st-advanced svg:first-child, [data-ngds] .st-space > svg:first-child { color: var(--info); }
+[data-ngds] .st-back, [data-ngds] .st-create, [data-ngds] .st-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  justify-self: start;
+  font: var(--font-card);
+}
+[data-ngds] .ref-settings :is(.st-space, .st-create, .st-back, .st-advanced, summary):hover { color: var(--info); text-decoration: underline; }
+[data-ngds] .st-garden { padding: var(--space-xs) var(--space-md); }
+[data-ngds] .st-space { padding-block: var(--space-xs); }
+[data-ngds] .st-space:first-child > svg:first-child { color: var(--assessment-ok); }
+[data-ngds] .st-space:first-child:not(:last-child) {
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  margin-bottom: var(--space-2xs);
+  padding-bottom: var(--space-sm);
+}
+[data-ngds] .st-content h2 { margin: var(--space-xs) 0 var(--space-sm); font: var(--font-section); }
+[data-ngds] .st-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-ngds] .st-themes + .st-description { margin: var(--space-sm) 0 0; }
+[data-ngds] .st-themes .ref-mtile:last-child { grid-column: 1 / -1; }
+[data-ngds] .st-themes .ref-mtile__toggle { min-height: 3.5rem; gap: var(--space-sm); align-content: center; }
+[data-ngds] .st-label { padding-right: var(--space-lg); min-height: var(--space-lg); }
+[data-ngds] .st-themes .ref-mtile__check { top: auto; bottom: calc(var(--space-sm) + 2px); }
+[data-ngds] .st-themes li:last-child .ref-mtile__check { top: 50%; transform: translateY(-50%); }
+[data-ngds] .st-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xs);
+  padding: 9%;
+  aspect-ratio: 1.65;
+  background: var(--bg-app);
+  border-radius: var(--radius-md);
+}
+[data-ngds] .st-preview::before {
+  content: "";
+  grid-column: 1 / -1;
+  width: 60%;
+  height: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+  opacity: .6;
+}
+[data-ngds] .st-preview span {
+  background: var(--bg-surface);
+  min-height: var(--space-xl);
+  border-radius: var(--radius-sm);
+}
+[data-ngds] .ref-settings:not([data-overview]) .st-categories { display: none; }
+@media (min-width: 58rem) {
+  [data-ngds] .ref-workspace.ref-settings:not([data-overview]) {
+    width: min(100%, 66rem);
+    grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
+    gap: var(--space-2xl);
+  }
+  [data-ngds] .ref-settings:not([data-overview]) .st-categories { display: grid; }
+}
+@media (max-width: 849px) {
+  [data-ngds] .ref-workspace.ref-settings { padding-inline: 0; padding-bottom: var(--space-xl); }
+  [data-ngds] .ngds-shell__frame:has(.ref-settings) { min-height: 100dvh; }
+}
+@media (max-width: 22rem) {
+  [data-ngds] .st-category { padding: var(--space-xs); }
+  [data-ngds] .ref-settings .st-category { gap: var(--space-xs); }
+  [data-ngds] .st-themes .ref-mtile__toggle { padding-inline: var(--space-xs); }
+  [data-ngds] .st-label { gap: var(--space-2xs); }
+}
+/* Use available space including browser text zoom. Keep the Home mark and
+   its full accessible name when the wordmark would sit under the capsule. */
+[data-ngds] .ngds-shell__frame:has(.ref-settings) { container: settings-shell / inline-size; }
+[data-ngds] .ref-settings { container: settings / inline-size; }
+@container settings-shell (max-width: 19rem) {
+  [data-ngds] .ngds-brand__word { display: none; }
+}
+@container settings (max-width: 15rem) {
+  [data-ngds] .st-themes { grid-template-columns: minmax(0, 1fr); }
+  [data-ngds] .ref-settings .st-category { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-ngds] .st-icon { display: none; }
+  [data-ngds] .ref-settings .st-space { gap: var(--space-xs); }
+  [data-ngds] .st-garden { padding-inline: var(--space-xs); }
+}

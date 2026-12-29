@@ -1,0 +1,3220 @@
+{
+  "$comment": [
+    "SINGLE SOURCE for the P4 Hardware Workshop reference (UX W08.1).",
+    "Read by hub/tests/test_alpha_p4_reference_fixtures.py, which seeds a real hub database from it and writes",
+    "fleet-hub.json from the Hub's own GET /api/fleet composition; and by reference/manage/fixtures/seeds.ts,",
+    "which builds the fixture hub's installation from the same records. Edit here, then regenerate:",
+    "  hub/.venv/bin/python tests/test_alpha_p4_reference_fixtures.py --write"
+  ],
+  "generated_at": "2026-12-13T10:40:00Z",
+  "artifact": {
+    "version": "0.2.3",
+    "build_hash": "b7e41c2a"
+  },
+  "seeds": [
+    {
+      "id": "household",
+      "label": "Terrace and Backyard · 8 nodes and one discovered",
+      "gardens": [
+        {
+          "id": "terrace",
+          "name": "Terrace Garden",
+          "art": "garden_hydro"
+        },
+        {
+          "id": "backyard",
+          "name": "Backyard Garden",
+          "art": "garden_soil"
+        }
+      ],
+      "systems": [
+        {
+          "id": "strawberry-tower",
+          "name": "Strawberry Tower",
+          "gardenId": "terrace"
+        },
+        {
+          "id": "nft-lettuce",
+          "name": "NFT Lettuce",
+          "gardenId": "terrace"
+        },
+        {
+          "id": "raised-bed",
+          "name": "Raised Bed",
+          "gardenId": "backyard"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "Reservoir Node",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "water_temp_1",
+              "measurement": "water_temperature",
+              "instanceKey": "ds18b20#1",
+              "display": "19.8",
+              "value": 19.8
+            },
+            {
+              "id": "ph_1",
+              "measurement": "ph",
+              "instanceKey": "analog_ph#1",
+              "display": "6.12",
+              "value": 6.12
+            },
+            {
+              "id": "water_level_1",
+              "measurement": "water_level_switch",
+              "instanceKey": "float_switch#1",
+              "display": "Water above switch",
+              "value": 1
+            }
+          ],
+          "rssi": -54,
+          "discoveredI2c": [],
+          "nodeId": "90723C"
+        },
+        {
+          "name": "pH Node B",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "rejected",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "ph_1",
+              "measurement": "ph",
+              "instanceKey": "analog_ph#1",
+              "display": "6.08",
+              "value": 6.08
+            }
+          ],
+          "rssi": -61,
+          "discoveredI2c": [],
+          "nodeId": "90724A"
+        },
+        {
+          "name": "EC Node",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "ec_1",
+              "measurement": "ec",
+              "instanceKey": "analog_ec#1",
+              "display": "1320",
+              "value": 1320
+            }
+          ],
+          "rssi": -57,
+          "discoveredI2c": [],
+          "nodeId": "3A11F0"
+        },
+        {
+          "name": "NFT Node",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "ph_1",
+              "measurement": "ph",
+              "instanceKey": "analog_ph#1",
+              "display": "6.01",
+              "value": 6.01
+            },
+            {
+              "id": "ec_1",
+              "measurement": "ec",
+              "instanceKey": "analog_ec#1",
+              "display": "1180",
+              "value": 1180
+            }
+          ],
+          "rssi": -63,
+          "discoveredI2c": [],
+          "nodeId": "5C02B7"
+        },
+        {
+          "name": "Climate Node",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 64,
+          "connectivity": "offline",
+          "lastSeenMinutes": 185,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "stale",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "21.4",
+              "value": 21.4
+            },
+            {
+              "id": "humidity_1",
+              "measurement": "humidity",
+              "instanceKey": "bme280#1",
+              "display": "58",
+              "value": 58
+            }
+          ],
+          "rssi": -72,
+          "discoveredI2c": [],
+          "nodeId": "71E4C9"
+        },
+        {
+          "name": "Terrace Camera",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_esp32cam",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "none",
+          "camera": true,
+          "channels": [],
+          "rssi": -60,
+          "discoveredI2c": [],
+          "nodeId": "C4A012"
+        },
+        {
+          "name": "Bed Node",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "soil_moisture_1",
+              "measurement": "soil_moisture",
+              "instanceKey": "capacitive_soil#1",
+              "display": "41",
+              "value": 41
+            },
+            {
+              "id": "light_1",
+              "measurement": "light",
+              "instanceKey": "bh1750#1",
+              "display": "8400",
+              "value": 8400
+            }
+          ],
+          "rssi": -59,
+          "discoveredI2c": [],
+          "nodeId": "4F21A0"
+        },
+        {
+          "name": "Weather Node",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 82,
+          "connectivity": "stale",
+          "lastSeenMinutes": 25,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "stale",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "17.9",
+              "value": 17.9
+            },
+            {
+              "id": "humidity_1",
+              "measurement": "humidity",
+              "instanceKey": "bme280#1",
+              "display": "71",
+              "value": 71
+            },
+            {
+              "id": "pressure_1",
+              "measurement": "air_pressure",
+              "instanceKey": "bme280#1",
+              "display": "1009.4",
+              "value": 1009.4
+            }
+          ],
+          "rssi": -69,
+          "discoveredI2c": [],
+          "nodeId": "2B9D55"
+        },
+        {
+          "name": null,
+          "gardenId": null,
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "discovered",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 6,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "missing",
+          "readings": "none",
+          "camera": false,
+          "channels": [],
+          "rssi": -55,
+          "discoveredI2c": [
+            "bme280"
+          ],
+          "nodeId": "5E19C0"
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "label": "Small garden · one node",
+      "gardens": [
+        {
+          "id": "balcony-garden",
+          "name": "Balcony Garden",
+          "art": "garden_soil"
+        }
+      ],
+      "systems": [],
+      "nodes": [
+        {
+          "name": "Herb Node",
+          "gardenId": "balcony-garden",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "air_bme280_compatible#1",
+              "display": "21.6",
+              "value": 21.6
+            },
+            {
+              "id": "humidity_1",
+              "measurement": "humidity",
+              "instanceKey": "air_bme280_compatible#1",
+              "display": "54",
+              "value": 54
+            },
+            {
+              "id": "pressure_1",
+              "measurement": "air_pressure",
+              "instanceKey": "air_bme280_compatible#1",
+              "display": "1012.8",
+              "value": 1012.8
+            }
+          ],
+          "rssi": -51,
+          "discoveredI2c": [],
+          "nodeId": "41D0A3"
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "label": "No nodes yet · a Garden is ready",
+      "gardens": [
+        {
+          "id": "balcony-garden",
+          "name": "Balcony Garden",
+          "art": "garden_soil"
+        }
+      ],
+      "systems": [],
+      "nodes": []
+    },
+    {
+      "id": "fleet40",
+      "label": "Large fleet · 40 nodes in three Gardens",
+      "gardens": [
+        {
+          "id": "terrace",
+          "name": "Terrace Garden",
+          "art": "garden_hydro"
+        },
+        {
+          "id": "backyard",
+          "name": "Backyard Garden",
+          "art": "garden_soil"
+        },
+        {
+          "id": "greenhouse",
+          "name": "Greenhouse",
+          "art": "garden_hydro"
+        }
+      ],
+      "systems": [
+        {
+          "id": "strawberry-tower",
+          "name": "Strawberry Tower",
+          "gardenId": "terrace"
+        },
+        {
+          "id": "nft-lettuce",
+          "name": "NFT Lettuce",
+          "gardenId": "terrace"
+        },
+        {
+          "id": "raised-bed",
+          "name": "Raised Bed",
+          "gardenId": "backyard"
+        },
+        {
+          "id": "herb-spiral",
+          "name": "Herb Spiral",
+          "gardenId": "backyard"
+        },
+        {
+          "id": "tomato-row",
+          "name": "Tomato Row",
+          "gardenId": "greenhouse"
+        },
+        {
+          "id": "seedling-rack",
+          "name": "Seedling Rack",
+          "gardenId": "greenhouse"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "Tower Node 01",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -50,
+          "discoveredI2c": [],
+          "nodeId": "6A0000"
+        },
+        {
+          "name": "Channel Node 02",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -51,
+          "discoveredI2c": [],
+          "nodeId": "6A01F3"
+        },
+        {
+          "name": "Climate Node 03",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -52,
+          "discoveredI2c": [],
+          "nodeId": "6A03E6"
+        },
+        {
+          "name": "Bed Node 04",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 71,
+          "connectivity": "offline",
+          "lastSeenMinutes": 240,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "stale",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -53,
+          "discoveredI2c": [],
+          "nodeId": "6A05D9"
+        },
+        {
+          "name": "Spiral Node 05",
+          "gardenId": "backyard",
+          "systemId": "herb-spiral",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -54,
+          "discoveredI2c": [],
+          "nodeId": "6A07CC"
+        },
+        {
+          "name": "Weather Node 06",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -55,
+          "discoveredI2c": [],
+          "nodeId": "6A09BF"
+        },
+        {
+          "name": "Row Node 07",
+          "gardenId": "greenhouse",
+          "systemId": "tomato-row",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -56,
+          "discoveredI2c": [],
+          "nodeId": "6A0BB2"
+        },
+        {
+          "name": "Rack Node 08",
+          "gardenId": "greenhouse",
+          "systemId": "seedling-rack",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 54,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -57,
+          "discoveredI2c": [],
+          "nodeId": "6A0DA5"
+        },
+        {
+          "name": "Vent Node 09",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -58,
+          "discoveredI2c": [],
+          "nodeId": "6A0F98"
+        },
+        {
+          "name": "Tower Node 10",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -59,
+          "discoveredI2c": [],
+          "nodeId": "6A118B"
+        },
+        {
+          "name": "Channel Node 11",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -60,
+          "discoveredI2c": [],
+          "nodeId": "6A137E"
+        },
+        {
+          "name": "Climate Node 12",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 82,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "rejected",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -61,
+          "discoveredI2c": [],
+          "nodeId": "6A1571"
+        },
+        {
+          "name": "Bed Node 13",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -62,
+          "discoveredI2c": [],
+          "nodeId": "6A1764"
+        },
+        {
+          "name": "Spiral Node 14",
+          "gardenId": "backyard",
+          "systemId": "herb-spiral",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -63,
+          "discoveredI2c": [],
+          "nodeId": "6A1957"
+        },
+        {
+          "name": "Weather Node 15",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "stale",
+          "lastSeenMinutes": 30,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "stale",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -64,
+          "discoveredI2c": [],
+          "nodeId": "6A1B4A"
+        },
+        {
+          "name": "Row Node 16",
+          "gardenId": "greenhouse",
+          "systemId": "tomato-row",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 65,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -65,
+          "discoveredI2c": [],
+          "nodeId": "6A1D3D"
+        },
+        {
+          "name": "Rack Node 17",
+          "gardenId": "greenhouse",
+          "systemId": "seedling-rack",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -66,
+          "discoveredI2c": [],
+          "nodeId": "6A1F30"
+        },
+        {
+          "name": "Vent Node 18",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "awaiting",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -67,
+          "discoveredI2c": [],
+          "nodeId": "6A2123"
+        },
+        {
+          "name": "Tower Node 19",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -68,
+          "discoveredI2c": [],
+          "nodeId": "6A2316"
+        },
+        {
+          "name": "Channel Node 20",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 93,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -69,
+          "discoveredI2c": [],
+          "nodeId": "6A2509"
+        },
+        {
+          "name": "Climate Node 21",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -50,
+          "discoveredI2c": [],
+          "nodeId": "6A26FC"
+        },
+        {
+          "name": "Bed Node 22",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -51,
+          "discoveredI2c": [],
+          "nodeId": "6A28EF"
+        },
+        {
+          "name": "Spiral Node 23",
+          "gardenId": "backyard",
+          "systemId": "herb-spiral",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -52,
+          "discoveredI2c": [],
+          "nodeId": "6A2AE2"
+        },
+        {
+          "name": "Weather Node 24",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 76,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -53,
+          "discoveredI2c": [],
+          "nodeId": "6A2CD5"
+        },
+        {
+          "name": "Row Node 25",
+          "gardenId": "greenhouse",
+          "systemId": "tomato-row",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -54,
+          "discoveredI2c": [],
+          "nodeId": "6A2EC8"
+        },
+        {
+          "name": "Rack Node 26",
+          "gardenId": "greenhouse",
+          "systemId": "seedling-rack",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -55,
+          "discoveredI2c": [],
+          "nodeId": "6A30BB"
+        },
+        {
+          "name": "Vent Node 27",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "failed",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -56,
+          "discoveredI2c": [],
+          "nodeId": "6A32AE"
+        },
+        {
+          "name": "Tower Node 28",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 59,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -57,
+          "discoveredI2c": [],
+          "nodeId": "6A34A1"
+        },
+        {
+          "name": "Channel Node 29",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -58,
+          "discoveredI2c": [],
+          "nodeId": "6A3694"
+        },
+        {
+          "name": "Climate Node 30",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "offline",
+          "lastSeenMinutes": 1440,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "stale",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -59,
+          "discoveredI2c": [],
+          "nodeId": "6A3887"
+        },
+        {
+          "name": "Bed Node 31",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -60,
+          "discoveredI2c": [],
+          "nodeId": "6A3A7A"
+        },
+        {
+          "name": "Spiral Node 32",
+          "gardenId": "backyard",
+          "systemId": "herb-spiral",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 87,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -61,
+          "discoveredI2c": [],
+          "nodeId": "6A3C6D"
+        },
+        {
+          "name": "Weather Node 33",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -62,
+          "discoveredI2c": [],
+          "nodeId": "6A3E60"
+        },
+        {
+          "name": "Row Node 34",
+          "gardenId": "greenhouse",
+          "systemId": "tomato-row",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.1",
+          "fwBuild": "8d982bc0",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -63,
+          "discoveredI2c": [],
+          "nodeId": "6A4053"
+        },
+        {
+          "name": "Rack Node 35",
+          "gardenId": "greenhouse",
+          "systemId": "seedling-rack",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -64,
+          "discoveredI2c": [],
+          "nodeId": "6A4246"
+        },
+        {
+          "name": "Vent Node 36",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 70,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -65,
+          "discoveredI2c": [],
+          "nodeId": "6A4439"
+        },
+        {
+          "name": "Tower Node 37",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -66,
+          "discoveredI2c": [],
+          "nodeId": "6A462C"
+        },
+        {
+          "name": "Channel Node 38",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -67,
+          "discoveredI2c": [],
+          "nodeId": "6A481F"
+        },
+        {
+          "name": null,
+          "gardenId": null,
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "discovered",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "missing",
+          "readings": "none",
+          "camera": false,
+          "channels": [],
+          "rssi": -58,
+          "discoveredI2c": [
+            "bme280"
+          ],
+          "nodeId": "6A9E01"
+        },
+        {
+          "name": "Seedling Node",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "onboarding",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 9,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "unknown",
+          "readings": "none",
+          "camera": false,
+          "channels": [],
+          "rssi": -58,
+          "discoveredI2c": [],
+          "nodeId": "6A9E02"
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "label": "Edge cases · long names, missing facts, several issues",
+      "gardens": [
+        {
+          "id": "allotment",
+          "name": "Community Allotment Greenhouse",
+          "art": "garden_hydro"
+        },
+        {
+          "id": "courtyard",
+          "name": "Courtyard",
+          "art": "garden_soil"
+        }
+      ],
+      "systems": [
+        {
+          "id": "tower-west",
+          "name": "Vertical Strawberry Tower West",
+          "gardenId": "allotment"
+        },
+        {
+          "id": "pond",
+          "name": "Pond",
+          "gardenId": "courtyard"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "Greenhouse North Wall Nutrient Reservoir Monitor",
+          "gardenId": "allotment",
+          "systemId": "tower-west",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "water_temp_1",
+              "measurement": "water_temperature",
+              "instanceKey": "ds18b20#1",
+              "display": "19.6",
+              "value": 19.6
+            },
+            {
+              "id": "ec_1",
+              "measurement": "ec",
+              "instanceKey": "analog_ec#1",
+              "display": "1.42",
+              "value": 1.42
+            }
+          ],
+          "rssi": -58,
+          "discoveredI2c": [],
+          "nodeId": "E10001"
+        },
+        {
+          "name": "Pump Node",
+          "gardenId": "allotment",
+          "systemId": "tower-west",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": null,
+          "fwBuild": null,
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "water_temp_1",
+              "measurement": "water_temperature",
+              "instanceKey": "ds18b20#1",
+              "display": "20.1",
+              "value": 20.1
+            }
+          ],
+          "rssi": -62,
+          "discoveredI2c": [],
+          "nodeId": "E10002"
+        },
+        {
+          "name": "Soil Probe",
+          "gardenId": "courtyard",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "soil_moisture_1",
+              "measurement": "soil_moisture",
+              "instanceKey": "capacitive#1",
+              "display": "41",
+              "value": 41
+            }
+          ],
+          "rssi": -70,
+          "discoveredI2c": [],
+          "nodeId": "E10003"
+        },
+        {
+          "name": "Pond Node",
+          "gardenId": "courtyard",
+          "systemId": "pond",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 12,
+          "connectivity": "offline",
+          "lastSeenMinutes": 300,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "failed",
+          "camera": false,
+          "channels": [
+            {
+              "id": "water_temp_1",
+              "measurement": "water_temperature",
+              "instanceKey": "ds18b20#1",
+              "display": "14.2",
+              "value": 14.2
+            },
+            {
+              "id": "ph_1",
+              "measurement": "ph",
+              "instanceKey": "analog_ph#1",
+              "display": "7.1",
+              "value": 7.1
+            }
+          ],
+          "rssi": -78,
+          "discoveredI2c": [],
+          "nodeId": "E10004"
+        },
+        {
+          "name": "Gate Node",
+          "gardenId": "courtyard",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "unknown",
+          "lastSeenMinutes": 40,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "12.8",
+              "value": 12.8
+            }
+          ],
+          "rssi": -66,
+          "discoveredI2c": [],
+          "nodeId": "E10005"
+        },
+        {
+          "name": null,
+          "gardenId": null,
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "discovered",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "missing",
+          "readings": "none",
+          "camera": false,
+          "channels": [],
+          "rssi": -57,
+          "discoveredI2c": [
+            "bme280"
+          ],
+          "nodeId": "E10006"
+        },
+        {
+          "name": "Shed Sensor",
+          "gardenId": "courtyard",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "onboarding",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 7,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "unknown",
+          "readings": "none",
+          "camera": false,
+          "channels": [],
+          "rssi": -61,
+          "discoveredI2c": [],
+          "nodeId": "E10007"
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "label": "Firmware day · 7 nodes, most on older firmware",
+      "gardens": [
+        {
+          "id": "terrace",
+          "name": "Terrace Garden",
+          "art": "garden_hydro"
+        },
+        {
+          "id": "backyard",
+          "name": "Backyard Garden",
+          "art": "garden_soil"
+        }
+      ],
+      "systems": [
+        {
+          "id": "strawberry-tower",
+          "name": "Strawberry Tower",
+          "gardenId": "terrace"
+        },
+        {
+          "id": "nft-lettuce",
+          "name": "NFT Lettuce",
+          "gardenId": "terrace"
+        },
+        {
+          "id": "raised-bed",
+          "name": "Raised Bed",
+          "gardenId": "backyard"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "Reservoir Node",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "water_temp_1",
+              "measurement": "water_temperature",
+              "instanceKey": "ds18b20#1",
+              "display": "19.8",
+              "value": 19.8
+            },
+            {
+              "id": "ph_1",
+              "measurement": "ph",
+              "instanceKey": "analog_ph#1",
+              "display": "6.12",
+              "value": 6.12
+            },
+            {
+              "id": "water_level_1",
+              "measurement": "water_level_switch",
+              "instanceKey": "float_switch#1",
+              "display": "Water above switch",
+              "value": 1
+            }
+          ],
+          "rssi": -54,
+          "discoveredI2c": [],
+          "nodeId": "7C1001"
+        },
+        {
+          "name": "Tower Climate",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "ec_1",
+              "measurement": "ec",
+              "instanceKey": "analog_ec#1",
+              "display": "1320",
+              "value": 1320
+            }
+          ],
+          "rssi": -57,
+          "discoveredI2c": [],
+          "nodeId": "7C1002"
+        },
+        {
+          "name": "NFT Node",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "ph_1",
+              "measurement": "ph",
+              "instanceKey": "analog_ph#1",
+              "display": "6.01",
+              "value": 6.01
+            },
+            {
+              "id": "ec_1",
+              "measurement": "ec",
+              "instanceKey": "analog_ec#1",
+              "display": "1180",
+              "value": 1180
+            }
+          ],
+          "rssi": -63,
+          "discoveredI2c": [],
+          "nodeId": "7C1003"
+        },
+        {
+          "name": "Bed Node",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "soil_moisture_1",
+              "measurement": "soil_moisture",
+              "instanceKey": "capacitive_soil#1",
+              "display": "41",
+              "value": 41
+            },
+            {
+              "id": "light_1",
+              "measurement": "light",
+              "instanceKey": "bh1750#1",
+              "display": "8400",
+              "value": 8400
+            }
+          ],
+          "rssi": -59,
+          "discoveredI2c": [],
+          "nodeId": "7C1004"
+        },
+        {
+          "name": "Backyard Camera",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_esp32cam",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "none",
+          "camera": true,
+          "channels": [],
+          "rssi": -60,
+          "discoveredI2c": [],
+          "nodeId": "7C1005"
+        },
+        {
+          "name": "Weather Node",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 82,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "17.9",
+              "value": 17.9
+            },
+            {
+              "id": "humidity_1",
+              "measurement": "humidity",
+              "instanceKey": "bme280#1",
+              "display": "71",
+              "value": 71
+            },
+            {
+              "id": "pressure_1",
+              "measurement": "air_pressure",
+              "instanceKey": "bme280#1",
+              "display": "1009.4",
+              "value": 1009.4
+            }
+          ],
+          "rssi": -69,
+          "discoveredI2c": [],
+          "nodeId": "7C1006"
+        },
+        {
+          "name": "Pump Node",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.1.8",
+          "fwBuild": "4c2e9a10",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "ph_1",
+              "measurement": "ph",
+              "instanceKey": "analog_ph#1",
+              "display": "6.08",
+              "value": 6.08
+            }
+          ],
+          "rssi": -61,
+          "discoveredI2c": [],
+          "nodeId": "7C1007"
+        }
+      ]
+    },
+    {
+      "id": "update40",
+      "label": "Large firmware day · 40 nodes in three Gardens",
+      "gardens": [
+        {
+          "id": "terrace",
+          "name": "Terrace Garden",
+          "art": "garden_hydro"
+        },
+        {
+          "id": "backyard",
+          "name": "Backyard Garden",
+          "art": "garden_soil"
+        },
+        {
+          "id": "greenhouse",
+          "name": "Greenhouse",
+          "art": "garden_hydro"
+        }
+      ],
+      "systems": [
+        {
+          "id": "strawberry-tower",
+          "name": "Strawberry Tower",
+          "gardenId": "terrace"
+        },
+        {
+          "id": "nft-lettuce",
+          "name": "NFT Lettuce",
+          "gardenId": "terrace"
+        },
+        {
+          "id": "raised-bed",
+          "name": "Raised Bed",
+          "gardenId": "backyard"
+        },
+        {
+          "id": "herb-spiral",
+          "name": "Herb Spiral",
+          "gardenId": "backyard"
+        },
+        {
+          "id": "tomato-row",
+          "name": "Tomato Row",
+          "gardenId": "greenhouse"
+        },
+        {
+          "id": "seedling-rack",
+          "name": "Seedling Rack",
+          "gardenId": "greenhouse"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "Tower Node 01",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -50,
+          "discoveredI2c": [],
+          "nodeId": "8D0000"
+        },
+        {
+          "name": "Channel Node 02",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -51,
+          "discoveredI2c": [],
+          "nodeId": "8D01F3"
+        },
+        {
+          "name": "Climate Node 03",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -52,
+          "discoveredI2c": [],
+          "nodeId": "8D03E6"
+        },
+        {
+          "name": "Bed Node 04",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 71,
+          "connectivity": "offline",
+          "lastSeenMinutes": 240,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "stale",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -53,
+          "discoveredI2c": [],
+          "nodeId": "8D05D9"
+        },
+        {
+          "name": "Spiral Node 05",
+          "gardenId": "backyard",
+          "systemId": "herb-spiral",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -54,
+          "discoveredI2c": [],
+          "nodeId": "8D07CC"
+        },
+        {
+          "name": "Weather Node 06",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.1.8",
+          "fwBuild": "4c2e9a10",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -55,
+          "discoveredI2c": [],
+          "nodeId": "8D09BF"
+        },
+        {
+          "name": "Row Node 07",
+          "gardenId": "greenhouse",
+          "systemId": "tomato-row",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -56,
+          "discoveredI2c": [],
+          "nodeId": "8D0BB2"
+        },
+        {
+          "name": "Rack Node 08",
+          "gardenId": "greenhouse",
+          "systemId": "seedling-rack",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 54,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -57,
+          "discoveredI2c": [],
+          "nodeId": "8D0DA5"
+        },
+        {
+          "name": "Vent Node 09",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -58,
+          "discoveredI2c": [],
+          "nodeId": "8D0F98"
+        },
+        {
+          "name": "Tower Node 10",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -59,
+          "discoveredI2c": [],
+          "nodeId": "8D118B"
+        },
+        {
+          "name": "Channel Node 11",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -60,
+          "discoveredI2c": [],
+          "nodeId": "8D137E"
+        },
+        {
+          "name": "Climate Node 12",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 82,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "rejected",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -61,
+          "discoveredI2c": [],
+          "nodeId": "8D1571"
+        },
+        {
+          "name": "Bed Node 13",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -62,
+          "discoveredI2c": [],
+          "nodeId": "8D1764"
+        },
+        {
+          "name": "Spiral Node 14",
+          "gardenId": "backyard",
+          "systemId": "herb-spiral",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -63,
+          "discoveredI2c": [],
+          "nodeId": "8D1957"
+        },
+        {
+          "name": "Weather Node 15",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "stale",
+          "lastSeenMinutes": 30,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "stale",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -64,
+          "discoveredI2c": [],
+          "nodeId": "8D1B4A"
+        },
+        {
+          "name": "Row Node 16",
+          "gardenId": "greenhouse",
+          "systemId": "tomato-row",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 65,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -65,
+          "discoveredI2c": [],
+          "nodeId": "8D1D3D"
+        },
+        {
+          "name": "Rack Node 17",
+          "gardenId": "greenhouse",
+          "systemId": "seedling-rack",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -66,
+          "discoveredI2c": [],
+          "nodeId": "8D1F30"
+        },
+        {
+          "name": "Vent Node 18",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "awaiting",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -67,
+          "discoveredI2c": [],
+          "nodeId": "8D2123"
+        },
+        {
+          "name": "Tower Node 19",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.1.8",
+          "fwBuild": "4c2e9a10",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -68,
+          "discoveredI2c": [],
+          "nodeId": "8D2316"
+        },
+        {
+          "name": "Channel Node 20",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 93,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -69,
+          "discoveredI2c": [],
+          "nodeId": "8D2509"
+        },
+        {
+          "name": "Climate Node 21",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -50,
+          "discoveredI2c": [],
+          "nodeId": "8D26FC"
+        },
+        {
+          "name": "Bed Node 22",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -51,
+          "discoveredI2c": [],
+          "nodeId": "8D28EF"
+        },
+        {
+          "name": "Spiral Node 23",
+          "gardenId": "backyard",
+          "systemId": "herb-spiral",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -52,
+          "discoveredI2c": [],
+          "nodeId": "8D2AE2"
+        },
+        {
+          "name": "Weather Node 24",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 76,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -53,
+          "discoveredI2c": [],
+          "nodeId": "8D2CD5"
+        },
+        {
+          "name": "Row Node 25",
+          "gardenId": "greenhouse",
+          "systemId": "tomato-row",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -54,
+          "discoveredI2c": [],
+          "nodeId": "8D2EC8"
+        },
+        {
+          "name": "Rack Node 26",
+          "gardenId": "greenhouse",
+          "systemId": "seedling-rack",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -55,
+          "discoveredI2c": [],
+          "nodeId": "8D30BB"
+        },
+        {
+          "name": "Vent Node 27",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "failed",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -56,
+          "discoveredI2c": [],
+          "nodeId": "8D32AE"
+        },
+        {
+          "name": "Tower Node 28",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 59,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -57,
+          "discoveredI2c": [],
+          "nodeId": "8D34A1"
+        },
+        {
+          "name": "Channel Node 29",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -58,
+          "discoveredI2c": [],
+          "nodeId": "8D3694"
+        },
+        {
+          "name": "Climate Node 30",
+          "gardenId": "terrace",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "offline",
+          "lastSeenMinutes": 1440,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "stale",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -59,
+          "discoveredI2c": [],
+          "nodeId": "8D3887"
+        },
+        {
+          "name": "Bed Node 31",
+          "gardenId": "backyard",
+          "systemId": "raised-bed",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -60,
+          "discoveredI2c": [],
+          "nodeId": "8D3A7A"
+        },
+        {
+          "name": "Spiral Node 32",
+          "gardenId": "backyard",
+          "systemId": "herb-spiral",
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 87,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.1.8",
+          "fwBuild": "4c2e9a10",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.2",
+              "value": 19.2
+            }
+          ],
+          "rssi": -61,
+          "discoveredI2c": [],
+          "nodeId": "8D3C6D"
+        },
+        {
+          "name": "Weather Node 33",
+          "gardenId": "backyard",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "19.6",
+              "value": 19.6
+            }
+          ],
+          "rssi": -62,
+          "discoveredI2c": [],
+          "nodeId": "8D3E60"
+        },
+        {
+          "name": "Row Node 34",
+          "gardenId": "greenhouse",
+          "systemId": "tomato-row",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.0",
+              "value": 20
+            }
+          ],
+          "rssi": -63,
+          "discoveredI2c": [],
+          "nodeId": "8D4053"
+        },
+        {
+          "name": "Rack Node 35",
+          "gardenId": "greenhouse",
+          "systemId": "seedling-rack",
+          "board": "bp_devkit38",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 3,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "20.4",
+              "value": 20.4
+            }
+          ],
+          "rssi": -64,
+          "discoveredI2c": [],
+          "nodeId": "8D4246"
+        },
+        {
+          "name": "Vent Node 36",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_firebeetle",
+          "provisioning": "provisioned",
+          "power": "battery",
+          "battery": 70,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.0",
+              "value": 18
+            }
+          ],
+          "rssi": -65,
+          "discoveredI2c": [],
+          "nodeId": "8D4439"
+        },
+        {
+          "name": "Tower Node 37",
+          "gardenId": "terrace",
+          "systemId": "strawberry-tower",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 1,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.4",
+              "value": 18.4
+            }
+          ],
+          "rssi": -66,
+          "discoveredI2c": [],
+          "nodeId": "8D462C"
+        },
+        {
+          "name": "Channel Node 38",
+          "gardenId": "terrace",
+          "systemId": "nft-lettuce",
+          "board": "bp_devkit30",
+          "provisioning": "provisioned",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 2,
+          "fw": "0.2.2",
+          "fwBuild": "9a01f3c5",
+          "sync": "in_sync",
+          "readings": "current",
+          "camera": false,
+          "channels": [
+            {
+              "id": "air_temp_1",
+              "measurement": "air_temperature",
+              "instanceKey": "bme280#1",
+              "display": "18.8",
+              "value": 18.8
+            }
+          ],
+          "rssi": -67,
+          "discoveredI2c": [],
+          "nodeId": "8D481F"
+        },
+        {
+          "name": null,
+          "gardenId": null,
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "discovered",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 4,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "missing",
+          "readings": "none",
+          "camera": false,
+          "channels": [],
+          "rssi": -58,
+          "discoveredI2c": [
+            "bme280"
+          ],
+          "nodeId": "8D9E01"
+        },
+        {
+          "name": "Seedling Node",
+          "gardenId": "greenhouse",
+          "systemId": null,
+          "board": "bp_devkit30",
+          "provisioning": "onboarding",
+          "power": "wired",
+          "battery": null,
+          "connectivity": "online",
+          "lastSeenMinutes": 9,
+          "fw": "0.2.3",
+          "fwBuild": "b7e41c2a",
+          "sync": "unknown",
+          "readings": "none",
+          "camera": false,
+          "channels": [],
+          "rssi": -58,
+          "discoveredI2c": [],
+          "nodeId": "8D9E02"
+        }
+      ]
+    }
+  ]
+}

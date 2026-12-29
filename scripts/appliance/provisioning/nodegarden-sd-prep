@@ -1,0 +1,647 @@
+#!/usr/bin/python3 -IB
+"""nodegarden-sd-prep — put your Wi-Fi settings on a NodeGarden SD card.
+
+D4.5.2a-4. APPLIANCE_WIFI_ONBOARDING.md §19 is the authority.
+
+    nodegarden-sd-prep <FAT-root>
+
+<FAT-root> is the directory where this computer mounted the card's boot
+partition (often called "bootfs"). The tool checks that it is the root of a
+mounted FAT filesystem carrying the NodeGarden boot-FAT capability marker,
+asks for the Wi-Fi country, network name and password, and writes the one
+canonical provisioning artifact atomically. The Pi imports the settings and
+scrubs the file from the card on its next boot. Nothing is edited by hand.
+
+INPUT
+
+argv carries only <FAT-root> (or ``--help`` / ``--version``). There are no
+credential or country options, no environment input and no configuration
+file; the values are asked for on the terminal, and the tool refuses to run
+without one. The password is read twice, without echo.
+
+THE CODEC
+
+Values are validated, and the artifact encoded and self-checked, by the
+canonical codec ``wifi_provision.py`` loaded from this file's own directory.
+It is used directly and never re-implemented here.
+
+SECRETS
+
+The password exists only in terminal input buffers (cleared after use, best
+effort), the codec model and the encoded artifact. It is never printed,
+logged, placed in argv or the environment, or carried by an exception or a
+refusal message. Refusals print fixed reason codes and fixed text only. The
+tool writes nothing on this computer: no temporary file, log, cache, history
+or bytecode. A Python runtime gives no guarantee about copies of immutable
+bytes or swap, and none is claimed.
+
+ON THE CARD
+
+Only ``nodegarden-wifi-provision`` and, while it is written, its staging
+file ``nodegarden-wifi-provision.partial`` are written. The marker,
+``config.txt``, ``cmdline.txt`` and every other file stay as they are, and
+an existing artifact is replaced only after confirmation, without being read.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import ctypes
+import errno
+import importlib.util
+import os
+import re
+import signal
+import stat
+import sys
+import termios
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+TOOL = "nodegarden-sd-prep"
+CODEC_PATH = Path(__file__).resolve().parent / "wifi_provision.py"
+
+# ── The frozen FAT contract (§15, §19.3) ───────────────────────
+MARKER_NAME = "nodegarden-boot.id"
+MARKER_SCHEMA = "nodegarden-boot-fat-capability/1"
+MARKER_PRODUCT = "nodegarden-appliance"
+MARKER_MAX_BYTES = 256
+ARTIFACT_NAME = "nodegarden-wifi-provision"
+STAGING_NAME = "nodegarden-wifi-provision.partial"
+FAT_TYPES = (b"vfat", b"msdos")
+
+MOUNTINFO_PATH = "/proc/self/mountinfo"
+MAX_MOUNTINFO_BYTES = 8 * 1024 * 1024
+MAX_INPUT_BYTES = 1024
+ATTEMPTS = 3
+
+EXIT_OK = 0
+EXIT_REFUSED = 1
+EXIT_USAGE = 2
+EXIT_INTERRUPTED = 130
+
+USAGE = f"""usage: {TOOL} <FAT-root>
+
+Writes your Wi-Fi country, network name and password to a NodeGarden SD card,
+for the NodeGarden Pi to import on its next boot.
+
+<FAT-root> is where this computer mounted the card's boot partition, for
+example /media/<you>/bootfs. The tool asks for every value on the terminal;
+the password is entered twice and never shown.
+
+  --help     show this text
+  --version  show the artifact and marker versions this tool handles
+"""
+
+# Fixed refusal texts. Codes and texts never carry input.
+REFUSALS = {
+    "no_terminal": "this tool asks for your Wi-Fi password and needs a terminal. "
+                   "Run it in a terminal window, without redirecting its input or output.",
+    "codec_unavailable": "the NodeGarden provisioning codec (wifi_provision.py) was not found "
+                         "next to this tool.",
+    "unsupported_host": "this computer does not expose /proc/self/mountinfo. "
+                        "Only Linux is a supported host.",
+    "target_missing": "that path does not exist.",
+    "target_not_directory": "that path is not a directory.",
+    "target_symlink": "that path is a symbolic link. Give the mount point itself.",
+    "target_unreadable": "that path cannot be opened.",
+    "not_fat_root": "that path is not the root of a mounted FAT filesystem. "
+                    "Give the directory where the card's boot partition is mounted.",
+    "fat_read_only": "the card's boot partition is mounted read-only.",
+    "marker_missing": "no NodeGarden boot-FAT capability marker (nodegarden-boot.id) here. "
+                      "This is not a NodeGarden SD card, or its image cannot import Wi-Fi settings.",
+    "marker_unsafe": "the capability marker here is not a plain file.",
+    "marker_oversize": "the capability marker here is too large to be a NodeGarden marker.",
+    "marker_unknown_schema": "the capability marker here has a format this tool does not understand.",
+    "marker_incompatible": "this NodeGarden card declares a different provisioning capability than "
+                           "this tool writes. Use the SD-prep tool from the same NodeGarden release "
+                           "as the card's image.",
+    "artifact_not_regular": "the card holds something other than a file at nodegarden-wifi-provision.",
+    "staging_not_regular": "the card holds something other than a file at "
+                           "nodegarden-wifi-provision.partial.",
+    "not_replaced": "the existing Wi-Fi settings on the card were kept.",
+    "input_closed": "input ended.",
+    "too_many_attempts": "too many invalid entries.",
+    "self_check_failed": "the encoded settings did not read back as entered.",
+    "write_failed": "writing to the card failed. Run the tool again before using the card.",
+}
+
+# Fixed hints for codec reason codes a prompt can produce, plus the tool's own.
+HINTS = {
+    "invalid_country": "enter the two capital letters of the country code, for example DE.",
+    "invalid_ssid_length": "a network name is 1 to 32 bytes.",
+    "invalid_psk": "a WPA2 password is 8 to 63 printable ASCII characters, "
+                   "or exactly 64 hexadecimal digits.",
+    "ssid_not_utf8": "the network name must be valid UTF-8 text.",
+    "psk_mismatch": "the two entries differ.",
+    "input_too_long": "that entry is far too long.",
+}
+
+
+class Refusal(Exception):
+    """A classified refusal. ``code`` is a key of :data:`REFUSALS`; never input."""
+
+    def __init__(self, code: str, detail: str | None = None) -> None:
+        if code not in REFUSALS:
+            raise AssertionError("unregistered refusal")
+        super().__init__(code)
+        self.code = code
+        # Only a fixed token, e.g. an errno name; never input.
+        self.detail = detail
+
+
+# ── Injectable host boundary ───────────────────────────────────
+
+def _syncfs(fd: int) -> None:
+    """``syncfs(2)`` on the filesystem holding ``fd``; ``sync(2)`` if absent."""
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.syncfs(fd) == 0:
+            return
+    except (OSError, AttributeError):
+        pass
+    os.sync()
+
+
+@dataclass(frozen=True)
+class Host:
+    """What tests replace: the mount table and the filesystem flush."""
+
+    mountinfo: str = MOUNTINFO_PATH
+    syncfs: Callable[[int], None] = _syncfs
+
+
+def _wipe(buf: bytearray) -> None:
+    buf[:] = bytes(len(buf))
+
+
+class Terminal:
+    """The controlling terminal: stdin for input, stdout for prompts."""
+
+    def __init__(self, in_fd: int = 0, out_fd: int = 1, err_fd: int = 2) -> None:
+        self.in_fd, self.out_fd, self.err_fd = in_fd, out_fd, err_fd
+
+    def interactive(self) -> bool:
+        return os.isatty(self.in_fd) and os.isatty(self.out_fd)
+
+    def _put(self, fd: int, text: str) -> None:
+        data = text.encode("utf-8")
+        while data:
+            data = data[os.write(fd, data):]
+
+    def write(self, text: str) -> None:
+        self._put(self.out_fd, text)
+
+    def error(self, text: str) -> None:
+        self._put(self.err_fd, text)
+
+    @contextlib.contextmanager
+    def quiet(self):
+        """Echo off for every read inside, restored whatever happens.
+
+        One span covers both password entries, so nothing typed ahead of the
+        second prompt is ever echoed.
+        """
+        saved = termios.tcgetattr(self.in_fd)
+        quiet = list(saved)
+        quiet[3] = saved[3] & ~termios.ECHO
+        termios.tcsetattr(self.in_fd, termios.TCSAFLUSH, quiet)
+        try:
+            yield
+        finally:
+            termios.tcsetattr(self.in_fd, termios.TCSAFLUSH, saved)
+
+    def read_line(self, prompt: str, *, secret: bool) -> bytearray | None:
+        """One line without its LF, or ``None`` if it was too long.
+
+        ``secret`` lines are read inside :meth:`quiet`. Bytes are read one at
+        a time into a bytearray, so no multi-byte immutable copy of the input
+        is made here.
+        """
+        self.write(prompt)
+        line = bytearray()
+        overflow = False
+        try:
+            while True:
+                byte = os.read(self.in_fd, 1)
+                if not byte:
+                    _wipe(line)
+                    raise Refusal("input_closed")
+                if byte == b"\n":
+                    break
+                if len(line) < MAX_INPUT_BYTES:
+                    line += byte
+                else:
+                    overflow = True
+        finally:
+            if secret:
+                self.write("\n")
+        if overflow:
+            _wipe(line)
+            return None
+        return line
+
+
+# ── The canonical codec ────────────────────────────────────────
+
+def load_codec(path: Path = CODEC_PATH):
+    spec = importlib.util.spec_from_file_location("nodegarden_wifi_provision", path)
+    if spec is None or spec.loader is None:
+        raise ImportError("codec unavailable")
+    module = importlib.util.module_from_spec(spec)
+    # The frozen, slotted dataclass resolves its module while it is created.
+    sys.modules[spec.name] = module
+    # No bytecode cache beside the codec, however the tool was started (§19.2).
+    sys.dont_write_bytecode = True
+    spec.loader.exec_module(module)
+    return module
+
+
+def expected_marker(codec) -> bytes:
+    """§19.3: the three lines; the capability is the codec's own schema."""
+    return (
+        f"schema={MARKER_SCHEMA}\n"
+        f"product={MARKER_PRODUCT}\n"
+        f"provisioning={codec.SCHEMA}\n"
+    ).encode("ascii")
+
+
+# ── Target: the root of a mounted FAT filesystem (§19.1) ───────
+
+@dataclass(frozen=True)
+class Mount:
+    device: tuple[int, int]
+    root: bytes
+    mountpoint: bytes
+    options: tuple[bytes, ...]
+    fstype: bytes
+
+
+def _unescape(field: bytes) -> bytes:
+    return re.sub(rb"\\([0-7]{3})", lambda m: bytes([int(m.group(1), 8) & 0xFF]), field)
+
+
+def parse_mountinfo(data: bytes) -> list[Mount]:
+    """proc(5) mountinfo lines; anything unparseable is skipped."""
+    mounts = []
+    for line in data.split(b"\n"):
+        fields = line.split(b" ")
+        try:
+            sep = fields.index(b"-", 6)
+        except ValueError:
+            continue
+        if len(fields) < sep + 3:
+            continue
+        major, _, minor = fields[2].partition(b":")
+        if not (major.isdigit() and minor.isdigit()):
+            continue
+        mounts.append(Mount(
+            device=(int(major), int(minor)), root=_unescape(fields[3]),
+            mountpoint=_unescape(fields[4]), options=tuple(fields[5].split(b",")),
+            fstype=fields[sep + 1],
+        ))
+    return mounts
+
+
+def _read_mountinfo(host: Host) -> bytes:
+    try:
+        fd = os.open(host.mountinfo, os.O_RDONLY | os.O_CLOEXEC)
+    except OSError:
+        raise Refusal("unsupported_host") from None
+    try:
+        chunks, size = [], 0
+        while size <= MAX_MOUNTINFO_BYTES:
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            size += len(chunk)
+    finally:
+        os.close(fd)
+    if size > MAX_MOUNTINFO_BYTES:
+        raise Refusal("unsupported_host")
+    return b"".join(chunks)
+
+
+def open_fat_root(target: bytes, host: Host) -> int:
+    """A directory fd on ``target``, proven to be the root of a mounted FAT.
+
+    The path itself must not be a symlink. Its canonical path must be the
+    mount point of the topmost mount there; that mount must be vfat/msdos,
+    mounted read-write, of the filesystem's own root (not a bind mount of a
+    subdirectory), and on the very device the opened directory lives on.
+    """
+    try:
+        fd = os.open(target, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    except FileNotFoundError:
+        raise Refusal("target_missing") from None
+    except OSError as exc:
+        # O_DIRECTORY|O_NOFOLLOW on a symlink fails with ENOTDIR (or ELOOP).
+        try:
+            is_link = stat.S_ISLNK(os.lstat(target).st_mode)
+        except OSError:
+            is_link = False
+        if is_link:
+            raise Refusal("target_symlink") from None
+        if exc.errno == errno.ENOTDIR:
+            raise Refusal("target_not_directory") from None
+        raise Refusal("target_unreadable") from None
+    try:
+        info = os.fstat(fd)
+        canonical = os.path.realpath(target)
+        try:
+            same = os.stat(canonical)
+        except OSError:
+            raise Refusal("not_fat_root") from None
+        if (same.st_dev, same.st_ino) != (info.st_dev, info.st_ino):
+            raise Refusal("not_fat_root")
+        here = [m for m in parse_mountinfo(_read_mountinfo(host)) if m.mountpoint == canonical]
+        if not here:
+            raise Refusal("not_fat_root")
+        top = here[-1]
+        if (top.fstype not in FAT_TYPES or top.root != b"/"
+                or top.device != (os.major(info.st_dev), os.minor(info.st_dev))):
+            raise Refusal("not_fat_root")
+        if b"rw" not in top.options:
+            raise Refusal("fat_read_only")
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def check_marker(root_fd: int, expected: bytes) -> None:
+    """§19.3: present, a regular file, at most 256 bytes, byte-exact."""
+    try:
+        fd = os.open(MARKER_NAME, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                     dir_fd=root_fd)
+    except FileNotFoundError:
+        raise Refusal("marker_missing") from None
+    except OSError:
+        raise Refusal("marker_unsafe") from None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise Refusal("marker_unsafe")
+        if info.st_size > MARKER_MAX_BYTES:
+            raise Refusal("marker_oversize")
+        data = b""
+        while len(data) <= MARKER_MAX_BYTES:
+            chunk = os.read(fd, MARKER_MAX_BYTES + 1 - len(data))
+            if not chunk:
+                break
+            data += chunk
+    finally:
+        os.close(fd)
+    if len(data) > MARKER_MAX_BYTES:
+        raise Refusal("marker_oversize")
+    if data == expected:
+        return
+    if data.split(b"\n", 1)[0] == expected.split(b"\n", 1)[0]:
+        raise Refusal("marker_incompatible")
+    raise Refusal("marker_unknown_schema")
+
+
+def _entry(root_fd: int, name: str) -> os.stat_result | None:
+    try:
+        return os.stat(name, dir_fd=root_fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+
+
+# ── Prompts (§19.1) ────────────────────────────────────────────
+
+_PROBE = {"country": "DE", "ssid": b"probe", "psk": b"probe-psk"}
+
+
+def _codec_refusal(codec, **values) -> str | None:
+    """The codec's reason code for ``values``, judged by constructing the model."""
+    try:
+        codec.WifiProvision(**{**_PROBE, **values})
+    except codec.ProvisionError as exc:
+        return exc.code
+    return None
+
+
+def _refused(terminal: Terminal, code: str) -> None:
+    terminal.write(f"  refused: {code} - {HINTS.get(code, '')}\n")
+
+
+def ask_country(terminal: Terminal, codec) -> str:
+    terminal.write(
+        "\nWi-Fi country\n"
+        "  The two-letter code of the country the Pi is used in, for example DE.\n"
+        "  There is no default. Only DE is qualified for the Closed Alpha; another\n"
+        "  code is written as entered, and the Pi turns Wi-Fi on only if its kernel\n"
+        "  accepts that country.\n"
+    )
+    for _ in range(ATTEMPTS):
+        line = terminal.read_line("Country: ", secret=False)
+        if line is None:
+            _refused(terminal, "input_too_long")
+            continue
+        country = line.decode("utf-8", "replace")
+        code = _codec_refusal(codec, country=country)
+        if code is None:
+            return country
+        _refused(terminal, code)
+    raise Refusal("too_many_attempts")
+
+
+def ask_ssid(terminal: Terminal, codec, country: str) -> bytes:
+    terminal.write(
+        "\nWi-Fi network name (SSID)\n"
+        "  Shown while you type, and kept exactly as typed: spaces, capitals and\n"
+        "  symbols all count.\n"
+    )
+    for _ in range(ATTEMPTS):
+        line = terminal.read_line("Network name: ", secret=False)
+        if line is None:
+            _refused(terminal, "input_too_long")
+            continue
+        try:
+            line.decode("utf-8", "strict")
+        except UnicodeDecodeError:
+            _refused(terminal, "ssid_not_utf8")
+            continue
+        ssid = bytes(line)
+        code = _codec_refusal(codec, country=country, ssid=ssid)
+        if code is None:
+            terminal.write(f"  network name: {len(ssid)} bytes\n")
+            return ssid
+        _refused(terminal, code)
+    raise Refusal("too_many_attempts")
+
+
+def ask_password(terminal: Terminal, codec, country: str, ssid: bytes):
+    """The validated model; the password is entered twice and never shown."""
+    terminal.write(
+        "\nWi-Fi password\n"
+        "  Entered twice. Nothing is shown while you type.\n"
+    )
+    for _ in range(ATTEMPTS):
+        first = second = None
+        try:
+            with terminal.quiet():
+                first = terminal.read_line("Password: ", secret=True)
+                second = terminal.read_line("Password again: ", secret=True)
+            if first is None or second is None:
+                _refused(terminal, "input_too_long")
+                continue
+            if first != second:
+                _refused(terminal, "psk_mismatch")
+                continue
+            try:
+                return codec.WifiProvision(country=country, ssid=ssid, psk=bytes(first))
+            except codec.ProvisionError as exc:
+                _refused(terminal, exc.code)
+        finally:
+            for buf in (first, second):
+                if buf is not None:
+                    _wipe(buf)
+    raise Refusal("too_many_attempts")
+
+
+def confirm_replace(terminal: Terminal) -> None:
+    terminal.write(
+        "\nThis card already holds Wi-Fi settings that the Pi has not imported yet.\n"
+        "They are not read or shown.\n"
+    )
+    line = terminal.read_line("Replace them? Type yes to replace: ", secret=False)
+    if line is None or bytes(line) not in (b"yes", b"y"):
+        raise Refusal("not_replaced")
+
+
+# ── Atomic FAT write (§19.2) ───────────────────────────────────
+
+def write_artifact(root_fd: int, data: bytes, host: Host) -> None:
+    """Staging file, written and fsynced, renamed over the artifact; root
+    directory fsynced, then the filesystem. On failure the staging file is
+    removed (best effort) and the failure is reported by errno name only."""
+    try:
+        try:
+            os.unlink(STAGING_NAME, dir_fd=root_fd)
+        except FileNotFoundError:
+            pass
+        fd = os.open(STAGING_NAME,
+                     os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                     0o600, dir_fd=root_fd)
+        try:
+            view = memoryview(data)
+            while view:
+                view = view[os.write(fd, view):]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.rename(STAGING_NAME, ARTIFACT_NAME, src_dir_fd=root_fd, dst_dir_fd=root_fd)
+        os.fsync(root_fd)
+    except BaseException as exc:
+        try:
+            os.unlink(STAGING_NAME, dir_fd=root_fd)
+        except OSError:
+            pass
+        if isinstance(exc, OSError):
+            raise Refusal("write_failed", errno.errorcode.get(exc.errno or 0, "EIO")) from None
+        if isinstance(exc, KeyboardInterrupt):
+            # The rename may already have happened: never claim "nothing written".
+            raise Refusal("write_failed", "EINTR") from None
+        raise
+    host.syncfs(root_fd)
+
+
+# ── The guided run ─────────────────────────────────────────────
+
+def _shown(path: bytes) -> str:
+    return "".join(c if c.isprintable() else "?" for c in os.fsdecode(path))
+
+
+def prepare(target: bytes, codec, host: Host, terminal: Terminal) -> int:
+    marker = expected_marker(codec)
+    root_fd = open_fat_root(target, host)
+    try:
+        check_marker(root_fd, marker)
+        terminal.write(
+            f"NodeGarden SD card found at {_shown(target)}\n"
+            f"  It can import {codec.SCHEMA} Wi-Fi settings.\n"
+        )
+        staging = _entry(root_fd, STAGING_NAME)
+        if staging is not None and not stat.S_ISREG(staging.st_mode):
+            raise Refusal("staging_not_regular")
+        existing = _entry(root_fd, ARTIFACT_NAME)
+        if existing is not None:
+            if not stat.S_ISREG(existing.st_mode):
+                raise Refusal("artifact_not_regular")
+            confirm_replace(terminal)
+
+        country = ask_country(terminal, codec)
+        ssid = ask_ssid(terminal, codec, country)
+        model = ask_password(terminal, codec, country, ssid)
+
+        data = codec.encode(model)
+        if codec.parse(data) != model:
+            raise Refusal("self_check_failed")
+        # The card may have changed while the questions were answered.
+        check_marker(root_fd, marker)
+        existing_now = _entry(root_fd, ARTIFACT_NAME)
+        if existing is None and existing_now is not None:
+            if not stat.S_ISREG(existing_now.st_mode):
+                raise Refusal("artifact_not_regular")
+            confirm_replace(terminal)
+        write_artifact(root_fd, data, host)
+    finally:
+        os.close(root_fd)
+
+    terminal.write(
+        "\nDone. The card now holds the Wi-Fi settings:\n"
+        f"  country {country}, a {len(ssid)}-byte network name, and the password (not shown).\n"
+        "Eject the card safely (your file manager's Eject, or `eject`), put it into\n"
+        "the NodeGarden Pi and switch it on. On that boot the Pi imports the settings\n"
+        "and removes the file from the card.\n"
+    )
+    return EXIT_OK
+
+
+def main(argv: list[str], *, host: Host | None = None, terminal: Terminal | None = None) -> int:
+    terminal = terminal or Terminal()
+    args = argv[1:]
+    if args == ["--help"]:
+        terminal.write(USAGE)
+        return EXIT_OK
+    if args != ["--version"] and (len(args) != 1 or not args[0] or args[0].startswith("-")):
+        # The argument is never echoed: it might be a mistyped secret.
+        terminal.error(USAGE)
+        return EXIT_USAGE
+    try:
+        codec = load_codec()
+    except Exception:
+        terminal.error(f"{TOOL}: refused: codec_unavailable - {REFUSALS['codec_unavailable']}\n")
+        return EXIT_REFUSED
+    if args == ["--version"]:
+        terminal.write(f"{TOOL}: writes {codec.SCHEMA}; requires {MARKER_SCHEMA}\n")
+        return EXIT_OK
+    if not terminal.interactive():
+        terminal.error(f"{TOOL}: refused: no_terminal - {REFUSALS['no_terminal']}\n")
+        return EXIT_REFUSED
+    try:
+        return prepare(os.fsencode(args[0]), codec, host or Host(), terminal)
+    except Refusal as refusal:
+        detail = f" ({refusal.detail})" if refusal.detail else ""
+        terminal.error(f"{TOOL}: refused: {refusal.code}{detail} - {REFUSALS[refusal.code]}\n")
+        if refusal.code != "write_failed":
+            terminal.error(f"{TOOL}: nothing was written to the card.\n")
+        return EXIT_REFUSED
+    except KeyboardInterrupt:
+        terminal.error(f"\n{TOOL}: interrupted; nothing was written to the card.\n")
+        return EXIT_INTERRUPTED
+
+
+def _interrupted(signum, frame):
+    raise KeyboardInterrupt
+
+
+if __name__ == "__main__":
+    # A hangup or termination still restores the terminal's echo.
+    for _signal in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(_signal, _interrupted)
+    raise SystemExit(main(sys.argv))

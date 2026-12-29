@@ -1,0 +1,63 @@
+/* Design System v2 — scoped base. Everything here is limited to the
+   [data-ngds] subtree; nothing reaches production surfaces. */
+
+[data-ngds] {
+  font: var(--font-body);
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+}
+
+[data-ngds] *,
+[data-ngds] *::before,
+[data-ngds] *::after {
+  box-sizing: border-box;
+}
+
+[data-ngds] :where(h1, h2, h3, h4, p, dl, dd, figure, blockquote) {
+  margin: 0;
+}
+
+/* A late-loaded base must not override an existing control class. */
+:where([data-ngds]) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+/* One visible focus indicator for every interactive element (DS-P03,
+   DS-Q01). Match the document outline and suppress any inherited
+   shadow treatment in the reference scope. */
+[data-ngds] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: none;
+}
+
+[data-ngds] .ngds-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-ngds] .ngds-eyebrow {
+  font: var(--font-helper);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+[data-ngds] .ngds-helper {
+  font: var(--font-helper);
+  color: var(--text-secondary);
+}
+
+[data-ngds] .ngds-icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: none;
+}

@@ -1,0 +1,1269 @@
+{
+  "installations": {
+    "household": {
+      "90723C": 0,
+      "90724A": 1,
+      "3A11F0": 2,
+      "5C02B7": 3,
+      "71E4C9": 4,
+      "C4A012": 5,
+      "4F21A0": 6,
+      "2B9D55": 7
+    },
+    "small": {
+      "41D0A3": 8
+    },
+    "empty": {},
+    "fleet40": {
+      "6A0000": 9,
+      "6A01F3": 9,
+      "6A03E6": 9,
+      "6A05D9": 4,
+      "6A07CC": 9,
+      "6A09BF": 9,
+      "6A0BB2": 9,
+      "6A0DA5": 10,
+      "6A0F98": 9,
+      "6A118B": 9,
+      "6A137E": 9,
+      "6A1571": 10,
+      "6A1764": 9,
+      "6A1957": 9,
+      "6A1B4A": 11,
+      "6A1D3D": 10,
+      "6A1F30": 9,
+      "6A2123": 9,
+      "6A2316": 9,
+      "6A2509": 10,
+      "6A26FC": 9,
+      "6A28EF": 9,
+      "6A2AE2": 9,
+      "6A2CD5": 10,
+      "6A2EC8": 9,
+      "6A30BB": 9,
+      "6A32AE": 9,
+      "6A34A1": 10,
+      "6A3694": 9,
+      "6A3887": 12,
+      "6A3A7A": 9,
+      "6A3C6D": 10,
+      "6A3E60": 9,
+      "6A4053": 9,
+      "6A4246": 9,
+      "6A4439": 10,
+      "6A462C": 9,
+      "6A481F": 9
+    },
+    "edge": {
+      "E10001": 13,
+      "E10002": 14,
+      "E10003": 15,
+      "E10004": 16,
+      "E10005": 17
+    },
+    "update": {
+      "7C1001": 0,
+      "7C1002": 2,
+      "7C1003": 18,
+      "7C1004": 6,
+      "7C1005": 5,
+      "7C1006": 10,
+      "7C1007": 1
+    },
+    "update40": {
+      "8D0000": 9,
+      "8D01F3": 9,
+      "8D03E6": 9,
+      "8D05D9": 4,
+      "8D07CC": 9,
+      "8D09BF": 9,
+      "8D0BB2": 9,
+      "8D0DA5": 10,
+      "8D0F98": 9,
+      "8D118B": 9,
+      "8D137E": 9,
+      "8D1571": 10,
+      "8D1764": 9,
+      "8D1957": 9,
+      "8D1B4A": 11,
+      "8D1D3D": 10,
+      "8D1F30": 9,
+      "8D2123": 9,
+      "8D2316": 9,
+      "8D2509": 10,
+      "8D26FC": 9,
+      "8D28EF": 9,
+      "8D2AE2": 9,
+      "8D2CD5": 10,
+      "8D2EC8": 9,
+      "8D30BB": 9,
+      "8D32AE": 9,
+      "8D34A1": 10,
+      "8D3694": 9,
+      "8D3887": 12,
+      "8D3A7A": 9,
+      "8D3C6D": 10,
+      "8D3E60": 9,
+      "8D4053": 9,
+      "8D4246": 9,
+      "8D4439": 10,
+      "8D462C": 9,
+      "8D481F": 9
+    }
+  },
+  "profiles": [
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "water_temp_1": {
+            "type": "ds18b20",
+            "pin": 18
+          },
+          "ph_1": {
+            "type": "analog_ph",
+            "pin": 34
+          },
+          "water_level_1": {
+            "type": "float_switch",
+            "pin": 19
+          }
+        },
+        "intervals": {
+          "water_temp_1": 30,
+          "ph_1": 30,
+          "water_level_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "ds18b20#1": "water_temp_1",
+        "analog_ph#1": "ph_1",
+        "float_switch#1": "water_level_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "ph_1": {
+            "type": "analog_ph",
+            "pin": 34
+          }
+        },
+        "intervals": {
+          "ph_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "analog_ph#1": "ph_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "ec_1": {
+            "type": "analog_ec",
+            "pin": 35
+          }
+        },
+        "intervals": {
+          "ec_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "analog_ec#1": "ec_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "ph_1": {
+            "type": "analog_ph",
+            "pin": 34
+          },
+          "ec_1": {
+            "type": "analog_ec",
+            "pin": 35
+          }
+        },
+        "intervals": {
+          "ph_1": 30,
+          "ec_1": 45
+        },
+        "camera": null
+      },
+      "keys": {
+        "analog_ph#1": "ph_1",
+        "analog_ec#1": "ec_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "battery",
+        "sbm_enabled": false,
+        "power_io": {
+          "battery_adc_pin": 32,
+          "battery_voltage_divider": 2
+        },
+        "battery_curve": null,
+        "devices": {
+          "air_1": {
+            "type": "bme280",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "air_1": 300
+        },
+        "camera": null
+      },
+      "keys": {
+        "bme280#1": "air_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "queued_until_contact",
+          "reason_code": "node_offline",
+          "reason_message": "Queued until this node reconnects."
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {},
+        "intervals": {},
+        "camera": {
+          "snapshot_resolution": "svga",
+          "stream_resolution": "vga",
+          "snapshot_interval": 300,
+          "storage_mode": "hub"
+        }
+      },
+      "keys": {},
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "soil_moisture_1": {
+            "type": "analog_soil",
+            "pin": 34
+          },
+          "light_1": {
+            "type": "bh1750",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "soil_moisture_1": 30,
+          "light_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "capacitive_soil#1": "soil_moisture_1",
+        "bh1750#1": "light_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "battery",
+        "sbm_enabled": false,
+        "power_io": {
+          "battery_adc_pin": 32,
+          "battery_voltage_divider": 2
+        },
+        "battery_curve": null,
+        "devices": {
+          "air_1": {
+            "type": "bme280",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "air_1": 300
+        },
+        "camera": null
+      },
+      "keys": {
+        "bme280#1": "air_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "queued_until_contact",
+          "reason_code": "node_sleeping",
+          "reason_message": "This setting will be delivered when the node checks in."
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "air_1": {
+            "type": "bme280",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "air_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "air_bme280_compatible#1": "air_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "air_1": {
+            "type": "bme280",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "air_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "bme280#1": "air_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "battery",
+        "sbm_enabled": false,
+        "power_io": {
+          "battery_adc_pin": 32,
+          "battery_voltage_divider": 2
+        },
+        "battery_curve": null,
+        "devices": {
+          "air_1": {
+            "type": "bme280",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "air_1": 300
+        },
+        "camera": null
+      },
+      "keys": {
+        "bme280#1": "air_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "air_1": {
+            "type": "bme280",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "air_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "bme280#1": "air_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "queued_until_contact",
+          "reason_code": "node_stale",
+          "reason_message": "Queued until this node makes contact."
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "air_1": {
+            "type": "bme280",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "air_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "bme280#1": "air_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "queued_until_contact",
+          "reason_code": "node_offline",
+          "reason_message": "Queued until this node reconnects."
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "water_temp_1": {
+            "type": "ds18b20",
+            "pin": 18
+          },
+          "ec_1": {
+            "type": "analog_ec",
+            "pin": 35
+          }
+        },
+        "intervals": {
+          "water_temp_1": 30,
+          "ec_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "ds18b20#1": "water_temp_1",
+        "analog_ec#1": "ec_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "water_temp_1": {
+            "type": "ds18b20",
+            "pin": 18
+          }
+        },
+        "intervals": {
+          "water_temp_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "ds18b20#1": "water_temp_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "battery",
+        "sbm_enabled": false,
+        "power_io": {
+          "battery_adc_pin": 32,
+          "battery_voltage_divider": 2
+        },
+        "battery_curve": null,
+        "devices": {
+          "soil_moisture_1": {
+            "type": "analog_soil",
+            "pin": 34
+          }
+        },
+        "intervals": {
+          "soil_moisture_1": 300
+        },
+        "camera": null
+      },
+      "keys": {
+        "capacitive#1": "soil_moisture_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "battery",
+        "sbm_enabled": false,
+        "power_io": {
+          "battery_adc_pin": 32,
+          "battery_voltage_divider": 2
+        },
+        "battery_curve": null,
+        "devices": {
+          "water_temp_1": {
+            "type": "ds18b20",
+            "pin": 18
+          },
+          "ph_1": {
+            "type": "analog_ph",
+            "pin": 34
+          }
+        },
+        "intervals": {
+          "water_temp_1": 300,
+          "ph_1": 300
+        },
+        "camera": null
+      },
+      "keys": {
+        "ds18b20#1": "water_temp_1",
+        "analog_ph#1": "ph_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "queued_until_contact",
+          "reason_code": "node_offline",
+          "reason_message": "Queued until this node reconnects."
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "air_1": {
+            "type": "bme280",
+            "pin": null
+          }
+        },
+        "intervals": {
+          "air_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "bme280#1": "air_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "queued_until_contact",
+          "reason_code": "node_offline",
+          "reason_message": "Queued until this node makes contact."
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    },
+    {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 3,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "body": {
+        "power_policy": "wired",
+        "sbm_enabled": false,
+        "power_io": null,
+        "battery_curve": null,
+        "devices": {
+          "ph_1": {
+            "type": "analog_ph",
+            "pin": 34
+          },
+          "ec_1": {
+            "type": "analog_ec",
+            "pin": 35
+          }
+        },
+        "intervals": {
+          "ph_1": 30,
+          "ec_1": 30
+        },
+        "camera": null
+      },
+      "keys": {
+        "analog_ph#1": "ph_1",
+        "analog_ec#1": "ec_1"
+      },
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      }
+    }
+  ],
+  "stages": {
+    "pending": {
+      "state": {
+        "sync_status": "pending_delivery",
+        "desired_version": 4,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "push": {
+        "availability": "blocked",
+        "reason_code": "config_pending",
+        "reason_message": "A config command is already active."
+      },
+      "command": {
+        "cmd_type": "config",
+        "delivery_status": "pending",
+        "ack_status": null,
+        "ack_reason": null,
+        "failure_reason": null,
+        "restart_expected": true
+      }
+    },
+    "sent": {
+      "state": {
+        "sync_status": "pending_ack",
+        "desired_version": 4,
+        "sent_version": 4,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "push": {
+        "availability": "blocked",
+        "reason_code": "config_pending",
+        "reason_message": "A config command is already active."
+      },
+      "command": {
+        "cmd_type": "config",
+        "delivery_status": "sent",
+        "ack_status": null,
+        "ack_reason": null,
+        "failure_reason": null,
+        "restart_expected": true
+      }
+    },
+    "applied": {
+      "state": {
+        "sync_status": "in_sync",
+        "desired_version": 4,
+        "sent_version": 4,
+        "applied_version": 4,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "push": {
+        "availability": "immediate",
+        "reason_code": null,
+        "reason_message": null
+      },
+      "command": {
+        "cmd_type": "config",
+        "delivery_status": "completed",
+        "ack_status": "applied",
+        "ack_reason": null,
+        "failure_reason": null,
+        "restart_expected": true
+      }
+    },
+    "rejected": {
+      "state": {
+        "sync_status": "rejected",
+        "desired_version": 4,
+        "sent_version": 4,
+        "applied_version": 3,
+        "rejected_version": 4,
+        "confirmation_source": "cmd_ack"
+      },
+      "push": {
+        "availability": "immediate",
+        "reason_code": null,
+        "reason_message": null
+      },
+      "command": {
+        "cmd_type": "config",
+        "delivery_status": "failed",
+        "ack_status": "rejected",
+        "ack_reason": "config_version_not_newer",
+        "failure_reason": "config_version_not_newer",
+        "restart_expected": true
+      }
+    },
+    "expired": {
+      "state": {
+        "sync_status": "pending_delivery",
+        "desired_version": 4,
+        "sent_version": 3,
+        "applied_version": 3,
+        "rejected_version": null,
+        "confirmation_source": "cmd_ack"
+      },
+      "push": {
+        "availability": "immediate",
+        "reason_code": null,
+        "reason_message": null
+      },
+      "command": {
+        "cmd_type": "config",
+        "delivery_status": "expired",
+        "ack_status": null,
+        "ack_reason": null,
+        "failure_reason": "command_expired",
+        "restart_expected": true
+      }
+    }
+  },
+  "metadata": {
+    "refusal": "System does not belong to this garden",
+    "saved": {
+      "node_id": "90723C",
+      "name": "Tank",
+      "garden_id": "backyard",
+      "system_id": "raised-bed"
+    }
+  },
+  "hold": {
+    "availability": "queued_until_contact",
+    "reason_code": "ota_unresolved",
+    "reason_message": "Held until the firmware update on this node is resolved."
+  }
+}

@@ -1,0 +1,1550 @@
+{
+  "items": [
+    {
+      "recipe_id": "air_bme280_compatible",
+      "recipe_version": 1,
+      "display_name": "BME280 climate sensor",
+      "beginner_label": "Air climate sensor",
+      "support_level": "standard",
+      "device_type": "bme280",
+      "provides": [
+        {
+          "measurement": "air_temperature",
+          "output": "air_temp"
+        },
+        {
+          "measurement": "humidity",
+          "output": "humidity"
+        },
+        {
+          "measurement": "air_pressure",
+          "output": "pressure"
+        }
+      ],
+      "compatibility_class_name": "BME280 I2C breakout",
+      "interface": "i2c",
+      "supply_rail": "3v3",
+      "terminals": [
+        {
+          "label": "VCC",
+          "alt_labels": [
+            "VIN",
+            "3V3"
+          ],
+          "role": "power",
+          "binding": "supply",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "GND",
+          "alt_labels": [],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "SCL",
+          "alt_labels": [
+            "SCK"
+          ],
+          "role": "bus_clock",
+          "binding": "i2c_scl",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "SDA",
+          "alt_labels": [
+            "SDI"
+          ],
+          "role": "bus_data",
+          "binding": "i2c_sda",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "SDO",
+          "alt_labels": [],
+          "role": "address_select",
+          "binding": "not_connected",
+          "binding_reason": "standard_default",
+          "required": false,
+          "note": "Selects 0x76 vs 0x77. Leave unconnected in Standard Mode."
+        },
+        {
+          "label": "CSB",
+          "alt_labels": [],
+          "role": "unused",
+          "binding": "not_connected",
+          "binding_reason": "standard_default",
+          "required": false,
+          "note": "Selects SPI mode when pulled low. Leave unconnected for I2C."
+        }
+      ],
+      "external_parts": [],
+      "identification": {
+        "visual_profile": "small_i2c_breakout_4pin",
+        "form_factor": "Postage-stamp breakout, metal sensor can in one corner",
+        "connectors": [
+          "0.1in header, 4 or 6 pins"
+        ],
+        "terminal_patterns": [
+          "VCC GND SCL SDA"
+        ],
+        "recognition": "A small blue or purple board with a tiny square metal can and a header labelled VCC GND SCL SDA."
+      },
+      "resource_requirements": [
+        {
+          "kind": "i2c_bus",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "supply",
+          "sharing": "shared",
+          "rail": "3v3",
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [
+        "0x76",
+        "0x77"
+      ],
+      "detection": "identified",
+      "detection_reported": true,
+      "detection_note": "Chip ID 0x60 read over I2C during discovery.",
+      "interpretation": {
+        "device_type": "bme280",
+        "kind": "ready"
+      },
+      "reference_hardware": [
+        {
+          "manufacturer": "Bosch Sensortec",
+          "model": "BME280",
+          "role": "verified_reference",
+          "note": "The sensor die itself; breakouts vary."
+        }
+      ],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "not_applicable",
+      "usage_constraints": [
+        {
+          "code": "condensing_humidity_not_supported",
+          "note": "Keep the module out of spray and standing condensation; the humidity element does not recover well from being wetted."
+        }
+      ],
+      "compatibility_tags": [],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "auto_detected",
+        "exact_reference",
+        "visual_match",
+        "custom"
+      ],
+      "notes": null
+    },
+    {
+      "recipe_id": "air_bmp280_detected",
+      "recipe_version": 1,
+      "display_name": "BMP280 pressure/temperature sensor",
+      "beginner_label": "Air temperature and pressure sensor",
+      "support_level": "detected_only",
+      "device_type": "bmp280",
+      "provides": [
+        {
+          "measurement": "air_temperature",
+          "output": "air_temp"
+        },
+        {
+          "measurement": "air_pressure",
+          "output": "pressure"
+        }
+      ],
+      "compatibility_class_name": "BMP280 I2C breakout",
+      "interface": "i2c",
+      "supply_rail": "3v3",
+      "terminals": [
+        {
+          "label": "VCC",
+          "alt_labels": [
+            "VIN",
+            "3V3"
+          ],
+          "role": "power",
+          "binding": "supply",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "GND",
+          "alt_labels": [],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "SCL",
+          "alt_labels": [
+            "SCK"
+          ],
+          "role": "bus_clock",
+          "binding": "i2c_scl",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "SDA",
+          "alt_labels": [
+            "SDI"
+          ],
+          "role": "bus_data",
+          "binding": "i2c_sda",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        }
+      ],
+      "external_parts": [],
+      "identification": {
+        "visual_profile": "small_i2c_breakout_4pin",
+        "form_factor": "Visually near-identical to a BME280 breakout",
+        "connectors": [
+          "0.1in header, 4 or 6 pins"
+        ],
+        "terminal_patterns": [
+          "VCC GND SCL SDA"
+        ],
+        "recognition": "Indistinguishable from a BME280 by eye. NodeGarden tells them apart by chip ID, not by looking."
+      },
+      "resource_requirements": [
+        {
+          "kind": "i2c_bus",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "supply",
+          "sharing": "shared",
+          "rail": "3v3",
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [
+        "0x76",
+        "0x77"
+      ],
+      "detection": "identified",
+      "detection_reported": true,
+      "detection_note": "Chip ID 0x58 read over I2C during discovery.",
+      "interpretation": {
+        "device_type": "bmp280",
+        "kind": "ready"
+      },
+      "reference_hardware": [
+        {
+          "manufacturer": "Bosch Sensortec",
+          "model": "BMP280",
+          "role": "verified_reference",
+          "note": null
+        }
+      ],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "not_applicable",
+      "usage_constraints": [
+        {
+          "code": "no_humidity_output",
+          "note": "This sensor has no humidity element. If humidity is wanted, the hardware has to be a BME280 — no configuration adds it."
+        }
+      ],
+      "compatibility_tags": [],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "auto_detected",
+        "exact_reference",
+        "custom"
+      ],
+      "notes": "Shares 0x76/0x77 with the BME280, so the two cannot sit on one bus at the same address."
+    },
+    {
+      "recipe_id": "water_temp_ds18b20_3wire",
+      "recipe_version": 1,
+      "display_name": "DS18B20 waterproof temperature probe",
+      "beginner_label": "Waterproof temperature probe",
+      "support_level": "standard",
+      "device_type": "ds18b20",
+      "provides": [
+        {
+          "measurement": "water_temperature",
+          "output": null
+        }
+      ],
+      "compatibility_class_name": "Waterproof DS18B20 probe, three-wire",
+      "interface": "onewire",
+      "supply_rail": "3v3",
+      "terminals": [
+        {
+          "label": "VDD",
+          "alt_labels": [
+            "RED",
+            "VCC"
+          ],
+          "role": "power",
+          "binding": "supply",
+          "binding_reason": null,
+          "required": true,
+          "note": "Usually the red wire."
+        },
+        {
+          "label": "GND",
+          "alt_labels": [
+            "BLACK",
+            "BLUE"
+          ],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": "Usually black, sometimes blue."
+        },
+        {
+          "label": "DQ",
+          "alt_labels": [
+            "DATA",
+            "YELLOW",
+            "WHITE"
+          ],
+          "role": "signal",
+          "binding": "onewire_data",
+          "binding_reason": null,
+          "required": true,
+          "note": "Usually yellow, sometimes white."
+        }
+      ],
+      "external_parts": [
+        {
+          "part_id": "pullup_4k7",
+          "description": "4.7 kΩ resistor",
+          "placement": "Between the probe's data wire (DQ) and the 3V3 rail. Without it the bus never reaches a valid idle level and every read fails.",
+          "between": [
+            {
+              "kind": "sensor_terminal",
+              "terminal": "DQ"
+            },
+            {
+              "kind": "shared_net",
+              "net": "3v3"
+            }
+          ],
+          "required": true
+        }
+      ],
+      "identification": {
+        "visual_profile": "stainless_probe_3wire",
+        "form_factor": "Stainless steel tube on a cable, three wires",
+        "connectors": [
+          "Bare wires or a 3-pin header"
+        ],
+        "terminal_patterns": [
+          "red / black / yellow"
+        ],
+        "recognition": "A metal bullet-shaped probe on a cable with exactly three wires. A two-wire probe is a different, unsupported part."
+      },
+      "resource_requirements": [
+        {
+          "kind": "onewire_bus",
+          "sharing": "exclusive",
+          "rail": null,
+          "params": {},
+          "note": "One probe per pin until ROM addressing is honoured."
+        },
+        {
+          "kind": "supply",
+          "sharing": "shared",
+          "rail": "3v3",
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [],
+      "detection": "bus_presence",
+      "detection_reported": false,
+      "detection_note": "OneWire ROM enumeration is physically possible but discovery does not perform it — the reported ds18b20 array is always empty.",
+      "interpretation": {
+        "device_type": "ds18b20",
+        "kind": "ready"
+      },
+      "reference_hardware": [
+        {
+          "manufacturer": "Maxim/Analog Devices",
+          "model": "DS18B20",
+          "role": "verified_reference",
+          "note": "The sensor die; probe assemblies are generic."
+        }
+      ],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "not_applicable",
+      "usage_constraints": [
+        {
+          "code": "three_wire_only",
+          "note": "Three-wire only. Parasite power (two-wire) is not supported."
+        },
+        {
+          "code": "one_probe_per_pin",
+          "note": "One probe per pin. NodeGarden does not address multiple probes on a shared bus yet, and a second probe would read as the first."
+        },
+        {
+          "code": "cable_entry_must_stay_dry",
+          "note": "The stainless tube is sealed; the cable entry into the reservoir lid is not. Route the cable so water cannot track down it."
+        }
+      ],
+      "compatibility_tags": [],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "exact_reference",
+        "visual_match",
+        "custom"
+      ],
+      "notes": null
+    },
+    {
+      "recipe_id": "ph_gravity_v2_compatible",
+      "recipe_version": 1,
+      "display_name": "Analog pH probe and interface board",
+      "beginner_label": "pH probe",
+      "support_level": "standard",
+      "device_type": "analog_ph",
+      "provides": [
+        {
+          "measurement": "ph",
+          "output": null
+        }
+      ],
+      "compatibility_class_name": "BNC pH electrode with analog interface board",
+      "interface": "analog",
+      "supply_rail": "3v3",
+      "terminals": [
+        {
+          "label": "-",
+          "alt_labels": [
+            "G",
+            "GND"
+          ],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": "Ground on the 3-pin signal connector."
+        },
+        {
+          "label": "+",
+          "alt_labels": [
+            "V",
+            "VCC"
+          ],
+          "role": "power",
+          "binding": "supply",
+          "binding_reason": null,
+          "required": true,
+          "note": "Supply on the 3-pin signal connector."
+        },
+        {
+          "label": "A",
+          "alt_labels": [
+            "S",
+            "PO",
+            "OUT"
+          ],
+          "role": "signal",
+          "binding": "adc_input",
+          "binding_reason": null,
+          "required": true,
+          "note": "Analog output to the node's ADC pin."
+        },
+        {
+          "label": "BNC",
+          "alt_labels": [],
+          "role": "signal",
+          "binding": "module_local",
+          "binding_reason": "electrode_attachment",
+          "required": false,
+          "note": "The electrode screws onto the board here, not onto the node."
+        }
+      ],
+      "external_parts": [],
+      "identification": {
+        "visual_profile": "small_bnc_analog_ph_board",
+        "form_factor": "Small interface board with a BNC socket on one edge",
+        "connectors": [
+          "BNC socket",
+          "3-pin signal connector"
+        ],
+        "terminal_patterns": [
+          "- + A",
+          "G V S"
+        ],
+        "recognition": "A small board with a silver BNC screw connector for the probe and a three-wire lead to the node. The glass bulb probe plugs into the BNC, never into the board's header."
+      },
+      "resource_requirements": [
+        {
+          "kind": "adc_input",
+          "sharing": "exclusive",
+          "rail": null,
+          "params": {},
+          "note": "ADC1 only; ADC2 is unusable while Wi-Fi is up."
+        },
+        {
+          "kind": "supply",
+          "sharing": "shared",
+          "rail": "3v3",
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [],
+      "detection": "undetectable",
+      "detection_reported": false,
+      "detection_note": "An analog voltage carries no identity. Nothing NodeGarden can read distinguishes a pH board from any other analog source.",
+      "interpretation": {
+        "device_type": "analog_ph",
+        "kind": "calibration",
+        "title": "Calibrate pH probe",
+        "subtitle": "Two-point calibration",
+        "start_label": "Start calibration",
+        "apply_label": "Save and request apply",
+        "lede": "Calibration teaches this probe how its signal maps to real pH readings. You will place it in two reference solutions of known value; NodeGarden waits until the reading settles before capturing each point.",
+        "preparation": [
+          "Rinse the probe with clean water and shake off the excess.",
+          "Place it in your first reference solution.",
+          "Wait for the reading to settle, then confirm the solution's value.",
+          "Repeat with a second solution of a different value."
+        ],
+        "points": [
+          {
+            "title": "First reference",
+            "instruction": "Place the probe in your first reference solution and let the reading settle.",
+            "fixed_value": null,
+            "fixed_value_label": null,
+            "anchor_key": null
+          },
+          {
+            "title": "Second reference",
+            "instruction": "Rinse the probe, place it in a second solution of a different value, and let the reading settle.",
+            "fixed_value": null,
+            "fixed_value_label": null,
+            "anchor_key": null
+          }
+        ],
+        "reference": {
+          "label": "Reference pH",
+          "helper": "Use the value printed on your calibration solution.",
+          "display_unit": "pH",
+          "canonical_unit": "pH",
+          "input_step": "0.01",
+          "presets": [
+            4.0,
+            7.0,
+            10.0
+          ],
+          "allow_custom": true
+        },
+        "trail_labels": [
+          "First reference",
+          "Second reference"
+        ],
+        "review_copy": "Both reference points are captured. Saving sends the new calibration to the node; it applies once the node confirms.",
+        "result_pending_copy": "The node has been asked to apply this calibration. It becomes active once the node acknowledges it."
+      },
+      "reference_hardware": [
+        {
+          "manufacturer": "DFRobot",
+          "model": "Gravity analog pH V2",
+          "role": "verified_reference",
+          "note": "The interface board this class is qualified against."
+        }
+      ],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "not_applicable",
+      "usage_constraints": [
+        {
+          "code": "long_term_immersion_recommendation",
+          "note": "For permanent reservoir monitoring, use an industrial probe rated for continuous immersion. A lab probe wires identically and calibrates identically, but is built for intermittent use and degrades if left in solution."
+        },
+        {
+          "code": "probe_must_not_dry_out",
+          "note": "Store the electrode wet. A pH bulb that dries out may never calibrate correctly again."
+        }
+      ],
+      "compatibility_tags": [
+        "high_impedance_potentiometric"
+      ],
+      "compatibility_constraints": [
+        {
+          "with_category": "conductivity_excitation",
+          "standard_policy": "blocked",
+          "reason_code": "shared_water_interference",
+          "note": "Conductivity excitation couples into a high-impedance pH electrode sharing the same solution and ground. NodeGarden has no isolation hardware, so Standard Mode does not plan both on one node."
+        }
+      ],
+      "match_methods": [
+        "exact_reference",
+        "visual_match",
+        "custom"
+      ],
+      "notes": null
+    },
+    {
+      "recipe_id": "ec_budget_tds_analog_compatible",
+      "recipe_version": 1,
+      "display_name": "Budget analog conductivity probe",
+      "beginner_label": "EC probe (budget)",
+      "support_level": "standard",
+      "device_type": "analog_ec",
+      "provides": [
+        {
+          "measurement": "ec",
+          "output": null
+        }
+      ],
+      "compatibility_class_name": "Budget TDS-style analog conductivity module",
+      "interface": "analog",
+      "supply_rail": "3v3",
+      "terminals": [
+        {
+          "label": "GND",
+          "alt_labels": [
+            "-",
+            "G"
+          ],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "VCC",
+          "alt_labels": [
+            "+",
+            "V"
+          ],
+          "role": "power",
+          "binding": "supply",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "AOUT",
+          "alt_labels": [
+            "A",
+            "S",
+            "OUT",
+            "TDS"
+          ],
+          "role": "signal",
+          "binding": "adc_input",
+          "binding_reason": null,
+          "required": true,
+          "note": "Analog output to the node's ADC pin."
+        },
+        {
+          "label": "PROBE",
+          "alt_labels": [],
+          "role": "signal",
+          "binding": "module_local",
+          "binding_reason": "probe_attachment",
+          "required": false,
+          "note": "The two-pin probe lead plugs into the board here."
+        }
+      ],
+      "external_parts": [],
+      "identification": {
+        "visual_profile": "small_analog_conductivity_board",
+        "form_factor": "Small analog board with a separate two-electrode probe",
+        "connectors": [
+          "3-pin signal connector",
+          "2-pin or XH probe socket"
+        ],
+        "terminal_patterns": [
+          "GND VCC AOUT",
+          "- + A"
+        ],
+        "recognition": "A small board with a three-wire lead to the node and a separate probe on a cable ending in two parallel metal pins inside a plastic sleeve. Often sold as a 'TDS meter' — it measures conductivity regardless of the label."
+      },
+      "resource_requirements": [
+        {
+          "kind": "adc_input",
+          "sharing": "exclusive",
+          "rail": null,
+          "params": {},
+          "note": "ADC1 only; ADC2 is unusable while Wi-Fi is up."
+        },
+        {
+          "kind": "supply",
+          "sharing": "shared",
+          "rail": "3v3",
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [],
+      "detection": "undetectable",
+      "detection_reported": false,
+      "detection_note": "Analog output; no identity to read.",
+      "interpretation": {
+        "device_type": "analog_ec",
+        "kind": "calibration",
+        "title": "Calibrate EC probe",
+        "subtitle": "Two-point calibration",
+        "start_label": "Start calibration",
+        "apply_label": "Save and request apply",
+        "lede": "Calibration teaches this probe how its signal maps to real conductivity readings. You will place it in two liquids of known EC; NodeGarden waits until the reading settles before capturing each point.",
+        "preparation": [
+          "Rinse the probe with clean water and shake off the excess.",
+          "Place it in your first liquid of known EC.",
+          "Let it reach the temperature it normally operates at, then confirm the value.",
+          "Repeat with a second liquid of a different EC."
+        ],
+        "points": [
+          {
+            "title": "First reference",
+            "instruction": "Place the probe in your first liquid and let the reading settle. Enter the known EC of the liquid the probe is in.",
+            "fixed_value": null,
+            "fixed_value_label": null,
+            "anchor_key": null
+          },
+          {
+            "title": "Second reference",
+            "instruction": "Rinse the probe, place it in a liquid of clearly different EC, and let the reading settle.",
+            "fixed_value": null,
+            "fixed_value_label": null,
+            "anchor_key": null
+          }
+        ],
+        "reference": {
+          "label": "Reference EC",
+          "helper": "Use the value printed on your calibration solution, or enter the reading from a trusted handheld EC meter.",
+          "display_unit": "mS/cm",
+          "canonical_unit": "µS/cm",
+          "input_step": "0.001",
+          "presets": [
+            1413,
+            2760
+          ],
+          "allow_custom": true
+        },
+        "trail_labels": [
+          "First reference",
+          "Second reference"
+        ],
+        "review_copy": "Both reference points are captured. Saving sends the new calibration to the node; it applies once the node confirms.",
+        "result_pending_copy": "The node has been asked to apply this calibration. It becomes active once the node acknowledges it."
+      },
+      "reference_hardware": [],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "pending_reference_qualification",
+      "usage_constraints": [
+        {
+          "code": "budget_grade",
+          "note": "Hobby-grade hardware. Good enough to watch a reservoir trend day to day; not a laboratory instrument."
+        },
+        {
+          "code": "estimated_uncompensated",
+          "note": "Readings are uncompensated for temperature. Conductivity moves roughly 2% per °C, so calibrate at the temperature the probe actually works at and compare readings taken at similar temperatures."
+        },
+        {
+          "code": "continuous_monitoring_intent",
+          "note": "Intended for continuous in-reservoir monitoring rather than spot checks."
+        }
+      ],
+      "compatibility_tags": [
+        "conductivity_excitation"
+      ],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "visual_match",
+        "custom"
+      ],
+      "notes": "Calibration maps raw ADC straight to EC. No TDS ppm value and no vendor conversion factor exists anywhere in the chain."
+    },
+    {
+      "recipe_id": "ec_bnc_k1_analog_compatible",
+      "recipe_version": 1,
+      "display_name": "BNC K=1 analog EC probe",
+      "beginner_label": "EC probe (BNC)",
+      "support_level": "standard",
+      "device_type": "analog_ec",
+      "provides": [
+        {
+          "measurement": "ec",
+          "output": null
+        }
+      ],
+      "compatibility_class_name": "K=1 conductivity electrode with analog interface board",
+      "interface": "analog",
+      "supply_rail": "3v3",
+      "terminals": [
+        {
+          "label": "-",
+          "alt_labels": [
+            "G",
+            "GND"
+          ],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "+",
+          "alt_labels": [
+            "V",
+            "VCC"
+          ],
+          "role": "power",
+          "binding": "supply",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "A",
+          "alt_labels": [
+            "S",
+            "PO",
+            "OUT"
+          ],
+          "role": "signal",
+          "binding": "adc_input",
+          "binding_reason": null,
+          "required": true,
+          "note": "Analog output to the node's ADC pin."
+        },
+        {
+          "label": "BNC",
+          "alt_labels": [],
+          "role": "signal",
+          "binding": "module_local",
+          "binding_reason": "electrode_attachment",
+          "required": false,
+          "note": "The K=1 electrode screws onto the board here."
+        }
+      ],
+      "external_parts": [],
+      "identification": {
+        "visual_profile": "small_bnc_analog_ec_board",
+        "form_factor": "Small interface board with a BNC socket, like the pH board",
+        "connectors": [
+          "BNC socket",
+          "3-pin signal connector"
+        ],
+        "terminal_patterns": [
+          "- + A"
+        ],
+        "recognition": "Looks much like the pH interface board — a BNC socket and a three-wire lead — but the probe is a conductivity cell, usually a plastic or glass tube with rings or plates inside, not a glass bulb."
+      },
+      "resource_requirements": [
+        {
+          "kind": "adc_input",
+          "sharing": "exclusive",
+          "rail": null,
+          "params": {},
+          "note": "ADC1 only; ADC2 is unusable while Wi-Fi is up."
+        },
+        {
+          "kind": "supply",
+          "sharing": "shared",
+          "rail": "3v3",
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [],
+      "detection": "undetectable",
+      "detection_reported": false,
+      "detection_note": "Analog output; no identity to read.",
+      "interpretation": {
+        "device_type": "analog_ec",
+        "kind": "calibration",
+        "title": "Calibrate EC probe",
+        "subtitle": "Two-point calibration",
+        "start_label": "Start calibration",
+        "apply_label": "Save and request apply",
+        "lede": "Calibration teaches this probe how its signal maps to real conductivity readings. You will place it in two liquids of known EC; NodeGarden waits until the reading settles before capturing each point.",
+        "preparation": [
+          "Rinse the probe with clean water and shake off the excess.",
+          "Place it in your first liquid of known EC.",
+          "Let it reach the temperature it normally operates at, then confirm the value.",
+          "Repeat with a second liquid of a different EC."
+        ],
+        "points": [
+          {
+            "title": "First reference",
+            "instruction": "Place the probe in your first liquid and let the reading settle. Enter the known EC of the liquid the probe is in.",
+            "fixed_value": null,
+            "fixed_value_label": null,
+            "anchor_key": null
+          },
+          {
+            "title": "Second reference",
+            "instruction": "Rinse the probe, place it in a liquid of clearly different EC, and let the reading settle.",
+            "fixed_value": null,
+            "fixed_value_label": null,
+            "anchor_key": null
+          }
+        ],
+        "reference": {
+          "label": "Reference EC",
+          "helper": "Use the value printed on your calibration solution, or enter the reading from a trusted handheld EC meter.",
+          "display_unit": "mS/cm",
+          "canonical_unit": "µS/cm",
+          "input_step": "0.001",
+          "presets": [
+            1413,
+            2760
+          ],
+          "allow_custom": true
+        },
+        "trail_labels": [
+          "First reference",
+          "Second reference"
+        ],
+        "review_copy": "Both reference points are captured. Saving sends the new calibration to the node; it applies once the node confirms.",
+        "result_pending_copy": "The node has been asked to apply this calibration. It becomes active once the node acknowledges it."
+      },
+      "reference_hardware": [
+        {
+          "manufacturer": "DFRobot",
+          "model": "Gravity analog EC (DFR0300-class, K=1)",
+          "role": "verified_reference",
+          "note": null
+        }
+      ],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "pending_reference_qualification",
+      "usage_constraints": [
+        {
+          "code": "long_term_immersion_not_recommended",
+          "note": "Lab-grade cell. It is accurate, but it is not built to sit in a nutrient reservoir permanently — expect drift and fouling if it is left immersed."
+        },
+        {
+          "code": "estimated_uncompensated",
+          "note": "Readings are uncompensated for temperature. Calibrate at the temperature the probe actually works at."
+        }
+      ],
+      "compatibility_tags": [
+        "conductivity_excitation"
+      ],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "exact_reference",
+        "visual_match",
+        "custom"
+      ],
+      "notes": null
+    },
+    {
+      "recipe_id": "ec_industrial_continuous_unqualified",
+      "recipe_version": 1,
+      "display_name": "Industrial continuous EC chain",
+      "beginner_label": "EC probe (industrial)",
+      "support_level": "pro",
+      "device_type": "analog_ec",
+      "provides": [
+        {
+          "measurement": "ec",
+          "output": null
+        }
+      ],
+      "compatibility_class_name": "Industrial continuous-immersion conductivity chain",
+      "interface": "analog",
+      "supply_rail": null,
+      "terminals": [],
+      "external_parts": [],
+      "identification": null,
+      "resource_requirements": [],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [],
+      "detection": "undetectable",
+      "detection_reported": false,
+      "detection_note": null,
+      "interpretation": {
+        "device_type": "analog_ec",
+        "kind": "calibration",
+        "title": "Calibrate EC probe",
+        "subtitle": "Two-point calibration",
+        "start_label": "Start calibration",
+        "apply_label": "Save and request apply",
+        "lede": "Calibration teaches this probe how its signal maps to real conductivity readings. You will place it in two liquids of known EC; NodeGarden waits until the reading settles before capturing each point.",
+        "preparation": [
+          "Rinse the probe with clean water and shake off the excess.",
+          "Place it in your first liquid of known EC.",
+          "Let it reach the temperature it normally operates at, then confirm the value.",
+          "Repeat with a second liquid of a different EC."
+        ],
+        "points": [
+          {
+            "title": "First reference",
+            "instruction": "Place the probe in your first liquid and let the reading settle. Enter the known EC of the liquid the probe is in.",
+            "fixed_value": null,
+            "fixed_value_label": null,
+            "anchor_key": null
+          },
+          {
+            "title": "Second reference",
+            "instruction": "Rinse the probe, place it in a liquid of clearly different EC, and let the reading settle.",
+            "fixed_value": null,
+            "fixed_value_label": null,
+            "anchor_key": null
+          }
+        ],
+        "reference": {
+          "label": "Reference EC",
+          "helper": "Use the value printed on your calibration solution, or enter the reading from a trusted handheld EC meter.",
+          "display_unit": "mS/cm",
+          "canonical_unit": "µS/cm",
+          "input_step": "0.001",
+          "presets": [
+            1413,
+            2760
+          ],
+          "allow_custom": true
+        },
+        "trail_labels": [
+          "First reference",
+          "Second reference"
+        ],
+        "review_copy": "Both reference points are captured. Saving sends the new calibration to the node; it applies once the node confirms.",
+        "result_pending_copy": "The node has been asked to apply this calibration. It becomes active once the node acknowledges it."
+      },
+      "reference_hardware": [],
+      "qualification": "pending_reference_qualification",
+      "measurement_range": null,
+      "range_qualification": "pending_reference_qualification",
+      "usage_constraints": [
+        {
+          "code": "pending_hardware_qualification",
+          "note": "Industrial continuous EC reference hardware is pending qualification. NodeGarden does not yet name a probe, transmitter or signal-conditioning chain for this class."
+        }
+      ],
+      "compatibility_tags": [
+        "conductivity_excitation"
+      ],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "custom"
+      ],
+      "notes": "Architectural slot only. Standard Mode must not offer this, and no wiring guidance exists for it."
+    },
+    {
+      "recipe_id": "light_bh1750_compatible",
+      "recipe_version": 1,
+      "display_name": "BH1750 ambient light sensor",
+      "beginner_label": "Light sensor",
+      "support_level": "standard",
+      "device_type": "bh1750",
+      "provides": [
+        {
+          "measurement": "light",
+          "output": null
+        }
+      ],
+      "compatibility_class_name": "BH1750 I2C light breakout",
+      "interface": "i2c",
+      "supply_rail": "3v3",
+      "terminals": [
+        {
+          "label": "VCC",
+          "alt_labels": [
+            "VIN",
+            "3V3"
+          ],
+          "role": "power",
+          "binding": "supply",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "GND",
+          "alt_labels": [],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "SCL",
+          "alt_labels": [],
+          "role": "bus_clock",
+          "binding": "i2c_scl",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "SDA",
+          "alt_labels": [],
+          "role": "bus_data",
+          "binding": "i2c_sda",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "ADDR",
+          "alt_labels": [],
+          "role": "address_select",
+          "binding": "not_connected",
+          "binding_reason": "standard_default",
+          "required": false,
+          "note": "Leave unconnected in Standard Mode; the module then answers at 0x23."
+        }
+      ],
+      "external_parts": [],
+      "identification": {
+        "visual_profile": "small_i2c_light_breakout",
+        "form_factor": "Small breakout with a clear/white square sensor package",
+        "connectors": [
+          "0.1in header, 5 pins"
+        ],
+        "terminal_patterns": [
+          "VCC GND SCL SDA ADDR"
+        ],
+        "recognition": "A small board with a clear square sensor window and a five-pin header whose last pin is labelled ADDR."
+      },
+      "resource_requirements": [
+        {
+          "kind": "i2c_bus",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "supply",
+          "sharing": "shared",
+          "rail": "3v3",
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [
+        "0x23",
+        "0x5C"
+      ],
+      "detection": "bus_presence",
+      "detection_reported": false,
+      "detection_note": "The module ACKs on the I2C scan, but discovery only chip-IDs the Bosch addresses and drops every other ACK, so a BH1750 is never reported as found.",
+      "interpretation": {
+        "device_type": "bh1750",
+        "kind": "ready"
+      },
+      "reference_hardware": [
+        {
+          "manufacturer": "ROHM",
+          "model": "BH1750FVI",
+          "role": "verified_reference",
+          "note": null
+        },
+        {
+          "manufacturer": "Generic",
+          "model": "GY-302 breakout",
+          "role": "documented_example",
+          "note": null
+        }
+      ],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "not_applicable",
+      "usage_constraints": [
+        {
+          "code": "sensor_window_must_stay_clean",
+          "note": "Dust or condensation on the sensor window reads as less light. Mount it where it can be wiped."
+        }
+      ],
+      "compatibility_tags": [],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "exact_reference",
+        "visual_match",
+        "custom"
+      ],
+      "notes": null
+    },
+    {
+      "recipe_id": "soil_capacitive_v12_compatible",
+      "recipe_version": 1,
+      "display_name": "Capacitive soil moisture sensor",
+      "beginner_label": "Soil moisture sensor",
+      "support_level": "standard",
+      "device_type": "analog_soil",
+      "provides": [
+        {
+          "measurement": "soil_moisture",
+          "output": null
+        }
+      ],
+      "compatibility_class_name": "Capacitive soil moisture probe, v1.2-style",
+      "interface": "analog",
+      "supply_rail": "3v3",
+      "terminals": [
+        {
+          "label": "VCC",
+          "alt_labels": [
+            "+",
+            "V"
+          ],
+          "role": "power",
+          "binding": "supply",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "GND",
+          "alt_labels": [
+            "-",
+            "G"
+          ],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": null
+        },
+        {
+          "label": "AOUT",
+          "alt_labels": [
+            "A",
+            "SIG",
+            "OUT"
+          ],
+          "role": "signal",
+          "binding": "adc_input",
+          "binding_reason": null,
+          "required": true,
+          "note": "Analog output to the node's ADC pin."
+        }
+      ],
+      "external_parts": [],
+      "identification": {
+        "visual_profile": "capacitive_soil_pcb_v12",
+        "form_factor": "Long single-piece PCB blade, ~10 cm, no exposed prongs",
+        "connectors": [
+          "3-pin connector at the wide top end"
+        ],
+        "terminal_patterns": [
+          "VCC GND AOUT"
+        ],
+        "recognition": "One long circuit board with a pointed end and no metal prongs, usually printed with a version marking near the top. A sensor with two separate metal spikes is a resistive sensor — a different, unsupported part."
+      },
+      "resource_requirements": [
+        {
+          "kind": "adc_input",
+          "sharing": "exclusive",
+          "rail": null,
+          "params": {},
+          "note": "ADC1 only; ADC2 is unusable while Wi-Fi is up."
+        },
+        {
+          "kind": "supply",
+          "sharing": "shared",
+          "rail": "3v3",
+          "params": {},
+          "note": null
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {}
+      },
+      "i2c_addresses": [],
+      "detection": "undetectable",
+      "detection_reported": false,
+      "detection_note": "Analog output; no identity to read.",
+      "interpretation": {
+        "device_type": "analog_soil",
+        "kind": "scaling",
+        "title": "Set moisture range",
+        "subtitle": "Dry and wet reference",
+        "start_label": "Start setting the range",
+        "apply_label": "Save moisture range",
+        "lede": "This teaches NodeGarden what dry and wet mean for this sensor. You will capture the sensor's reading in each condition; NodeGarden turns the two into a moisture percentage.",
+        "preparation": [
+          "Have the probe in dry soil (or clean and dry in air) for the first reading.",
+          "Have water or thoroughly wet soil ready for the second.",
+          "The sensor reports on its normal reading interval — each capture waits for a fresh reading."
+        ],
+        "points": [
+          {
+            "title": "Dry reference",
+            "instruction": "Place the probe in dry soil and wait for the next reading before capturing.",
+            "fixed_value": 0,
+            "fixed_value_label": "0% moisture",
+            "anchor_key": "dry"
+          },
+          {
+            "title": "Wet reference",
+            "instruction": "Fully wet the soil or submerge the probe tip and wait for the next reading before capturing.",
+            "fixed_value": 100,
+            "fixed_value_label": "100% moisture",
+            "anchor_key": "wet"
+          }
+        ],
+        "reference": null,
+        "trail_labels": [
+          "Dry reference",
+          "Wet reference"
+        ],
+        "review_copy": "Both references are captured. Saving pushes a new configuration to the node; moisture readings start once the node applies it.",
+        "result_pending_copy": "The moisture range was saved as the desired configuration. It takes effect once the node applies that revision."
+      },
+      "reference_hardware": [
+        {
+          "manufacturer": "DFRobot",
+          "model": "SEN0193 capacitive soil moisture",
+          "role": "verified_reference",
+          "note": null
+        }
+      ],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "pending_reference_qualification",
+      "usage_constraints": [
+        {
+          "code": "electronics_must_remain_dry",
+          "note": "Only the lower blade goes into the soil. The top section with the connector and components must stay above the surface and dry."
+        },
+        {
+          "code": "capacitive_only",
+          "note": "Capacitive sensors only. Resistive two-prong probes corrode in continuous use and are Pro/custom, not Standard."
+        }
+      ],
+      "compatibility_tags": [],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "exact_reference",
+        "visual_match",
+        "custom"
+      ],
+      "notes": null
+    },
+    {
+      "recipe_id": "level_float_switch_2wire",
+      "recipe_version": 1,
+      "display_name": "Water level switch",
+      "beginner_label": "Low-water switch",
+      "support_level": "standard",
+      "device_type": "float_switch",
+      "provides": [
+        {
+          "measurement": "water_level_switch",
+          "output": null
+        }
+      ],
+      "compatibility_class_name": "Two-wire passive reed float switch",
+      "interface": "digital",
+      "supply_rail": null,
+      "terminals": [
+        {
+          "label": "W1",
+          "alt_labels": [
+            "either wire"
+          ],
+          "role": "signal",
+          "binding": "digital_input",
+          "binding_reason": null,
+          "required": true,
+          "note": "Polarity-free: a dry contact has no + or -."
+        },
+        {
+          "label": "W2",
+          "alt_labels": [
+            "either wire"
+          ],
+          "role": "ground",
+          "binding": "ground",
+          "binding_reason": null,
+          "required": true,
+          "note": "Whichever wire is not on the input pin goes to GND."
+        }
+      ],
+      "external_parts": [],
+      "identification": {
+        "visual_profile": "float_switch_2wire",
+        "form_factor": "Threaded or clip-in body with a sliding float collar",
+        "connectors": [
+          "Two bare wires"
+        ],
+        "terminal_patterns": [
+          "two wires, unmarked"
+        ],
+        "recognition": "A small plastic body with a ring or ball that slides up and down a short stem, and exactly two wires with no markings."
+      },
+      "resource_requirements": [
+        {
+          "kind": "digital_input",
+          "sharing": "exclusive",
+          "rail": null,
+          "params": {
+            "requires_internal_pull_up": true
+          },
+          "note": "Needs the ESP32's internal pull-up. A passive contact drives nothing; without the pull-up the pin floats and reports noise."
+        },
+        {
+          "kind": "ground",
+          "sharing": "shared",
+          "rail": null,
+          "params": {},
+          "note": null
+        }
+      ],
+      "config_defaults": {
+        "params": {
+          "pull": "up",
+          "inverted": false
+        }
+      },
+      "i2c_addresses": [],
+      "detection": "undetectable",
+      "detection_reported": false,
+      "detection_note": "A passive contact announces nothing.",
+      "interpretation": {
+        "device_type": "float_switch",
+        "kind": "ready"
+      },
+      "reference_hardware": [
+        {
+          "manufacturer": "Generic",
+          "model": "Two-wire reed float switch",
+          "role": "documented_example",
+          "note": "No branded reference; the class is uniform."
+        }
+      ],
+      "qualification": "qualified",
+      "measurement_range": null,
+      "range_qualification": "not_applicable",
+      "usage_constraints": [
+        {
+          "code": "guided_mounting_orientation",
+          "note": "Mount it the way the guide shows. NodeGarden reads the contact the canonical way round; an inverted mounting reports the opposite state and is corrected in Node Detail, not here."
+        },
+        {
+          "code": "switch_not_continuous_level",
+          "note": "This reports two states — above or below the float. It is not a continuous reservoir level and cannot report how full the tank is."
+        }
+      ],
+      "compatibility_tags": [],
+      "compatibility_constraints": [],
+      "match_methods": [
+        "exact_reference",
+        "visual_match",
+        "custom"
+      ],
+      "notes": null
+    }
+  ]
+}

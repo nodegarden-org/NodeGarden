@@ -1,0 +1,633 @@
+/* Node Detail — Camera workspace.
+   Tokens only: the surface has to stay readable in both themes, and the image
+   area must keep a stable box so a loading or failing frame never shifts the
+   page. */
+
+.cam {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+/* --- Primary image ------------------------------------------------------- */
+
+.cam-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.cam-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  /* A neutral, deliberately quiet surface for photographic content. */
+  aspect-ratio: 4 / 3;
+  max-height: 62vh;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+}
+
+.cam-frame-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.cam-media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Never stretch a frame whose real aspect ratio the hub does not report. */
+}
+
+.cam-frame-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: var(--measure-prose);
+  padding: var(--space-lg);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.cam-frame-state strong {
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.cam-frame-state p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.cam-frame-state--error strong { color: var(--color-error); }
+.cam-frame-state--loading { color: var(--text-muted); }
+
+.cam-badge {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cam-badge--live {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.cam-stage-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.cam-caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  max-width: var(--measure-prose);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* --- Controls ------------------------------------------------------------ */
+
+.cam-controls {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.cam-control {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.cam-control-icon { color: var(--text-muted); padding-top: 2px; }
+
+.cam-control-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+  flex: 1;
+}
+
+.cam-control-body strong { color: var(--text-primary); font-size: 14px; }
+
+.cam-control-body p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.cam-control-note { color: var(--color-warning) !important; }
+
+.cam-availability {
+  align-self: flex-start;
+  padding: 1px var(--space-2xs);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.cam-availability--immediate { color: var(--color-ok); }
+.cam-availability--queued_until_contact { color: var(--color-warning); }
+.cam-availability--blocked { color: var(--text-muted); }
+.cam-availability--unknown { color: var(--text-muted); }
+
+/* --- Sections ------------------------------------------------------------ */
+
+.cam-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.cam-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.cam-section-head h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.cam-section-note,
+.cam-muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.cam-inline-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+/* --- Gallery ------------------------------------------------------------- */
+
+.cam-gallery {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cam-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: var(--touch-target-min);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-soft);
+  cursor: pointer;
+}
+
+.cam-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cam-thumb--fact {
+  flex-direction: column;
+  gap: var(--space-2xs);
+  cursor: default;
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.cam-thumb--fetch_failed { border-color: var(--color-error); color: var(--color-error); }
+
+.cam-thumb-fact { font-size: 12px; font-weight: 700; }
+
+.cam-thumb-time {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: left;
+}
+
+.cam-thumb--fact .cam-thumb-time { position: static; background: none; text-align: center; }
+
+/* --- Timelapses ---------------------------------------------------------- */
+
+.cam-clips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cam-clip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding: var(--space-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.cam-clip-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.cam-clip-body strong { color: var(--text-primary); font-size: 14px; }
+
+.cam-clip-status { font-size: 12px; font-weight: 700; }
+.cam-clip-status--positive { color: var(--color-ok); }
+.cam-clip-status--attention { color: var(--color-warning); }
+.cam-clip-status--danger { color: var(--color-error); }
+.cam-clip-status--neutral { color: var(--text-secondary); }
+
+.cam-clip-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+
+.cam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cam-btn:disabled,
+.cam-btn--disabled {
+  cursor: not-allowed;
+  color: var(--text-muted);
+  opacity: .6;
+}
+
+.cam-btn--primary {
+  border-color: var(--brand-garden-on-surface);
+  background: var(--color-primary);
+  color: var(--text-inverse);
+}
+
+.cam-btn--primary:disabled { border-color: var(--border-subtle); background: var(--bg-surface); }
+.cam-btn--danger { color: var(--color-error); }
+
+/* The frame clips the image button. Draw focus outside the frame. */
+.cam-btn:focus-visible,
+.cam-thumb:focus-visible,
+.cam-frame:has(.cam-frame-open:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* --- Dialog content ------------------------------------------------------ */
+
+.cam-viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.cam-viewer-img,
+.cam-video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-soft);
+}
+
+.cam-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.cam-composer label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cam-composer select {
+  min-height: var(--touch-target-min);
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+/* --- Storage ------------------------------------------------------------- */
+
+.cam-storage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  margin: 0;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.cam-storage a { color: var(--text-secondary); }
+
+
+/* --- Camera state -------------------------------------------------------- */
+
+/* Present whenever the camera is anything other than working, and absent when
+   it is: silence is the right amount of chrome for "fine". */
+.cam-status {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: flex-start;
+  padding: var(--space-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.cam-status--failed {
+  border-color: var(--color-error);
+  color: var(--text-secondary);
+}
+
+.cam-status--failed > svg { color: var(--color-error); }
+
+.cam-status--offline {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-soft);
+}
+
+.cam-status > svg { flex: 0 0 auto; margin-top: 2px; }
+
+.cam-status-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.cam-status-body strong { color: var(--text-primary); font-size: 14px; }
+.cam-status-body p { margin: 0; font-size: 13px; line-height: 1.45; }
+.cam-status-step { color: var(--text-primary); }
+.cam-status-aside { color: var(--text-muted); font-size: 12px; }
+
+/* A text-styled button, not a link: it changes this page, it does not go
+   anywhere. Keyboard reachable and focus-visible like every other control. */
+.cam-linkish:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cam-linkish {
+  align-self: flex-start;
+  min-height: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cam-status-technical {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2xs) var(--space-sm);
+  margin: 0;
+  font-size: 12px;
+}
+
+.cam-status-technical dt { color: var(--text-muted); }
+.cam-status-technical dd { margin: 0; color: var(--text-secondary); word-break: break-word; }
+
+/* --- Live session -------------------------------------------------------- */
+
+.cam-live-status {
+  margin: 0;
+  padding-top: var(--space-2xs);
+  color: var(--text-muted);
+  font-size: 12px;
+  min-height: 1em;   /* reserved, so an announcement never shifts the layout */
+}
+
+.cam-live-recovery {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: var(--space-2xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.cam-live-recovery-text {
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* --- Settings ------------------------------------------------------------ */
+
+.cam-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.cam-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cam-field legend,
+.cam-field > strong {
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cam-field-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cam-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.cam-choices--stacked { flex-direction: column; }
+
+.cam-choice {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: flex-start;
+  min-height: var(--touch-target-min);
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cam-choice:has(input:checked) {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+}
+
+/* Focus follows the radio, but the whole row is the target, so the ring goes
+   on the row — the same ring every other control on this tab uses. */
+.cam-choice:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cam-choice input { margin-top: 2px; flex: 0 0 auto; }
+
+.cam-choice span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cam-choice em {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.cam-settings-actions {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* --- Narrow viewports ---------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .cam-frame { aspect-ratio: 1 / 1; }
+  .cam-gallery { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .cam-clip { align-items: flex-start; flex-direction: column; }
+  /* Recovery and settings actions stack rather than squeeze: a retry button
+     narrower than a fingertip is not a retry button. */
+  .cam-live-recovery { align-items: stretch; flex-direction: column; }
+  .cam-settings-actions { justify-content: stretch; }
+  .cam-settings-actions .cam-btn { flex: 1 1 auto; }
+}
+
+/* Camera state is never announced by animation — a still surface is the
+   calmest way to say "waiting". */
+@media (prefers-reduced-motion: reduce) {
+  .cam-btn { transition: none; }
+}

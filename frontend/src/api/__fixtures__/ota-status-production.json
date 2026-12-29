@@ -1,0 +1,77 @@
+{
+  "artifact_store": {
+    "conflicts": [],
+    "state": "ok"
+  },
+  "current_firmware": {
+    "build_hash": "fe1b2c3",
+    "changelog": null,
+    "file_size": 5600,
+    "sha256": "a20a1ef778eeac0aabab9b61a5323d5b7a4ddf566f43fda17e73f732eec1b49d",
+    "uploaded_at": "2026-11-25T10:58:53Z",
+    "version": "0.5.0-qual.1"
+  },
+  "current_firmware_integrity": "not_established",
+  "current_firmware_ota_v1": {
+    "compatible": true,
+    "reason_code": null
+  },
+  "current_firmware_state": "available",
+  "nodes": [
+    {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": null,
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": true,
+        "reason_codes": []
+      },
+      "ota_eligible": true,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-11-25T10:58:53.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    }
+  ],
+  "ota_support": {
+    "enabled": true,
+    "reason_code": null
+  }
+}

@@ -1,0 +1,38 @@
+# NodeGarden Appliance — whole-payload identity pins.
+#
+# One line per qualified payload composition:
+#
+#   <candidate-id>  <sha256 of the canonical identity document>
+#
+# WHAT THIS ANSWERS
+#
+# A payload directory verifies against its own SHA256SUMS, and its manifest
+# names every archive by digest. Both are INTERNAL: a payload assembled twice
+# from different bytes verifies perfectly against whichever SHA256SUMS came
+# with it. Until D3.6.1 there was no way to ask "is this the payload that was
+# qualified?" from outside the directory being asked about.
+#
+# This file is that outside. It is deliberately tiny, it lives in Git, and it
+# is the only place a payload's whole-object identity is written down.
+#
+# The identity is computed by payload_identity() in ./lib.sh over a canonical
+# document binding the candidate id, the manifest, SHA256SUMS, the measured
+# LOAD_BYTES and every file in the tree by content — never by mtime, owner or
+# path on somebody's disk, so a copy of a payload is the same payload.
+#
+# NOT A SIGNATURE. Anyone who can edit this file can edit the pin; it is an
+# anchor against accident and drift, not against an adversary with commit
+# access. Signing is out of scope until it is deliberately designed.
+#
+# ADDING A LINE IS A DELIBERATE ACT. It says: this exact payload composition
+# was assembled and qualified, and images built from it are the ones this
+# repository stands behind.
+
+# The D3.3 payload frozen at 520fa81 and carried by every D3.4/D3.5
+# qualification image since. Measured 2026-08-30 from the assembled payload
+# that produced them; its bytes are unchanged since 2026-08-26.
+d3.3-520fa81  b9de7d968b2683af6c60c8d51378188057007c5f14da2512d2364c57fc17eb8a
+
+# The D4.4.1 payload, carried by the guided first-boot image that passed
+# static and physical qualification.
+d4.4.1-f2425757  a55384fe2f664066c4462cce979e3a4f797a51fc1dd931b56b4d1eb10666b1dd

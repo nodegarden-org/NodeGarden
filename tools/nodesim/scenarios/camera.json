@@ -1,0 +1,27 @@
+{
+  "broker": {"host": "127.0.0.1", "port": 1883},
+  "seed": 12,
+  "nodes": [
+    {
+      "node_id": "ca4e12",
+      "node_generation": "gen_camera_sim",
+      "provisioned": true,
+      "board_profile": "bp_esp32cam",
+      "ip": "192.168.8.42",
+      "power_policy": "wired",
+      "devices": {},
+      "intervals": {},
+      "camera": {
+        "snapshot_interval": 300,
+        "snapshot_resolution": "svga",
+        "stream_resolution": "vga",
+        "storage_mode": "hub"
+      },
+      "camera_state": "ready",
+      "hardware": {
+        "camera_module": true,
+        "psram_size": 4194304
+      }
+    }
+  ]
+}

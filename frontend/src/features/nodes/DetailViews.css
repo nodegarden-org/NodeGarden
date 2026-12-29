@@ -1,0 +1,86 @@
+/* Detail board composition. The shell supplies the two scroll regions. */
+[data-ngds] .detail-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  color: var(--info);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2xs);
+}
+
+/* ---------- Board composition ---------- */
+[data-ngds] .detail-page { display: grid; gap: var(--space-md); align-content: start; padding-bottom: var(--space-2xl); }
+[data-ngds] .detail-board-head { display: grid; gap: var(--space-xs); }
+[data-ngds] .detail-stack { display: grid; gap: var(--space-lg); align-content: start; padding-top: var(--space-md); }
+[data-ngds] .detail-stack > .ngds-facts > .ngds-panel__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-ngds] .detail-page .ngds-tabpanel > .ngds-board { padding-top: var(--space-md); }
+[data-ngds] .detail-section { display: grid; gap: var(--space-sm); }
+[data-ngds] .detail-section__title { font: var(--font-section); }
+[data-ngds] .detail-cards {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+/* Row cards adapt to the board width: one column on phones, two or more
+   when the Information Board has room. */
+[data-ngds] .detail-cards[data-layout="row"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+[data-ngds] .detail-readings {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+}
+
+[data-ngds] .detail-page :is(.detail-stack, .detail-section, .detail-cards, .ngds-tabpanel),
+[data-ngds] .detail-page > * { min-width: 0; }
+[data-ngds] .detail-page { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+[data-ngds] .detail-board-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+[data-ngds] .detail-actions { display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: center; }
+[data-ngds] .detail-page .ngds-tab { overflow-wrap: normal; }
+
+/* Spend the hero offset before scrolling a tall detail column. Keep the
+   object at its natural height and leave room for the link's focus ring. */
+@media (min-width: 850px) {
+  [data-ngds] .ngds-spatial[data-mode="detail"] .ngds-spatial__anchor {
+    padding-block: 0 var(--space-xs);
+    grid-template-rows: minmax(0, var(--hero-offset)) max-content;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  [data-ngds] .ngds-spatial[data-mode="detail"] .ngds-spatial__anchor > * {
+    grid-row: 2;
+  }
+}
+[data-ngds] .detail-node-anchor { overflow-wrap: anywhere; }
+/* The narrow, side-by-side phone layout alone needs a zoom safeguard.
+   A desktop column can also be under 310px and uses the shared hero. */
+@media (max-width: 849.98px) {
+  [data-ngds] .ngds-spatial__anchor:has(.detail-node-anchor) { container-type: inline-size; }
+  @container (max-width: 310px) {
+    [data-ngds] .detail-node-anchor .ngds-anchor .ngds-anchor__art {
+      max-width: 38cqi;
+      max-height: 35cqi;
+    }
+  }
+}
+[data-ngds] .detail-page .nd-readings-toolbar { flex-wrap: wrap; }
+[data-ngds] .detail-page .nd-readings-ranges { max-width: 100%; flex-wrap: wrap; }
+/* Keep the short targets wide and wrap whole options, including the calendar icon. */
+[data-ngds] .detail-page .nd-readings-ranges button {
+  flex: 1 0 auto;
+  min-width: calc(var(--touch-target-min) + var(--space-sm));
+  white-space: nowrap;
+}
+[data-ngds] .detail-page .nd-preconditions { justify-content: start; }
+[data-ngds] .detail-page .nd-preconditions:empty { display: none; }
+[data-ngds] .detail-page .gd-menu-item { min-height: var(--touch-target-min); }
+[data-ngds] .detail-page .nd-title-edit { flex-wrap: wrap; }
+[data-ngds] .detail-page .nd-title-edit input { flex: 1; min-width: 0; }
+[data-ngds] .detail-page .nd-title-edit svg { position: static; }
+[data-ngds] .detail-page .gd-rename { grid-column: 1 / -1; }

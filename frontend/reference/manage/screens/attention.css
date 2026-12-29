@@ -1,0 +1,228 @@
+/* P2 DS-L05 owns the overlay. Only management uses the Journal row layout. */
+[data-ngds] .ngds-attention.ref-attention {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-height: calc(var(--disclosure-room) - var(--space-sm));
+  padding-block: var(--space-xs);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+[data-ngds] .ref-attention .ngds-icon-button {
+  color: var(--text-secondary);
+  margin-inline-end: calc(-1 * var(--space-sm));
+}
+[data-ngds] .ref-attention .ngds-attention__heading { font: var(--font-display); }
+@media (min-width: 850px) {
+  [data-ngds] .ref-attention .ngds-attention__heading { font: var(--font-page); }
+}
+[data-ngds] .ref-attention :is(ul, h3, h4, p) { margin: 0; }
+[data-ngds] .ap-header,
+[data-ngds] .ref-attention :is(.ap-link, summary) {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  gap: var(--space-xs);
+  color: var(--text-secondary);
+}
+[data-ngds] .ap-header { justify-content: space-between; flex-wrap: wrap; }
+[data-ngds] .ap-header h3 { font: var(--font-card); color: var(--text-primary); }
+[data-ngds] .ref-attention .ap-notice {
+  color: var(--assessment-attention);
+  padding-block: var(--space-xs);
+}
+[data-ngds] .ref-attention :is(.ap-entry, .ap-link) {
+  text-align: start;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-primary);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+[data-ngds] .ref-attention :is(.ap-entry, .ap-link, summary) { cursor: pointer; }
+[data-ngds] .ap-list { list-style: none; padding: 0; }
+[data-ngds] .ap-list li + li,
+[data-ngds] .ap-recent,
+[data-ngds] .ap-footer { border-top: var(--border-width) solid var(--border-subtle); }
+[data-ngds] .ref-attention .ap-entry { padding-block: var(--space-md); }
+[data-ngds] .ap-header + .ap-list li:first-child .ap-entry { padding-top: var(--space-xs); }
+[data-ngds] .ap-entry .jn-caption { display: grid; gap: var(--space-2xs); min-width: 0; }
+[data-ngds] .ap-entry .jn-icon,
+[data-ngds] .ap-state,
+[data-ngds] .ap-value strong { color: var(--assessment-color); }
+[data-ngds] .ap-list [data-status="active"] .ap-state { font: var(--font-body); }
+[data-ngds] .ap-list [data-status="closed"] .ap-value strong { color: var(--text-primary); }
+[data-ngds] .ap-state { font: var(--font-helper); font-variant-numeric: tabular-nums; }
+[data-ngds] .ap-entry[aria-expanded="true"] .jn-more { transform: rotate(-90deg); }
+[data-ngds] .ap-entry[aria-expanded="true"] { padding-bottom: var(--space-sm); }
+[data-ngds] .ap-entry:hover strong,
+[data-ngds] .ref-attention summary:hover { color: var(--info); }
+
+/* Expanded entry uses the same fact rows as Journal and Configuration. */
+[data-ngds] .ap-focus { padding-bottom: var(--space-xs); }
+[data-ngds] .ref-nc.ap-focus .ref-nc__rows > div { align-items: baseline; flex-wrap: wrap; row-gap: 0; }
+[data-ngds] .ap-focus dd { min-width: 0; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+[data-ngds] .ap-trigger {
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-soft);
+  padding: var(--space-md);
+}
+[data-ngds] .ap-trigger h4 {
+  font: var(--font-card);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+[data-ngds] .ap-trigger svg { color: var(--info); width: var(--icon-md); height: var(--icon-md); flex: none; }
+[data-ngds] .ap-value { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+[data-ngds] .ap-value strong { font: var(--font-metric-compact); }
+[data-ngds] .ap-trigger .ap-value + dl {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+[data-ngds] .ap-trigger dd { font: var(--font-body-strong); }
+[data-ngds] .ap-focus .ap-destination { color: var(--info); border-color: currentColor; }
+[data-ngds] .ap-tech { color: var(--text-secondary); font: var(--font-helper); }
+[data-ngds] .ap-focus .ap-tech > summary { font: var(--font-body); }
+[data-ngds] .ap-tech dd { color: var(--text-primary); }
+
+/* Default and empty states, followed by the two navigation choices. */
+[data-ngds] .ap-empty {
+  padding-block: var(--space-lg) var(--space-xl);
+  text-align: center;
+}
+[data-ngds] .ap-empty > span {
+  display: grid;
+  place-items: center;
+  margin: 0 auto var(--space-xs);
+  width: var(--space-3xl);
+  height: var(--space-3xl);
+  background: color-mix(in srgb, var(--assessment-ok) 9%, transparent);
+  color: var(--assessment-ok);
+  border-radius: 50%;
+}
+[data-ngds] .ap-empty svg { width: var(--icon-lg); height: var(--icon-lg); }
+[data-ngds] .ap-empty h3 { font: var(--font-section); margin-bottom: var(--space-2xs); }
+[data-ngds] .ref-attention summary { list-style: none; }
+[data-ngds] .ref-attention summary::-webkit-details-marker { display: none; }
+[data-ngds] .ref-attention :is(summary, .ap-link) svg { flex: none; width: var(--icon-sm); height: var(--icon-sm); }
+[data-ngds] .ref-attention details[open] > summary > svg:last-child { transform: rotate(180deg); }
+[data-ngds] .ap-recent > summary { padding-block: var(--space-md); font: var(--font-body-strong); }
+[data-ngds] .ap-recent[open] > summary { color: var(--text-primary); padding-bottom: var(--space-2xs); }
+[data-ngds] .ap-recent > summary svg:last-child { color: var(--info); }
+[data-ngds] .ap-window { margin-inline-start: auto; text-align: end; font: var(--font-body); color: var(--text-secondary); }
+[data-ngds] .ap-recent > .jn-muted { padding-bottom: var(--space-md); }
+[data-ngds] .ap-footer { padding-top: var(--space-2xs); }
+[data-ngds] .ref-attention .ap-link { font: var(--font-body-strong); color: var(--info); text-decoration: none; }
+[data-ngds] .ref-attention .ap-link:hover { text-decoration: underline; }
+[data-ngds] .ref-attention .ap-link svg:last-child,
+[data-ngds] .ref-attention :is(.ap-settings, .ap-tech) > summary svg:last-child { margin-inline-start: auto; }
+[data-ngds] .ap-settings > :is(.ap-link, p, details) { padding-inline-start: var(--space-lg); }
+[data-ngds] .ap-settings > :is(p, details) { padding-bottom: var(--space-xs); }
+@container (max-width: 310px) {
+  [data-ngds] .ap-entry.jn-line { gap: var(--space-xs); }
+  [data-ngds] .ap-entry .jn-icon { width: var(--icon-lg); height: var(--icon-lg); }
+  [data-ngds] .ap-focus dt { max-width: 100%; }
+  [data-ngds] .ap-recent > summary { flex-wrap: wrap; }
+}
+
+/* Fit the existing editor to the reference theme and safe viewport. */
+[data-ngds] .ref-global-rules {
+  --brand-garden-on-surface: var(--info);
+  position: fixed; inset:0; z-index:130; overflow-wrap:anywhere;
+}
+[data-ngds] .ref-global-rules .rsd-scrim {
+  grid-template-columns:minmax(0,1fr);
+  padding:var(--space-sm) var(--space-sm) 5rem;
+}
+[data-ngds] .ref-global-rules .rsd-dialog { max-height:calc(100dvh - 6rem); min-width:0; }
+[data-ngds] .ref-global-rules .rsd-body { min-height:0; }
+[data-ngds] .ref-global-rules :is(.rsd-head, .rsd-foot) { flex-wrap:wrap; padding:var(--space-sm); }
+[data-ngds] .ref-global-rules .rsd-head > div { flex:1; }
+[data-ngds] .ref-global-rules .ng-btn {
+  background:transparent; min-height:var(--touch-target-min); border:none; color:var(--info);
+  font:var(--font-body-strong); padding:var(--space-xs) var(--space-sm); cursor:pointer;
+}
+[data-ngds] .ref-global-rules .ng-btn--primary {
+  background:var(--action-bg); color:var(--action-text); border-radius:var(--radius-sm);
+}
+[data-ngds] .ref-global-rules > p {
+  position:absolute; z-index:131; inset:auto 0 0; text-align:center;
+  background:var(--bg-surface); padding:var(--space-xs); max-height:5rem; overflow:auto;
+}
+
+/* The shared editor keeps compact symbols inside separate touch targets. */
+[data-ngds] .ref-global-rules .rsd-rule-actions { gap: var(--space-xs); }
+[data-ngds] .ref-global-rules :is(.rsd-icon-button, .rsd-switch) {
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+}
+[data-ngds] .ref-global-rules .rsd-switch {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+}
+[data-ngds] .ref-global-rules .rsd-switch span {
+  width: 38px;
+  height: 22px;
+  padding: var(--border-width-emphasis);
+  transform: none;
+  background: var(--border-strong);
+  transition: none;
+}
+[data-ngds] .ref-global-rules .rsd-switch span::after {
+  display: block;
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+}
+[data-ngds] .ref-global-rules .rsd-switch[aria-checked="true"] span { background: var(--action-bg); }
+[data-ngds] .ref-global-rules .rsd-switch[aria-checked="true"] span::after { transform: translateX(16px); }
+[data-ngds] .ref-global-rules .rsd-level {
+  font: var(--font-body-strong);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-soft);
+}
+[data-ngds] .ref-global-rules .rsd-editor { grid-template-columns: minmax(0, 1fr); }
+[data-ngds] .ref-global-rules :is(.rsd-severities, .rsd-editor label, .rsd-editor select) { min-width: 0; }
+[data-ngds] .ref-global-rules .rsd-hint p { margin: 0; }
+[data-ngds] .ref-global-rules .rsd-hint strong { color: var(--assessment-attention); }
+[data-ngds] .ref-global-rules :is(.rsd-severities button, .rsd-advanced-toggle, .rsd-check, .rsd-editor select) {
+  min-height: var(--touch-target-min);
+}
+[data-ngds] .ref-global-rules .rsd-check { cursor: pointer; }
+[data-ngds] .ref-global-rules .rsd-severities button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+[data-ngds] .ref-global-rules [aria-pressed="true"] .rsd-severity {
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  border-radius: 0;
+  width: 7px;
+  height: 12px;
+  transform: rotate(45deg) translate(-1px, -1px);
+  background: transparent;
+}
+@media (max-width: 680px) {
+  [data-ngds] .ref-global-rules .rsd-body { padding: var(--space-sm); }
+  [data-ngds] .ref-global-rules .rsd-rule {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    padding: var(--space-sm);
+  }
+  [data-ngds] .ref-global-rules .rsd-level { grid-area: 1 / 2; }
+  [data-ngds] .ref-global-rules .rsd-rule-actions { grid-column: 1 / -1; }
+  [data-ngds] .ref-global-rules .rsd-switch { margin-inline-end: auto; }
+  [data-ngds] .ref-global-rules .rsd-severities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-ngds] .ref-global-rules .rsd-severities p { grid-column: 1 / -1; }
+}

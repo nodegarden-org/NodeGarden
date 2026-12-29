@@ -1,0 +1,36 @@
+-- Retire `standard_pinout` — the last automatic device->pin authority beside
+-- the WiringPlanner.
+--
+-- What it was
+-- -----------
+-- A pre-SensorRecipe, pre-planner table mapping a device type to a pin, held
+-- on the board profile. Onboarding's old Standard checklist rendered it, and
+-- for as long as that screen existed the column had a consumer.
+--
+-- Why it goes now
+-- ---------------
+-- `PinConfigStep` is gone. Measurement-first onboarding asks what the user
+-- wants to measure, resolves that to physical devices through the recipe
+-- catalog, and asks the hub to plan. Nothing reads `standard_pinout` any more:
+-- not the planner (which was never allowed to), not the config path, not the
+-- frontend. `nodegarden/wiring/legacy_pinout.py` said in its own removal note
+-- that it should be deleted together with the column and the API field the day
+-- that screen stopped rendering it, and this is that day.
+--
+-- Two authorities that agree until they do not is the failure this closes. The
+-- projection was derived and drift-tested, so it agreed — but a derived second
+-- answer is still a second answer, and the one that would eventually drift is
+-- the one nobody renders a test against.
+--
+-- What is NOT touched
+-- -------------------
+-- Applied config revisions. A node wired from the old checklist keeps the pins
+-- it was actually configured with: those live in `node_config_revisions`, are
+-- historical fact, and are not rewritten here. This drops the *table of
+-- suggestions*, never a config anyone's hardware is running.
+--
+-- Board profiles are reference data rewritten by the seed on every startup, so
+-- dropping the column loses nothing that is not regenerated — there was no
+-- per-install content in it to preserve.
+
+ALTER TABLE board_profiles DROP COLUMN standard_pinout_json;

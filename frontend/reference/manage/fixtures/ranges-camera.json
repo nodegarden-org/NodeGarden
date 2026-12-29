@@ -1,0 +1,1239 @@
+{
+  "camera": {
+    "profile": {
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      },
+      "body": {
+        "battery_curve": null,
+        "camera": {
+          "snapshot_interval": 300,
+          "snapshot_resolution": "svga",
+          "storage_mode": "hub",
+          "stream_resolution": "vga"
+        },
+        "devices": {},
+        "intervals": {},
+        "power_io": null,
+        "power_policy": "wired",
+        "sbm_enabled": false
+      },
+      "keys": {},
+      "state": {
+        "applied_version": 3,
+        "confirmation_source": "cmd_ack",
+        "desired_version": 3,
+        "rejected_version": null,
+        "sent_version": 3,
+        "sync_status": "in_sync"
+      }
+    },
+    "requested": {
+      "snapshot_interval": 900,
+      "snapshot_resolution": "svga",
+      "storage_mode": "hub",
+      "stream_resolution": "vga"
+    }
+  },
+  "ec": {
+    "actions": {
+      "3A11F0": {
+        "availability": "immediate",
+        "reason_code": null,
+        "reason_message": null
+      },
+      "5C02B7": {
+        "availability": "immediate",
+        "reason_code": null,
+        "reason_message": null
+      }
+    },
+    "trace": {
+      "abort": "aborted",
+      "after": {
+        "active_calibration": {
+          "calibrated_at": "2026-12-13T10:40:00Z",
+          "calibration_id": "candidate"
+        },
+        "calibration_workflow": null,
+        "state": "stale"
+      },
+      "candidate": {
+        "calibrated_at": "2026-12-13T10:40:00Z",
+        "calibration_id": "candidate",
+        "created_at": "2026-12-13T10:40:00Z",
+        "device_id": "ec_1",
+        "offset": 4603.2632,
+        "reference_points": [
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 2250,
+            "reference_value": 1413.0,
+            "stable_mean": 2250.0,
+            "stable_stddev": 0.8
+          },
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 1300,
+            "reference_value": 2760.0,
+            "stable_mean": 1300.0,
+            "stable_stddev": 0.8
+          }
+        ],
+        "sensor_class": "analog_ec",
+        "session_context": {
+          "duration_seconds": 30,
+          "session_id": "session",
+          "total_samples": 30
+        },
+        "slope": -1.417895,
+        "status": "pending_apply"
+      },
+      "close": {
+        "read": {
+          "current_raw": 2250,
+          "device_id": "ec_1",
+          "reference_points": [
+            {
+              "confirmed_at": "2026-12-13T10:40:00Z",
+              "raw_adc": 2250,
+              "reference_value": 1413.0,
+              "stable_mean": 2250.0,
+              "stable_stddev": 0.8
+            }
+          ],
+          "samples_received": 18,
+          "sensor_class": "analog_ec",
+          "session_id": "session",
+          "stability": {
+            "drift_percent": 0.09,
+            "is_stable": true,
+            "stable_since": "2026-12-13T10:40:00Z"
+          },
+          "started_at": "2026-12-13T10:40:00Z",
+          "status": "stable",
+          "timeout_warning": false
+        },
+        "samples": [
+          2250,
+          2251,
+          2249,
+          2251,
+          2249,
+          2250
+        ]
+      },
+      "during": {
+        "active_calibration": {
+          "calibrated_at": "2026-11-12T09:00:00Z",
+          "calibration_id": "previous"
+        },
+        "calibration_workflow": {
+          "candidate_calibration_id": null,
+          "session_id": "session",
+          "state": "calibrating"
+        },
+        "state": "unknown"
+      },
+      "moving": {
+        "read": {
+          "current_raw": 1300,
+          "device_id": "ec_1",
+          "reference_points": [
+            {
+              "confirmed_at": "2026-12-13T10:40:00Z",
+              "raw_adc": 2250,
+              "reference_value": 1413.0,
+              "stable_mean": 2250.0,
+              "stable_stddev": 0.8
+            }
+          ],
+          "samples_received": 24,
+          "sensor_class": "analog_ec",
+          "session_id": "session",
+          "stability": {
+            "drift_percent": 54.88,
+            "is_stable": false,
+            "stable_since": null
+          },
+          "started_at": "2026-12-13T10:40:00Z",
+          "status": "streaming",
+          "timeout_warning": false
+        },
+        "samples": [
+          2200,
+          1950,
+          1640,
+          1440,
+          1310,
+          1300
+        ]
+      },
+      "old": {
+        "calibrated_at": "2026-11-12T09:00:00Z",
+        "calibration_id": "previous",
+        "created_at": "2026-11-12T09:00:00Z",
+        "device_id": "ec_1",
+        "offset": 4042.1053,
+        "reference_points": [
+          {
+            "confirmed_at": "2026-11-12T09:00:00Z",
+            "raw_adc": 3000,
+            "reference_value": 1200.0,
+            "stable_mean": 3000.0,
+            "stable_stddev": 0.0
+          },
+          {
+            "confirmed_at": "2026-11-12T09:00:00Z",
+            "raw_adc": 1100,
+            "reference_value": 3000.0,
+            "stable_mean": 1100.0,
+            "stable_stddev": 0.0
+          }
+        ],
+        "sensor_class": "analog_ec",
+        "session_context": {
+          "duration_seconds": 12,
+          "session_id": "prior-session",
+          "total_samples": 12
+        },
+        "slope": -0.947368,
+        "status": "active"
+      },
+      "one": {
+        "current_raw": 2250,
+        "device_id": "ec_1",
+        "reference_points": [
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 2250,
+            "reference_value": 1413.0,
+            "stable_mean": 2250.0,
+            "stable_stddev": 0.8
+          }
+        ],
+        "samples_received": 12,
+        "sensor_class": "analog_ec",
+        "session_id": "session",
+        "stability": {
+          "drift_percent": 0.09,
+          "is_stable": true,
+          "stable_since": "2026-12-13T10:40:00Z"
+        },
+        "started_at": "2026-12-13T10:40:00Z",
+        "status": "stable",
+        "timeout_warning": false
+      },
+      "other": {
+        "availability": "blocked",
+        "reason_code": "active_calibration_session",
+        "reason_message": "Another calibration session is active on this node."
+      },
+      "pending": {
+        "availability": "blocked",
+        "reason_code": "calibration_pending",
+        "reason_message": "A calibration is waiting for device confirmation."
+      },
+      "ready": {
+        "read": {
+          "current_raw": 1299,
+          "device_id": "ec_1",
+          "reference_points": [
+            {
+              "confirmed_at": "2026-12-13T10:40:00Z",
+              "raw_adc": 2250,
+              "reference_value": 1413.0,
+              "stable_mean": 2250.0,
+              "stable_stddev": 0.8
+            }
+          ],
+          "samples_received": 30,
+          "sensor_class": "analog_ec",
+          "session_id": "session",
+          "stability": {
+            "drift_percent": 0.15,
+            "is_stable": true,
+            "stable_since": "2026-12-13T10:40:00Z"
+          },
+          "started_at": "2026-12-13T10:40:00Z",
+          "status": "stable",
+          "timeout_warning": false
+        },
+        "samples": [
+          1300,
+          1301,
+          1299,
+          1300,
+          1301,
+          1299
+        ]
+      },
+      "record": {
+        "calibrated_at": "2026-12-13T10:40:00Z",
+        "calibration_id": "candidate",
+        "created_at": "2026-12-13T10:40:00Z",
+        "device_id": "ec_1",
+        "offset": 4603.2632,
+        "reference_points": [
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 2250,
+            "reference_value": 1413.0,
+            "stable_mean": 2250.0,
+            "stable_stddev": 0.8
+          },
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 1300,
+            "reference_value": 2760.0,
+            "stable_mean": 1300.0,
+            "stable_stddev": 0.8
+          }
+        ],
+        "sensor_class": "analog_ec",
+        "session_context": {
+          "duration_seconds": 30,
+          "session_id": "session",
+          "total_samples": 30
+        },
+        "slope": -1.417895,
+        "status": "active"
+      },
+      "refusal": {
+        "error": "insufficient_signal_separation",
+        "message": "The sensor signal did not change enough between the two reference points. Check that the probe is in a clearly different solution, then capture again."
+      },
+      "rejected": {
+        "calibrated_at": "2026-12-13T10:40:00Z",
+        "calibration_id": "candidate",
+        "created_at": "2026-12-13T10:40:00Z",
+        "device_id": "ec_1",
+        "offset": 4603.2632,
+        "reference_points": [
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 2250,
+            "reference_value": 1413.0,
+            "stable_mean": 2250.0,
+            "stable_stddev": 0.8
+          },
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 1300,
+            "reference_value": 2760.0,
+            "stable_mean": 1300.0,
+            "stable_stddev": 0.8
+          }
+        ],
+        "sensor_class": "analog_ec",
+        "session_context": {
+          "duration_seconds": 30,
+          "session_id": "session",
+          "total_samples": 30
+        },
+        "slope": -1.417895,
+        "status": "invalid"
+      },
+      "retained": {
+        "active_calibration": {
+          "calibrated_at": "2026-11-12T09:00:00Z",
+          "calibration_id": "previous"
+        },
+        "calibration_workflow": null,
+        "state": "stale"
+      },
+      "saved": {
+        "calibrated_at": "2026-12-13T10:40:00Z",
+        "calibration_id": "candidate",
+        "command": {
+          "command_id": "command",
+          "delivery_status": "pending",
+          "restart_expected": false
+        },
+        "device_id": "ec_1",
+        "offset": 4603.2632,
+        "reference_points": [
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 2250,
+            "reference_value": 1413.0,
+            "stable_mean": 2250.0,
+            "stable_stddev": 0.8
+          },
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 1300,
+            "reference_value": 2760.0,
+            "stable_mean": 1300.0,
+            "stable_stddev": 0.8
+          }
+        ],
+        "sensor_class": "analog_ec",
+        "slope": -1.417895,
+        "status": "pending_apply"
+      },
+      "settling": {
+        "read": {
+          "current_raw": 2250,
+          "device_id": "ec_1",
+          "reference_points": [],
+          "samples_received": 6,
+          "sensor_class": "analog_ec",
+          "session_id": "session",
+          "stability": {
+            "drift_percent": 10.18,
+            "is_stable": false,
+            "stable_since": null
+          },
+          "started_at": "2026-12-13T10:40:00Z",
+          "status": "streaming",
+          "timeout_warning": false
+        },
+        "samples": [
+          2490,
+          2450,
+          2360,
+          2310,
+          2290,
+          2250
+        ]
+      },
+      "stable": {
+        "read": {
+          "current_raw": 2250,
+          "device_id": "ec_1",
+          "reference_points": [],
+          "samples_received": 12,
+          "sensor_class": "analog_ec",
+          "session_id": "session",
+          "stability": {
+            "drift_percent": 0.09,
+            "is_stable": true,
+            "stable_since": "2026-12-13T10:40:00Z"
+          },
+          "started_at": "2026-12-13T10:40:00Z",
+          "status": "stable",
+          "timeout_warning": false
+        },
+        "samples": [
+          2250,
+          2251,
+          2249,
+          2251,
+          2249,
+          2250
+        ]
+      },
+      "start": {
+        "current_raw": null,
+        "device_id": "ec_1",
+        "reference_points": [],
+        "samples_received": 0,
+        "sensor_class": "analog_ec",
+        "session_id": "session",
+        "stability": {
+          "drift_percent": 0.0,
+          "is_stable": false,
+          "stable_since": null
+        },
+        "started_at": "2026-12-13T10:40:00Z",
+        "status": "awaiting_stream",
+        "timeout_warning": false
+      },
+      "two": {
+        "current_raw": 1299,
+        "device_id": "ec_1",
+        "reference_points": [
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 2250,
+            "reference_value": 1413.0,
+            "stable_mean": 2250.0,
+            "stable_stddev": 0.8
+          },
+          {
+            "confirmed_at": "2026-12-13T10:40:00Z",
+            "raw_adc": 1300,
+            "reference_value": 2760.0,
+            "stable_mean": 1300.0,
+            "stable_stddev": 0.8
+          }
+        ],
+        "samples_received": 30,
+        "sensor_class": "analog_ec",
+        "session_id": "session",
+        "stability": {
+          "drift_percent": 0.15,
+          "is_stable": true,
+          "stable_since": "2026-12-13T10:40:00Z"
+        },
+        "started_at": "2026-12-13T10:40:00Z",
+        "status": "stable",
+        "timeout_warning": false
+      },
+      "waiting": {
+        "active_calibration": {
+          "calibrated_at": "2026-11-12T09:00:00Z",
+          "calibration_id": "previous"
+        },
+        "calibration_workflow": {
+          "candidate_calibration_id": "candidate",
+          "session_id": "session",
+          "state": "pending_apply"
+        },
+        "state": "stale"
+      },
+      "warning": {
+        "current_raw": 2250,
+        "device_id": "ec_1",
+        "reference_points": [],
+        "samples_received": 6,
+        "sensor_class": "analog_ec",
+        "session_id": "session",
+        "stability": {
+          "drift_percent": 10.18,
+          "is_stable": false,
+          "stable_since": null
+        },
+        "started_at": "2026-12-13T10:40:00Z",
+        "status": "streaming",
+        "timeout_warning": true
+      }
+    }
+  },
+  "equal": {
+    "records": [
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "soil_1",
+          "node_id": "4F21A0",
+          "point": "dry",
+          "raw": 1200,
+          "reading_time": "2026-12-13T10:40:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": null
+          },
+          "captured": {
+            "dry": true,
+            "wet": false
+          },
+          "device_id": "soil_1",
+          "device_type": "analog_soil",
+          "node_id": "4F21A0",
+          "ready_to_apply": false
+        }
+      },
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "soil_1",
+          "node_id": "4F21A0",
+          "point": "wet",
+          "raw": 1200,
+          "reading_time": "2026-12-13T10:41:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": {
+              "captured_at": "2026-12-13T10:41:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:41:00Z"
+            }
+          },
+          "captured": {
+            "dry": true,
+            "wet": true
+          },
+          "device_id": "soil_1",
+          "device_type": "analog_soil",
+          "node_id": "4F21A0",
+          "ready_to_apply": true
+        }
+      }
+    ],
+    "refusal": {
+      "error": "raw_equality",
+      "message": "dry and wet raw readings are identical \u2014 no scale can be derived"
+    }
+  },
+  "generic": {
+    "params": {
+      "out_max": 80.0,
+      "out_min": -10.25,
+      "unit": "cm",
+      "v_max": 3200,
+      "v_min": 1200
+    },
+    "profile": {
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      },
+      "body": {
+        "battery_curve": null,
+        "camera": null,
+        "devices": {
+          "analog_1": {
+            "pin": 34,
+            "rom": null,
+            "type": "generic_analog"
+          }
+        },
+        "intervals": {
+          "analog_1": 30
+        },
+        "power_io": null,
+        "power_policy": "wired",
+        "sbm_enabled": false
+      },
+      "keys": {
+        "generic_analog#1": "analog_1"
+      },
+      "state": {
+        "applied_version": 3,
+        "confirmation_source": "cmd_ack",
+        "desired_version": 3,
+        "rejected_version": null,
+        "sent_version": 3,
+        "sync_status": "in_sync"
+      }
+    },
+    "records": [
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "analog_1",
+          "node_id": "4F21A0",
+          "point": "dry",
+          "raw": 1200,
+          "reading_time": "2026-12-13T10:40:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": null
+          },
+          "captured": {
+            "dry": true,
+            "wet": false
+          },
+          "device_id": "analog_1",
+          "device_type": "generic_analog",
+          "node_id": "4F21A0",
+          "ready_to_apply": false
+        }
+      },
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "analog_1",
+          "node_id": "4F21A0",
+          "point": "wet",
+          "raw": 3200,
+          "reading_time": "2026-12-13T10:41:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": {
+              "captured_at": "2026-12-13T10:41:02+00:00",
+              "raw": 3200,
+              "reading_time": "2026-12-13T10:41:00Z"
+            }
+          },
+          "captured": {
+            "dry": true,
+            "wet": true
+          },
+          "device_id": "analog_1",
+          "device_type": "generic_analog",
+          "node_id": "4F21A0",
+          "ready_to_apply": true
+        }
+      }
+    ],
+    "refusal": {
+      "error": "config_not_in_sync",
+      "message": "Node config must be in_sync before applying analog scaling. Current status: pending_delivery",
+      "sync_status": "pending_delivery"
+    },
+    "sync": "pending_delivery"
+  },
+  "increasing": {
+    "params": {
+      "out_max": 100.0,
+      "out_min": 0.0,
+      "unit": "%",
+      "v_max": 3200,
+      "v_min": 1200
+    },
+    "profile": {
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      },
+      "body": {
+        "battery_curve": null,
+        "camera": null,
+        "devices": {
+          "light_1": {
+            "pin": null,
+            "rom": null,
+            "type": "bh1750"
+          },
+          "soil_1": {
+            "pin": 34,
+            "rom": null,
+            "type": "analog_soil"
+          }
+        },
+        "intervals": {
+          "light_1": 30,
+          "soil_1": 45
+        },
+        "power_io": null,
+        "power_policy": "wired",
+        "sbm_enabled": false
+      },
+      "keys": {
+        "light_bh1750_compatible#1": "light_1",
+        "soil_capacitive_v12_compatible#1": "soil_1"
+      },
+      "state": {
+        "applied_version": 3,
+        "confirmation_source": "cmd_ack",
+        "desired_version": 3,
+        "rejected_version": null,
+        "sent_version": 3,
+        "sync_status": "in_sync"
+      }
+    },
+    "records": [
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "soil_1",
+          "node_id": "4F21A0",
+          "point": "dry",
+          "raw": 1200,
+          "reading_time": "2026-12-13T10:40:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": null
+          },
+          "captured": {
+            "dry": true,
+            "wet": false
+          },
+          "device_id": "soil_1",
+          "device_type": "analog_soil",
+          "node_id": "4F21A0",
+          "ready_to_apply": false
+        }
+      },
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "soil_1",
+          "node_id": "4F21A0",
+          "point": "wet",
+          "raw": 3200,
+          "reading_time": "2026-12-13T10:41:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": {
+              "captured_at": "2026-12-13T10:41:02+00:00",
+              "raw": 3200,
+              "reading_time": "2026-12-13T10:41:00Z"
+            }
+          },
+          "captured": {
+            "dry": true,
+            "wet": true
+          },
+          "device_id": "soil_1",
+          "device_type": "analog_soil",
+          "node_id": "4F21A0",
+          "ready_to_apply": true
+        }
+      }
+    ],
+    "refusal": {
+      "error": "config_not_in_sync",
+      "message": "Node config must be in_sync before applying analog scaling. Current status: pending_delivery",
+      "sync_status": "pending_delivery"
+    },
+    "sync": "pending_delivery"
+  },
+  "legacy": {
+    "profile": {
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      },
+      "body": {
+        "battery_curve": null,
+        "camera": {
+          "snapshot_interval": 720,
+          "snapshot_resolution": "uxga",
+          "storage_mode": "both",
+          "stream_resolution": "vga"
+        },
+        "devices": {},
+        "intervals": {},
+        "power_io": null,
+        "power_policy": "wired",
+        "sbm_enabled": false
+      },
+      "keys": {},
+      "state": {
+        "applied_version": 3,
+        "confirmation_source": "cmd_ack",
+        "desired_version": 3,
+        "rejected_version": null,
+        "sent_version": 3,
+        "sync_status": "in_sync"
+      }
+    },
+    "requested": {
+      "snapshot_interval": 900,
+      "snapshot_resolution": "uxga",
+      "storage_mode": "hub",
+      "stream_resolution": "vga"
+    }
+  },
+  "maxAge": 60,
+  "queued": {
+    "profile": {
+      "actions": {
+        "config_push": {
+          "availability": "queued_until_contact",
+          "reason_code": "node_offline",
+          "reason_message": "Queued until this node reconnects."
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      },
+      "body": {
+        "battery_curve": null,
+        "camera": {
+          "snapshot_interval": 300,
+          "snapshot_resolution": "svga",
+          "storage_mode": "hub",
+          "stream_resolution": "vga"
+        },
+        "devices": {},
+        "intervals": {},
+        "power_io": null,
+        "power_policy": "wired",
+        "sbm_enabled": false
+      },
+      "keys": {},
+      "state": {
+        "applied_version": 3,
+        "confirmation_source": "cmd_ack",
+        "desired_version": 3,
+        "rejected_version": null,
+        "sent_version": 3,
+        "sync_status": "in_sync"
+      }
+    },
+    "requested": {
+      "snapshot_interval": 900,
+      "snapshot_resolution": "svga",
+      "storage_mode": "hub",
+      "stream_resolution": "vga"
+    }
+  },
+  "scaled": {
+    "params": {
+      "out_max": 80.0,
+      "out_min": -10.25,
+      "unit": "cm",
+      "v_max": 3200,
+      "v_min": 1200
+    },
+    "profile": {
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      },
+      "body": {
+        "battery_curve": null,
+        "camera": null,
+        "devices": {
+          "analog_1": {
+            "params": {
+              "out_max": 85,
+              "out_min": 5,
+              "unit": "cm",
+              "v_max": 3300,
+              "v_min": 600
+            },
+            "pin": 34,
+            "rom": null,
+            "type": "generic_analog"
+          }
+        },
+        "intervals": {
+          "analog_1": 30
+        },
+        "power_io": null,
+        "power_policy": "wired",
+        "sbm_enabled": false
+      },
+      "keys": {
+        "generic_analog#1": "analog_1"
+      },
+      "state": {
+        "applied_version": 3,
+        "confirmation_source": "cmd_ack",
+        "desired_version": 3,
+        "rejected_version": null,
+        "sent_version": 3,
+        "sync_status": "in_sync"
+      }
+    },
+    "records": [
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "analog_1",
+          "node_id": "4F21A0",
+          "point": "dry",
+          "raw": 1200,
+          "reading_time": "2026-12-13T10:40:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": null
+          },
+          "captured": {
+            "dry": true,
+            "wet": false
+          },
+          "device_id": "analog_1",
+          "device_type": "generic_analog",
+          "node_id": "4F21A0",
+          "ready_to_apply": false
+        }
+      },
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "analog_1",
+          "node_id": "4F21A0",
+          "point": "wet",
+          "raw": 3200,
+          "reading_time": "2026-12-13T10:41:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": {
+              "captured_at": "2026-12-13T10:41:02+00:00",
+              "raw": 3200,
+              "reading_time": "2026-12-13T10:41:00Z"
+            }
+          },
+          "captured": {
+            "dry": true,
+            "wet": true
+          },
+          "device_id": "analog_1",
+          "device_type": "generic_analog",
+          "node_id": "4F21A0",
+          "ready_to_apply": true
+        }
+      }
+    ],
+    "refusal": {
+      "error": "config_not_in_sync",
+      "message": "Node config must be in_sync before applying analog scaling. Current status: pending_delivery",
+      "sync_status": "pending_delivery"
+    },
+    "sync": "pending_delivery"
+  },
+  "soil": {
+    "params": {
+      "out_max": 0.0,
+      "out_min": 100.0,
+      "unit": "%",
+      "v_max": 3200,
+      "v_min": 1200
+    },
+    "profile": {
+      "actions": {
+        "config_push": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "config_validate": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "move_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        },
+        "rename_node": {
+          "availability": "immediate",
+          "reason_code": null,
+          "reason_message": null
+        }
+      },
+      "body": {
+        "battery_curve": null,
+        "camera": null,
+        "devices": {
+          "light_1": {
+            "pin": null,
+            "rom": null,
+            "type": "bh1750"
+          },
+          "soil_1": {
+            "pin": 34,
+            "rom": null,
+            "type": "analog_soil"
+          }
+        },
+        "intervals": {
+          "light_1": 30,
+          "soil_1": 45
+        },
+        "power_io": null,
+        "power_policy": "wired",
+        "sbm_enabled": false
+      },
+      "keys": {
+        "light_bh1750_compatible#1": "light_1",
+        "soil_capacitive_v12_compatible#1": "soil_1"
+      },
+      "state": {
+        "applied_version": 3,
+        "confirmation_source": "cmd_ack",
+        "desired_version": 3,
+        "rejected_version": null,
+        "sent_version": 3,
+        "sync_status": "in_sync"
+      }
+    },
+    "records": [
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "soil_1",
+          "node_id": "4F21A0",
+          "point": "dry",
+          "raw": 3200,
+          "reading_time": "2026-12-13T10:40:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 3200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": null
+          },
+          "captured": {
+            "dry": true,
+            "wet": false
+          },
+          "device_id": "soil_1",
+          "device_type": "analog_soil",
+          "node_id": "4F21A0",
+          "ready_to_apply": false
+        }
+      },
+      {
+        "response": {
+          "age_seconds": 2.0,
+          "device_id": "soil_1",
+          "node_id": "4F21A0",
+          "point": "wet",
+          "raw": 1200,
+          "reading_time": "2026-12-13T10:41:00Z"
+        },
+        "status": {
+          "anchors": {
+            "dry": {
+              "captured_at": "2026-12-13T10:40:02+00:00",
+              "raw": 3200,
+              "reading_time": "2026-12-13T10:40:00Z"
+            },
+            "wet": {
+              "captured_at": "2026-12-13T10:41:02+00:00",
+              "raw": 1200,
+              "reading_time": "2026-12-13T10:41:00Z"
+            }
+          },
+          "captured": {
+            "dry": true,
+            "wet": true
+          },
+          "device_id": "soil_1",
+          "device_type": "analog_soil",
+          "node_id": "4F21A0",
+          "ready_to_apply": true
+        }
+      }
+    ],
+    "refusal": {
+      "error": "config_not_in_sync",
+      "message": "Node config must be in_sync before applying analog scaling. Current status: pending_delivery",
+      "sync_status": "pending_delivery"
+    },
+    "sync": "pending_delivery"
+  }
+}

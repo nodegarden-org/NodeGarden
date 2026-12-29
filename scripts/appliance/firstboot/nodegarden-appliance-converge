@@ -1,0 +1,922 @@
+#!/usr/bin/env bash
+# Converge a payload-bearing NodeGarden Appliance at runtime.
+
+set -euo pipefail
+
+PAYLOAD_ROOT="${NODEGARDEN_APPLIANCE_PAYLOAD_ROOT:-/usr/lib/nodegarden-appliance/payload}"
+RUNTIME_ROOT="${NODEGARDEN_APPLIANCE_RUNTIME_ROOT:-/usr/lib/nodegarden-appliance/runtime}"
+STATE_DIR="${NODEGARDEN_APPLIANCE_STATE_DIR:-/var/lib/nodegarden-appliance}"
+COMPLETE_MARKER="${STATE_DIR}/bootstrap-complete"
+ROOTFS_FAILURE_STATE="${STATE_DIR}/rootfs-growth-failure"
+INSTALL_ROOT="${NODEGARDEN_BASE:-/opt/nodegarden}"
+RESERVE_BYTES="${NODEGARDEN_APPLIANCE_RESERVE_BYTES:-1073741824}"
+ROOTFS_WAIT_INTERVAL="${NODEGARDEN_APPLIANCE_ROOTFS_WAIT_INTERVAL:-5}"
+ROOTFS_MAX_ATTEMPTS="${NODEGARDEN_APPLIANCE_ROOTFS_MAX_ATTEMPTS:-120}"
+SYS_CLASS_BLOCK="${NODEGARDEN_APPLIANCE_SYS_CLASS_BLOCK:-/sys/class/block}"
+STATUS_LIB="${NODEGARDEN_APPLIANCE_STATUS_LIB:-/usr/lib/nodegarden-appliance/status/lib.sh}"
+STATUS_VOLATILE_PATH="${NODEGARDEN_APPLIANCE_STATUS_VOLATILE_PATH:-/run/nodegarden-appliance/status}"
+STATUS_PERSISTENT_PATH="${NODEGARDEN_APPLIANCE_STATUS_PERSISTENT_PATH:-/var/lib/nodegarden-appliance/status}"
+RUNTIME_HEALTH_TIMEOUT="${NODEGARDEN_APPLIANCE_HEALTH_TIMEOUT:-180}"
+RUNTIME_HEALTH_INTERVAL="${NODEGARDEN_APPLIANCE_HEALTH_INTERVAL:-3}"
+# D4.5.1b. The later-boot LAN gate polls rather than fails: an appliance whose
+# cable is out is waiting, not broken, exactly as the fresh path already
+# treats it. The wait is unbounded; each observation has a finite deadline.
+LAN_WAIT_INTERVAL="${NODEGARDEN_APPLIANCE_LAN_WAIT_INTERVAL:-10}"
+LAN_PROBE_TIMEOUT="${NODEGARDEN_APPLIANCE_LAN_PROBE_TIMEOUT:-30}"
+MOUNTINFO_PATH="${NODEGARDEN_APPLIANCE_MOUNTINFO:-/proc/self/mountinfo}"
+PARTITION_END_TOLERANCE_BYTES=1048576
+KERNEL_SECTOR_BYTES=512
+
+PAYLOAD_VERIFY_EXIT=20
+CAPACITY_EXIT=21
+IMAGE_IDENTITY_EXIT=22
+STATE_EXIT=23
+# Read-only storage is a storage refusal, and 21 is already this worker's
+# storage terminal status -- the one it exits with when the root filesystem
+# cannot accept what convergence needs to write. Same value, same
+# RestartPreventExitStatus entry, no new exit-code family (D4.2.1).
+STORAGE_READONLY_EXIT=$CAPACITY_EXIT
+
+log() { printf 'nodegarden-appliance: %s\n' "$*"; }
+
+# Status finalization is deliberately centralized. No child process owns the
+# convergence worker's terminal exit codes, and no successful terminal record
+# may be overwritten by the EXIT trap.
+NG_ATTEMPT_FINALIZED=0
+NG_FINALIZER_ACTIVE=0
+NG_STATUS_AVAILABLE=0
+NG_CURRENT_STATE=""
+NG_CURRENT_SINCE_UTC=""
+NG_BOOT_ID=""
+
+status_detail_allowed() {
+  case "${1:-}" in
+    fresh_preparation|rootfs_growth_pending|payload_and_image_preparation|\
+    installer_and_health_verification|later_convergence_and_health_verification|\
+    later_boot_no_lan_candidate|\
+    payload_invalid|storage_growth_failed|storage_readonly|capacity_refused|\
+    configuration_invalid|image_identity_invalid|docker_unavailable|\
+    runtime_health_timeout|unexpected_worker_failure|ready_after_runtime_health)
+      return 0
+      ;;
+  esac
+  [[ "${1:-}" =~ ^(docker_load|installer|compose)_failed_rc_[0-9]{1,3}$ ]]
+}
+
+status_timestamp() {
+  date -u +%Y-%m-%dT%H:%M:%SZ
+}
+
+publish_status() {
+  local state="$1" reason="$2" retryable="$3" action_required="$4" detail="$5"
+  local updated since
+  local -a fields
+  [ "$NG_STATUS_AVAILABLE" -eq 1 ] || return 1
+  status_detail_allowed "$detail" || return 1
+  updated="$(status_timestamp)" || return 1
+  since="$NG_CURRENT_SINCE_UTC"
+  if [ "$state" != "$NG_CURRENT_STATE" ] || [ -z "$since" ]; then
+    since="$updated"
+  fi
+  fields=(
+    "STATE=${state}"
+    "BOOT_ID=${NG_BOOT_ID}"
+    "UPDATED_UTC=${updated}"
+    "RETRYABLE=${retryable}"
+    "ACTION_REQUIRED=${action_required}"
+    "DATA_SAFE=unknown"
+    "SOURCE=converge"
+    "DETAIL=${detail}"
+    "SINCE_UTC=${since}"
+  )
+  [ -z "$reason" ] || fields+=("REASON=${reason}")
+  if ng_status_publish "$STATUS_VOLATILE_PATH" "$STATUS_PERSISTENT_PATH" "${fields[@]}"; then
+    NG_CURRENT_STATE="$state"
+    NG_CURRENT_SINCE_UTC="$since"
+    return 0
+  fi
+  return 1
+}
+
+exit_finalizer() {
+  local original_rc=$?
+  trap - EXIT
+  [ "$NG_ATTEMPT_FINALIZED" -eq 0 ] || return 0
+  if [ "$NG_FINALIZER_ACTIVE" -eq 1 ]; then
+    exit 1
+  fi
+  NG_FINALIZER_ACTIVE=1
+  if [ "$NG_STATUS_AVAILABLE" -eq 1 ]; then
+    publish_status failed service_convergence_failed true none unexpected_worker_failure \
+      || log "ERROR: could not publish unexpected convergence failure status (original exit ${original_rc})." >&2 || true
+  fi
+  exit 1
+}
+
+status_setup() {
+  local volatile_dir
+  [ -r "$STATUS_LIB" ] || return 1
+  # Production path is fixed; tests inject a copy.
+  # shellcheck disable=SC1090
+  source "$STATUS_LIB" || return 1
+  NG_BOOT_ID="$(ng_status_boot_id)" || return 1
+  volatile_dir="$(dirname -- "$STATUS_VOLATILE_PATH")" || return 1
+  [ ! -L "$volatile_dir" ] || return 1
+  [ ! -e "$volatile_dir" ] || [ -d "$volatile_dir" ] || return 1
+  install -d -o 0 -g 0 -m 0755 -- "$volatile_dir" || return 1
+  [ ! -L "$volatile_dir" ] && [ -d "$volatile_dir" ] \
+    && [ "$(stat -c '%u:%g:%a' "$volatile_dir")" = 0:0:755 ] || return 1
+  NG_STATUS_AVAILABLE=1
+  trap exit_finalizer EXIT
+}
+
+publish_transient_or_restart() {
+  NG_FINALIZER_ACTIVE=1
+  if publish_status "$@"; then
+    NG_FINALIZER_ACTIVE=0
+    return 0
+  fi
+  log "ERROR: volatile appliance status publication failed; convergence operation not started." >&2 || true
+  trap - EXIT
+  exit 1
+}
+
+finalize_nominal() {
+  local code="$1"; shift
+  NG_FINALIZER_ACTIVE=1
+  if publish_status "$@"; then
+    NG_ATTEMPT_FINALIZED=1
+    trap - EXIT
+    exit "$code"
+  fi
+  log "ERROR: volatile appliance status publication failed; nominal outcome not finalized." >&2 || true
+  trap - EXIT
+  exit 1
+}
+
+terminal_failure() {
+  local code="$1" reason="$2" detail="$3"; shift 3
+  log "ERROR: $*" >&2
+  finalize_nominal "$code" failed "$reason" false required "$detail"
+}
+
+# ── Storage classification (D4.2.1) ────────────────────────────
+#
+# A read-only filesystem is a storage fault, not a transient convergence
+# failure. Told it is retryable, systemd retries this worker every RestartSec
+# forever against a filesystem that will refuse every write it makes -- an
+# endless loop on a card that is usually already failing, and a status record
+# that tells the operator to wait for a recovery that cannot arrive.
+#
+# TRUTH, NOT STDERR ARCHAEOLOGY
+#
+# The classification reads /proc/self/mountinfo, which is what the kernel
+# believes about the mount rather than what some child process happened to
+# print. It is also what *changes* in the condition this exists for: ext4
+# mounted `errors=remount-ro` flips the mount to MS_RDONLY when it gives up on
+# the device, and mountinfo says so immediately. No English error message is
+# matched, no exit status is interpreted, and nothing is written to probe --
+# a filesystem that is failing is the last place to add write pressure.
+#
+# DELIBERATELY NOT A GENERIC WRITE-FAILURE CLASSIFIER
+#
+# ENOSPC, EIO, EACCES, a missing directory and broken ownership are different
+# faults with different answers, and none of them is this one. Only MS_RDONLY
+# -- the state that makes every write return EROFS no matter who attempts it
+# or with what credentials -- is classified here. A permission problem still
+# reports as the convergence failure it is.
+NG_READONLY_MOUNT=""
+
+# mountinfo escapes space, tab, newline and backslash as octal. Backslash is
+# unescaped last so a decoded one cannot be re-read as the start of another
+# escape.
+mountinfo_unescape() {
+  local value="$1"
+  value="${value//\\040/ }"
+  value="${value//\\011/$'\t'}"
+  value="${value//\\012/$'\n'}"
+  value="${value//\\134/\\}"
+  printf '%s' "$value"
+}
+
+# The nearest ancestor of PATH that exists. The mount that would receive a
+# write to a path is the one that decides whether the write can succeed, and
+# that question is answerable before the directory itself has been created.
+existing_ancestor() {
+  local path="$1"
+  case "$path" in /*) ;; *) return 1 ;; esac
+  while [ ! -e "$path" ]; do
+    case "$path" in
+      /) return 1 ;;
+      */*) path="${path%/*}"; [ -n "$path" ] || path=/ ;;
+      *) return 1 ;;
+    esac
+  done
+  printf '%s\n' "$path"
+}
+
+# True when the mount backing PATH is read-only, by the kernel's own account.
+# Sets NG_READONLY_MOUNT to the mount point that refuses writes, for the log.
+#
+# Both the per-mount options (field 6) and the superblock options (the final
+# field) are consulted: a read-only bind mount leaves the superblock writable
+# while still returning EROFS through that path, and a read-only superblock
+# does the same from the other direction. Either one means writes here fail.
+mount_is_readonly() {
+  local path="$1" resolved line mountpoint options super
+  local best="" best_readonly=0
+  NG_READONLY_MOUNT=""
+
+  resolved="$(existing_ancestor "$path")" || return 1
+  resolved="$(readlink -f -- "$resolved" 2>/dev/null)" || return 1
+  [ -n "$resolved" ] || return 1
+  [ -r "$MOUNTINFO_PATH" ] || return 1
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    # 1 id, 2 parent, 3 major:minor, 4 root, 5 mount point, 6 mount options.
+    # Real whitespace inside a mount point is octal-escaped, so plain field
+    # splitting is safe here. The superblock options are always the last
+    # whitespace-separated field of the line.
+    read -r _ _ _ _ mountpoint options _ <<< "$line" || continue
+    [ -n "$mountpoint" ] && [ -n "$options" ] || continue
+    mountpoint="$(mountinfo_unescape "$mountpoint")"
+    super="${line##* }"
+
+    if [ "$mountpoint" != / ]; then
+      case "$resolved" in
+        "$mountpoint"|"$mountpoint"/*) ;;
+        *) continue ;;
+      esac
+    fi
+
+    # Longest mount point wins. For a repeated mount point the later entry is
+    # taken, on the assumption that the kernel lists a stacked mount after the
+    # one it covers.
+    [ "${#mountpoint}" -ge "${#best}" ] || continue
+    best="$mountpoint"
+    best_readonly=0
+    case ",${options}," in *,ro,*) best_readonly=1 ;; esac
+    case ",${super}," in *,ro,*) best_readonly=1 ;; esac
+  done < "$MOUNTINFO_PATH"
+
+  [ -n "$best" ] && [ "$best_readonly" -eq 1 ] || return 1
+  NG_READONLY_MOUNT="$best"
+  return 0
+}
+
+# The filesystems convergence must be able to write to. The root filesystem is
+# checked in its own right rather than inferred from where the state directory
+# and install root happen to live today: a read-only `/` is the fault this
+# exists for, and it stays a fault even if those two later move onto deeper
+# writable mounts. The volatile status directory is deliberately absent: it is
+# tmpfs, it is writable exactly when the root is not, and staying legible
+# through this fault is the whole reason the status record has two tiers.
+storage_readonly_detected() {
+  local path
+  for path in / "$STATE_DIR" "$INSTALL_ROOT"; do
+    mount_is_readonly "$path" && return 0
+  done
+  return 1
+}
+
+# Publish the read-only verdict and stop. Terminal by exit status as well as
+# by record: retrying a filesystem that refuses every write is not recovery.
+readonly_storage_failure() {
+  terminal_failure "$STORAGE_READONLY_EXIT" storage_readonly storage_readonly \
+    "Storage is mounted read-only at ${NG_READONLY_MOUNT}; convergence cannot write and retrying cannot help. $*"
+}
+
+retryable_failure() {
+  local reason="$1" detail="$2"; shift 2
+  # Reclassify before publishing. A failure that happened because the
+  # filesystem is read-only is not transient, and the record must not invite a
+  # retry that is guaranteed to fail the same way. Checked here rather than at
+  # each call site so every retryable path -- installer, compose, image load,
+  # health, Docker -- is covered by one rule.
+  if storage_readonly_detected; then
+    readonly_storage_failure "Original failure: $*"
+  fi
+  log "ERROR: $*" >&2
+  finalize_nominal 1 failed "$reason" true none "$detail"
+}
+
+is_uint() { [[ "${1:-}" =~ ^[0-9]+$ ]]; }
+is_sha256() { [[ "${1:-}" =~ ^sha256:[0-9a-f]{64}$ ]]; }
+is_hex_sha256() { [[ "${1:-}" =~ ^[0-9a-f]{64}$ ]]; }
+# SOURCE_HEAD is written by `git rev-parse HEAD`. This repository uses Git's
+# 40-character SHA-1 object format; it is not a SHA-256 content digest.
+is_git_source_head() { [[ "${1:-}" =~ ^[0-9a-f]{40}$ ]]; }
+
+load_completion_marker() {
+  local line key value lineno=0
+  unset ST_SCHEMA ST_PAYLOAD_CANDIDATE ST_SOURCE_HEAD ST_INSTALLER_SHA256 ST_COMPLETED_UTC
+  [ -r "$COMPLETE_MARKER" ] || return 1
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1)); line="${line%%$'\r'}"
+    case "$line" in ''|'#'*) continue ;; esac
+    [[ "$line" =~ ^([A-Z][A-Z0-9_]*)=(.*)$ ]] || return 1
+    key="${BASH_REMATCH[1]}"; value="${BASH_REMATCH[2]}"
+    case "$key" in
+      SCHEMA|PAYLOAD_CANDIDATE|SOURCE_HEAD|INSTALLER_SHA256|COMPLETED_UTC) ;;
+      *) return 1 ;;
+    esac
+    printf -v "ST_${key}" '%s' "$value"
+  done < "$COMPLETE_MARKER"
+  [ "${ST_SCHEMA:-}" = "nodegarden-appliance-state/1" ] || return 1
+  [ -n "${ST_PAYLOAD_CANDIDATE:-}" ] || return 1
+  is_git_source_head "${ST_SOURCE_HEAD:-}" || return 1
+  is_hex_sha256 "${ST_INSTALLER_SHA256:-}" || return 1
+  [ -n "${ST_COMPLETED_UTC:-}" ] || return 1
+}
+
+docker_ready() {
+  docker info >/dev/null 2>&1
+}
+
+converge_installed_stack() {
+  [ -f "${INSTALL_ROOT}/docker-compose.yml" ] || return 1
+  docker_ready || retryable_failure docker_unavailable docker_unavailable \
+    "Docker is not ready; systemd will retry."
+  log "Completed installation found; converging the installed stack."
+  local rc
+  if (cd "$INSTALL_ROOT" && docker compose up -d --pull never); then
+    return 0
+  else
+    rc=$?
+  fi
+  retryable_failure service_convergence_failed "compose_failed_rc_${rc}" \
+    "Installed stack convergence failed with child status ${rc}."
+}
+
+read_uint_file() {
+  local value
+  [ -r "$1" ] || return 1
+  IFS= read -r value < "$1" || return 1
+  is_uint "$value" || return 1
+  printf '%s\n' "$value"
+}
+
+root_block_geometry() {
+  local source root_partition root_kname root_type parent_kname parent_device parent_type
+  local start_sectors partition_sectors disk_sectors
+
+  source="$(findmnt -n -o SOURCE /)" || return 1
+  case "$source" in /dev/*) ;; *) return 1 ;; esac
+  root_partition="$(readlink -f -- "$source")" || return 1
+  case "$root_partition" in /dev/*) ;; *) return 1 ;; esac
+
+  root_kname="$(lsblk -dn -o KNAME -- "$root_partition")" || return 1
+  root_type="$(lsblk -dn -o TYPE -- "$root_partition")" || return 1
+  parent_kname="$(lsblk -dn -o PKNAME -- "$root_partition")" || return 1
+  [[ "$root_kname" =~ ^[A-Za-z0-9._:+!-]+$ ]] || return 1
+  [ "$root_type" = part ] || return 1
+  [[ "$parent_kname" =~ ^[A-Za-z0-9._:+!-]+$ ]] || return 1
+
+  parent_device="$(readlink -f -- "/dev/${parent_kname}")" || return 1
+  parent_type="$(lsblk -dn -o TYPE -- "$parent_device")" || return 1
+  [ "$parent_type" = disk ] || return 1
+
+  # Linux exports partition start and block-device sizes in 512-byte sectors,
+  # independent of the device's logical/physical sector size.
+  start_sectors="$(read_uint_file "${SYS_CLASS_BLOCK}/${root_kname}/start")" || return 1
+  partition_sectors="$(read_uint_file "${SYS_CLASS_BLOCK}/${root_kname}/size")" || return 1
+  disk_sectors="$(read_uint_file "${SYS_CLASS_BLOCK}/${parent_kname}/size")" || return 1
+  [ "$partition_sectors" -gt 0 ] && [ "$disk_sectors" -gt 0 ] || return 1
+
+  printf '%s %s %s %s %s\n' \
+    "$((disk_sectors * KERNEL_SECTOR_BYTES))" \
+    "$((start_sectors * KERNEL_SECTOR_BYTES))" \
+    "$((partition_sectors * KERNEL_SECTOR_BYTES))" \
+    "$root_partition" "$parent_device"
+}
+
+root_filesystem_bytes() {
+  if is_uint "${NODEGARDEN_APPLIANCE_ROOT_FS_BYTES:-}"; then
+    printf '%s\n' "$NODEGARDEN_APPLIANCE_ROOT_FS_BYTES"
+    return 0
+  fi
+  df -B1 --output=size / | awk 'NR==2 {print $1}'
+}
+
+root_available_bytes() {
+  if is_uint "${NODEGARDEN_APPLIANCE_ROOT_AVAILABLE_BYTES:-}"; then
+    printf '%s\n' "$NODEGARDEN_APPLIANCE_ROOT_AVAILABLE_BYTES"
+    return 0
+  fi
+  df -B1 --output=avail / | awk 'NR==2 {print $1}'
+}
+
+# Persist the observed geometry so a human can read it after the bounded wait
+# has been exhausted. Persistence is best effort by construction: the condition
+# this record describes is a root filesystem that did not finish growing, and a
+# root filesystem in that state may itself be unwritable -- ext4 mounts root
+# with errors=remount-ro, so the boot that most needs this record is the boot
+# least able to store it. Every step is therefore contained and reports its own
+# failure, and the function returns 0 only when the record was published, so a
+# write this function cannot complete can never preempt the caller's exit. It
+# does not abort the shell under `set -e`; the caller owns the exit status.
+#
+# Publication stays atomic: the record is written whole to a dot-prefixed
+# temporary name and only ever appears under its real name through rename, so a
+# reader sees the complete previous record or the complete new one. A temporary
+# that cannot be completed is removed rather than published, and its name is not
+# one a reader looks for.
+write_rootfs_growth_failure() {
+  local attempts="$1" disk="$2" start="$3" partition="$4" filesystem="$5"
+  local root_partition="$6" parent_disk="$7" end_gap="$8" tmp observed
+  observed="$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" || observed=unknown
+  mkdir -p "$STATE_DIR" 2>/dev/null || {
+    log "ERROR: cannot create ${STATE_DIR}; root-growth diagnostic not persisted." >&2
+    return 1
+  }
+  # A state directory that exists but refuses the mode is still worth trying to
+  # write to; only an actual write failure is disqualifying.
+  chmod 755 "$STATE_DIR" 2>/dev/null || true
+  tmp="$(mktemp "${STATE_DIR}/.rootfs-growth-failure.XXXXXX" 2>/dev/null)" || {
+    log "ERROR: cannot create a temporary file in ${STATE_DIR}; root-growth diagnostic not persisted." >&2
+    return 1
+  }
+  # One write, one status: a partially rendered record cannot report success.
+  printf 'SCHEMA=nodegarden-appliance-rootfs-failure/1\n'\
+'ACTIVE=true\n'\
+'FAILURE=ROOT_FILESYSTEM_GROWTH_INCOMPLETE\n'\
+'OBSERVED_UTC=%s\n'\
+'ATTEMPTS=%s\n'\
+'ROOT_PARTITION=%s\n'\
+'PARENT_DISK=%s\n'\
+'DISK_BYTES=%s\n'\
+'PARTITION_START_BYTES=%s\n'\
+'PARTITION_BYTES=%s\n'\
+'PARTITION_END_GAP_BYTES=%s\n'\
+'FILESYSTEM_BYTES=%s\n'\
+'REQUIRED_FILESYSTEM_PERCENT=95\n'\
+'PARTITION_END_TOLERANCE_BYTES=%s\n' \
+    "$observed" "$attempts" "$root_partition" "$parent_disk" "$disk" \
+    "$start" "$partition" "$end_gap" "$filesystem" \
+    "$PARTITION_END_TOLERANCE_BYTES" > "$tmp" 2>/dev/null || {
+    rm -f -- "$tmp" 2>/dev/null || true
+    log "ERROR: cannot write the root-growth diagnostic in ${STATE_DIR}; not persisted." >&2
+    return 1
+  }
+  chmod 644 "$tmp" 2>/dev/null || true
+  mv -f -- "$tmp" "$ROOTFS_FAILURE_STATE" 2>/dev/null || {
+    rm -f -- "$tmp" 2>/dev/null || true
+    log "ERROR: cannot publish ${ROOTFS_FAILURE_STATE}; root-growth diagnostic not persisted." >&2
+    return 1
+  }
+  return 0
+}
+
+clear_rootfs_growth_failure() {
+  [ ! -e "$ROOTFS_FAILURE_STATE" ] || rm -f -- "$ROOTFS_FAILURE_STATE"
+}
+
+wait_for_rootfs_growth() {
+  local geometry disk start partition root_partition parent_disk
+  local partition_end end_gap filesystem diagnostic pending attempts=0
+  is_uint "$ROOTFS_WAIT_INTERVAL" \
+    || terminal_failure "$STATE_EXIT" service_convergence_failed configuration_invalid \
+      "Invalid root filesystem growth wait interval."
+  is_uint "$ROOTFS_MAX_ATTEMPTS" && [ "$ROOTFS_MAX_ATTEMPTS" -gt 0 ] \
+    || terminal_failure "$STATE_EXIT" service_convergence_failed configuration_invalid \
+      "Root filesystem growth max attempts must be a positive integer."
+  while :; do
+    pending=0
+    disk=unknown; start=unknown; partition=unknown
+    root_partition=unknown; parent_disk=unknown; end_gap=unknown
+    geometry="$(root_block_geometry 2>/dev/null || true)"
+    filesystem="$(root_filesystem_bytes 2>/dev/null || true)"
+    is_uint "$filesystem" && [ "$filesystem" -gt 0 ] || filesystem=unknown
+    if [ -n "$geometry" ] \
+       && read -r disk start partition root_partition parent_disk <<< "$geometry" \
+       && is_uint "$disk" && is_uint "$start" && is_uint "$partition" \
+       && [ "$disk" -gt 0 ] && [ "$partition" -gt 0 ]; then
+      partition_end=$((start + partition))
+      if [ "$partition_end" -le "$disk" ]; then
+        end_gap=$((disk - partition_end))
+        if [ "$end_gap" -le "$PARTITION_END_TOLERANCE_BYTES" ]; then
+          if is_uint "$filesystem" && [ "$filesystem" -gt 0 ] \
+             && [ "$filesystem" -le "$partition" ] \
+             && [ $(( filesystem * 100 / partition )) -ge 95 ]; then
+            clear_rootfs_growth_failure
+            if [ "$NG_CURRENT_STATE" = waiting ]; then
+              publish_transient_or_restart preparing "" true none payload_and_image_preparation
+            fi
+            log "Root partition and filesystem growth complete (${root_partition} ends ${end_gap} bytes before ${parent_disk}; filesystem ${filesystem}/${partition} bytes)."
+            return 0
+          fi
+          pending=1
+        else
+          pending=1
+        fi
+      fi
+    fi
+    attempts=$((attempts + 1))
+    if [ "$pending" -eq 1 ] && [ "$NG_CURRENT_STATE" != waiting ]; then
+      publish_transient_or_restart waiting "" true none rootfs_growth_pending
+      log "Waiting for first-boot root partition and filesystem growth to complete."
+    fi
+    if [ "$attempts" -ge "$ROOTFS_MAX_ATTEMPTS" ]; then
+      # The deadline decides the exit status, not the diagnostic. Persistence is
+      # attempted first and its outcome only changes what the refusal says, so
+      # an unwritable state filesystem cannot downgrade this fail-closed 21 into
+      # a status the unit is willing to restart.
+      if write_rootfs_growth_failure "$attempts" "$disk" "$start" "$partition" \
+           "$filesystem" "$root_partition" "$parent_disk" "$end_gap"; then
+        diagnostic="Persistent diagnostic: ${ROOTFS_FAILURE_STATE}."
+      else
+        diagnostic="No persistent diagnostic was recorded: ${STATE_DIR} is not writable."
+      fi
+      terminal_failure "$CAPACITY_EXIT" storage_growth_failed storage_growth_failed \
+        "Root partition/filesystem geometry is not ready after ${attempts} attempts; refusing to load images. ${diagnostic}"
+    fi
+    sleep "$ROOTFS_WAIT_INTERVAL"
+  done
+}
+
+safe_payload_path() {
+  local rel="$1" resolved root_resolved
+  case "$rel" in ''|/*|*'/../'*|'../'*|*'/..') return 1 ;; esac
+  root_resolved="$(readlink -f "$PAYLOAD_ROOT")" || return 1
+  resolved="$(readlink -f "${PAYLOAD_ROOT}/${rel}")" || return 1
+  case "$resolved" in "${root_resolved}"/*) printf '%s\n' "$resolved" ;; *) return 1 ;; esac
+}
+
+verify_payload() {
+  local verifier="${RUNTIME_ROOT}/verify-payload.sh"
+  [ -x "$verifier" ] || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+    "Runtime payload verifier is missing."
+  if ! "$verifier" "$PAYLOAD_ROOT" --pins="${RUNTIME_ROOT}/images.pin" --quiet; then
+    terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+      "Embedded payload verification failed before Docker mutation."
+  fi
+  # shellcheck source=scripts/appliance/payload/lib.sh
+  source "${RUNTIME_ROOT}/lib.sh"
+  payload_load_manifest "${PAYLOAD_ROOT}/${PAYLOAD_MANIFEST_NAME}"
+  [ "$MF_TARGET" = "rpi4-arm64" ] || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+    "Payload target is not rpi4-arm64."
+  [ "$MF_PLATFORM" = "linux/arm64" ] || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+    "Payload platform is not linux/arm64."
+  is_git_source_head "${MF_SOURCE_HEAD:-}" \
+    || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+      "Payload source head is not a 40-character lowercase Git object ID."
+}
+
+verify_capacity() {
+  is_uint "${MF_LOAD_BYTES:-}" && [ "$MF_LOAD_BYTES" -gt 0 ] \
+    || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+      "Verified payload has no usable LOAD_BYTES."
+  is_uint "$RESERVE_BYTES" || terminal_failure "$STATE_EXIT" service_convergence_failed configuration_invalid \
+    "Invalid runtime reserve configuration."
+  local available required
+  available="$(root_available_bytes)" || terminal_failure "$CAPACITY_EXIT" service_convergence_failed capacity_refused \
+    "Cannot determine root filesystem free space."
+  is_uint "$available" || terminal_failure "$CAPACITY_EXIT" service_convergence_failed capacity_refused \
+    "Root filesystem free space is not numeric."
+  required=$((MF_LOAD_BYTES + RESERVE_BYTES))
+  [ "$available" -ge "$required" ] || terminal_failure "$CAPACITY_EXIT" service_convergence_failed capacity_refused \
+    "Insufficient free space: ${available} available, ${required} required before image load."
+  log "Capacity gate passed (${available} available, ${required} required)."
+}
+
+inspect_image() {
+  docker image inspect --format '{{.Descriptor.digest}} {{.Os}}/{{.Architecture}}' "$1" 2>/dev/null
+}
+
+ensure_images() {
+  docker_ready || retryable_failure docker_unavailable docker_unavailable \
+    "Docker is not ready; systemd will retry."
+  local name ref archive_rel archive expected actual rc
+  for name in $MF_IMAGES; do
+    ref="$(payload_mf "$name" COMPOSE_REF)"
+    expected="$(payload_mf "$name" MANIFEST_DIGEST)"
+    archive_rel="$(payload_mf "$name" ARCHIVE)"
+    is_sha256 "$expected" || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+      "Invalid manifest digest for ${name}."
+    archive="$(safe_payload_path "$archive_rel")" \
+      || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+        "Archive path for ${name} escapes the payload root."
+    actual="$(inspect_image "$ref" || true)"
+    if [ "$actual" = "${expected} linux/arm64" ]; then
+      log "Image ${ref} already has the qualified content; skipping load."
+      continue
+    fi
+    [ -f "$archive" ] || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+      "Archive for ${name} is missing."
+    log "Loading qualified image ${ref} from ${archive_rel}."
+    if docker load --input "$archive"; then
+      :
+    else
+      rc=$?
+      retryable_failure service_convergence_failed "docker_load_failed_rc_${rc}" \
+        "Qualified image load failed with child status ${rc}."
+    fi
+    actual="$(inspect_image "$ref" || true)"
+    [ "$actual" = "${expected} linux/arm64" ] \
+      || terminal_failure "$IMAGE_IDENTITY_EXIT" service_convergence_failed image_identity_invalid \
+        "Loaded image ${ref} does not match target descriptor ${expected} linux/arm64; observed ${actual:-no target descriptor (containerd image store required)}."
+  done
+}
+
+write_completion_marker() {
+  local tmp completed_utc
+  is_git_source_head "${MF_SOURCE_HEAD:-}" \
+    || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+      "Cannot write completion marker with an invalid source head."
+  completed_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  mkdir -p "$STATE_DIR"
+  chmod 755 "$STATE_DIR"
+  tmp="$(mktemp "${STATE_DIR}/.bootstrap-complete.XXXXXX")"
+  {
+    printf 'SCHEMA=nodegarden-appliance-state/1\n'
+    printf 'PAYLOAD_CANDIDATE=%s\n' "$MF_CANDIDATE_ID"
+    printf 'SOURCE_HEAD=%s\n' "$MF_SOURCE_HEAD"
+    printf 'INSTALLER_SHA256=%s\n' "$MF_BUNDLE_INSTALLER_SHA256"
+    printf 'COMPLETED_UTC=%s\n' "$completed_utc"
+  } > "$tmp"
+  chmod 644 "$tmp"
+  mv "$tmp" "$COMPLETE_MARKER"
+}
+
+# ── D4.5.1b — current-boot LAN truth ───────────────────────────
+# install.sh owns candidate enumeration, including setup-interface exclusion.
+# Source its helpers in an isolated, bounded shell, as the health gate does.
+# A successful child must emit an explicit result: raw exit codes (including
+# an early exit 0 from sourcing) cannot be mistaken for candidate counts.
+# Returns 0 for usable LAN, 4 for no LAN, 2 for an unevaluable probe.
+lan_truth_probe() {
+  local since="$1" attempts="$2" result
+  if ! result="$(timeout --kill-after=1 "$LAN_PROBE_TIMEOUT" bash -c '
+    set -euo pipefail
+    payload_root="$1"
+    BASE="$2"
+    since="$3"
+    attempts="$4"
+    root_resolved="$(readlink -f "$payload_root")"
+    installer="$(readlink -f "${payload_root}/bundle/install.sh")"
+    case "$installer" in "${root_resolved}"/*) ;; *) exit 2 ;; esac
+    if [ ! -f "$installer" ] || [ ! -r "$installer" ]; then
+      exit 2
+    fi
+    # shellcheck disable=SC1090
+    source "$installer" >/dev/null
+    declare -F list_hub_candidates write_appliance_network_state \
+      appliance_network_state_path appliance_boot_id >/dev/null
+    # Sourcing resets these globals. Set them afterwards, in this child only.
+    NG_NETWORK_WAIT_SINCE="$since"
+    NG_NETWORK_WAIT_ATTEMPTS="$attempts"
+    # Capture one snapshot and its exit status. Process substitution would
+    # hide a failed helper; selecting again could observe a different network.
+    rows="$(list_hub_candidates)" || exit 2
+    candidates=()
+    if [ -n "$rows" ]; then mapfile -t candidates <<< "$rows"; fi
+    case "${#candidates[@]}" in
+      0)
+        write_appliance_network_state waiting_for_network no_lan_address
+        printf "no_lan\n"
+        ;;
+      1)
+        read -r address iface <<< "${candidates[0]}"
+        write_appliance_network_state ready resolved "$address"
+        printf "lan_present\n"
+        ;;
+      *)
+        # v1 has no honest multi-candidate shape. Preserve a previous-boot
+        # record (the reader rejects it as stale), but remove an obsolete
+        # current-boot record from an earlier poll or convergence invocation.
+        path="$(appliance_network_state_path)"
+        boot_id="$(appliance_boot_id)"
+        if [ -f "$path" ] && [ ! -L "$path" ]; then
+          if grep -Fxq -- "boot_id=$boot_id" "$path"; then
+            rm -f -- "$path"
+          else
+            rc=$?
+            [ "$rc" -eq 1 ] || exit 2
+          fi
+        fi
+        printf "lan_present\n"
+        ;;
+    esac
+  ' nodegarden-lan-truth "$PAYLOAD_ROOT" "$INSTALL_ROOT" "$since" "$attempts")"; then
+    return 2
+  fi
+  case "$result" in
+    lan_present) return 0 ;;
+    no_lan) return 4 ;;
+    *) return 2 ;;
+  esac
+}
+
+# Parent-owned state spans all polls in this invocation, including the final
+# observation after health. Never call this publisher in a subshell.
+NG_LAN_WAIT_SINCE=""
+NG_LAN_WAIT_ATTEMPTS=0
+
+current_lan_available() {
+  local rc=0
+  NG_LAN_WAIT_ATTEMPTS=$((NG_LAN_WAIT_ATTEMPTS + 1))
+  lan_truth_probe "$NG_LAN_WAIT_SINCE" "$NG_LAN_WAIT_ATTEMPTS" || rc=$?
+  case "$rc" in
+    0)
+      if [ "$NG_CURRENT_STATE" = waiting ]; then
+        publish_transient_or_restart starting "" true none later_convergence_and_health_verification
+        log "LAN address available — continuing convergence."
+      fi
+      return 0
+      ;;
+    4)
+      if [ "$NG_CURRENT_STATE" != waiting ]; then
+        publish_transient_or_restart waiting network_unavailable true none later_boot_no_lan_candidate
+        log "No usable LAN address yet. This is a normal state and is safe to leave running."
+      fi
+      return 1
+      ;;
+    *)
+      retryable_failure service_convergence_failed unexpected_worker_failure \
+        "Could not evaluate LAN candidates within ${LAN_PROBE_TIMEOUT} seconds or the probe failed."
+      ;;
+  esac
+}
+
+wait_for_lan_candidate() {
+  is_uint "$LAN_WAIT_INTERVAL" \
+    || terminal_failure "$STATE_EXIT" service_convergence_failed configuration_invalid \
+      "Invalid LAN candidate wait interval."
+  is_uint "$LAN_PROBE_TIMEOUT" && [ "$LAN_PROBE_TIMEOUT" -gt 0 ] \
+    || terminal_failure "$STATE_EXIT" service_convergence_failed configuration_invalid \
+      "LAN candidate probe timeout must be a positive integer."
+  command -v timeout >/dev/null 2>&1 && command -v bash >/dev/null 2>&1 \
+    && command -v readlink >/dev/null 2>&1 \
+    || terminal_failure "$STATE_EXIT" service_convergence_failed configuration_invalid \
+      "LAN candidate evaluation requires timeout, bash and readlink."
+  if [ -z "$NG_LAN_WAIT_SINCE" ]; then
+    NG_LAN_WAIT_SINCE="$(status_timestamp)"
+  fi
+  until current_lan_available; do
+    sleep "$LAN_WAIT_INTERVAL"
+  done
+}
+
+# ── D4.5.1c — guarded provisioning-seed correction ─────────────
+#
+# A DIFFERENT question from the LAN gate above. That one asks "is this
+# appliance reachable at all" and owns READY. This one asks "is the address
+# baked into new nodes still this machine's", and owns nothing: the entire
+# decision, including every refusal, belongs to install.sh, the
+# provisioning-seed owner. This worker only chooses the moment.
+#
+# The moment is after the LAN gate (so a candidate set exists) and before
+# converge_installed_stack (so `docker compose up -d` recreates the hub with
+# a corrected .env in the same run rather than a boot later).
+#
+# Declining is the normal outcome and is never a convergence failure: a seed
+# that stays put is not a fault, and READY semantics remain D4.5.1b's alone.
+correct_hub_seed_once() {
+  local outcome rc=0
+  outcome="$(timeout --kill-after=1 "$LAN_PROBE_TIMEOUT" bash -c '
+    set -euo pipefail
+    payload_root="$1"
+    BASE="$2"
+    root_resolved="$(readlink -f "$payload_root")"
+    installer="$(readlink -f "${payload_root}/bundle/install.sh")"
+    case "$installer" in "${root_resolved}"/*) ;; *) exit 2 ;; esac
+    if [ ! -f "$installer" ] || [ ! -r "$installer" ]; then
+      exit 2
+    fi
+    # shellcheck disable=SC1090
+    source "$installer" >/dev/null
+    declare -F maybe_correct_hub_seed >/dev/null
+    maybe_correct_hub_seed "${BASE}/.env" || true
+  ' nodegarden-hub-seed "$PAYLOAD_ROOT" "$INSTALL_ROOT")" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    log "Provisioning-seed review could not run (status ${rc}); seed left unchanged."
+    return 0
+  fi
+  case "$outcome" in
+    corrected*) log "Provisioning seed is now ${outcome#corrected }; new node flashing uses it." ;;
+    skipped*)   log "Provisioning seed unchanged (${outcome#skipped })." ;;
+    *)          log "Provisioning-seed review returned no verdict; seed left unchanged." ;;
+  esac
+  return 0
+}
+
+runtime_health_operation() {
+  local rc
+  if timeout --kill-after=1 "$RUNTIME_HEALTH_TIMEOUT" bash -c '
+    set -euo pipefail
+    payload_root="$1"
+    BASE="$2"
+    interval="$3"
+    root_resolved="$(readlink -f "$payload_root")"
+    installer="$(readlink -f "${payload_root}/bundle/install.sh")"
+    case "$installer" in "${root_resolved}"/*) ;; *) exit 2 ;; esac
+    if [ ! -f "$installer" ] || [ ! -r "$installer" ]; then
+      exit 2
+    fi
+    # Fixed payload path, qualified before execution.
+    # shellcheck disable=SC1090
+    source "$installer"
+    declare -F read_env_value health_json gate_health_healthy gate_ui_reachable >/dev/null
+    HTTP_BIND_ADDR_VALUE="$(read_env_value "$BASE/.env" HTTP_BIND_ADDR 2>/dev/null || printf "0.0.0.0")"
+    HTTP_PORT_VALUE="$(read_env_value "$BASE/.env" HTTP_PORT 2>/dev/null || printf "80")"
+    while :; do
+      if gate_health_healthy && gate_ui_reachable; then
+        exit 0
+      fi
+      sleep "$interval"
+    done
+  ' nodegarden-runtime-health "$PAYLOAD_ROOT" "$INSTALL_ROOT" "$RUNTIME_HEALTH_INTERVAL"; then
+    return 0
+  else
+    rc=$?
+  fi
+  case "$rc" in
+    124|137) return 1 ;;
+    *) return 2 ;;
+  esac
+}
+
+wait_for_runtime_health() {
+  is_uint "$RUNTIME_HEALTH_TIMEOUT" && [ "$RUNTIME_HEALTH_TIMEOUT" -gt 0 ] || return 2
+  is_uint "$RUNTIME_HEALTH_INTERVAL" || return 2
+  command -v timeout >/dev/null 2>&1 && command -v bash >/dev/null 2>&1 \
+    && command -v readlink >/dev/null 2>&1 || return 2
+  runtime_health_operation
+}
+
+finish_runtime_health_or_fail() {
+  local rc=0
+  wait_for_runtime_health || rc=$?
+  case "$rc" in
+    0) return 0 ;;
+    1)
+      retryable_failure service_convergence_failed runtime_health_timeout \
+        "Runtime health was not established within ${RUNTIME_HEALTH_TIMEOUT} seconds."
+      ;;
+    *) return "$rc" ;;
+  esac
+}
+
+main() {
+  if ! status_setup; then
+    log "ERROR: appliance status publication could not be initialized." >&2 || true
+    exit 1
+  fi
+
+  # Classify read-only storage before claiming to be preparing anything. Every
+  # step after this point writes, so a run that starts here can only end in a
+  # failure whose real cause is already known -- and on the later-boot path it
+  # could otherwise reach the health gates and publish `ready` for an
+  # appliance that cannot record a single reading.
+  if storage_readonly_detected; then
+    readonly_storage_failure "Detected before convergence began."
+  fi
+
+  if load_completion_marker; then
+    publish_transient_or_restart starting "" true none later_convergence_and_health_verification
+    wait_for_lan_candidate
+    correct_hub_seed_once
+    converge_installed_stack
+    clear_rootfs_growth_failure
+    while :; do
+      finish_runtime_health_or_fail
+      # Health can take minutes. Observe LAN again before publishing READY;
+      # if it disappeared, wait and then establish health again after recovery.
+      if current_lan_available; then
+        finalize_nominal 0 ready "" false none ready_after_runtime_health
+      fi
+      wait_for_lan_candidate
+    done
+  fi
+
+  publish_transient_or_restart preparing "" true none fresh_preparation
+  wait_for_rootfs_growth
+  verify_payload
+  verify_capacity
+  ensure_images
+
+  local installer
+  [ "$MF_BUNDLE_INSTALLER" = "bundle/install.sh" ] \
+    || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+      "Unexpected installer path in payload manifest."
+  installer="$(safe_payload_path "$MF_BUNDLE_INSTALLER")" \
+    || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+      "Installer path escapes the payload root."
+  [ -x "$installer" ] || terminal_failure "$PAYLOAD_VERIFY_EXIT" payload_invalid payload_invalid \
+    "Verified installer is not executable."
+  publish_transient_or_restart starting "" true none installer_and_health_verification
+  log "Invoking the shared installer in Appliance mode."
+  local installer_rc
+  if "$installer" --mode=appliance </dev/null; then
+    :
+  else
+    installer_rc=$?
+    retryable_failure service_convergence_failed "installer_failed_rc_${installer_rc}" \
+      "Shared installer failed with child status ${installer_rc}."
+  fi
+  write_completion_marker
+  finish_runtime_health_or_fail
+  finalize_nominal 0 ready "" false none ready_after_runtime_health
+}
+
+main "$@"

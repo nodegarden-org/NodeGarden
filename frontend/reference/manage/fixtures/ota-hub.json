@@ -1,0 +1,4891 @@
+{
+  "library": {
+    "after_upload": {
+      "compatible": {
+        "status": {
+          "artifact_store": {
+            "conflicts": [],
+            "state": "ok"
+          },
+          "current_firmware": {
+            "build_hash": "c51d8e07",
+            "changelog": "Illustrative reference notes.\nLower power use while a battery node sleeps.\nClearer reasons when a sensor stops answering.",
+            "file_size": 5600,
+            "sha256": "9c006e74a6f9b63eb9517a8c8c2f1d7d49867b17f0c75c8cb1735e7f345e0b08",
+            "uploaded_at": "2026-12-14T08:15:50Z",
+            "version": "0.2.4"
+          },
+          "current_firmware_integrity": "not_established",
+          "current_firmware_ota_v1": {
+            "compatible": true,
+            "reason_code": null
+          },
+          "current_firmware_state": "available",
+          "nodes": [
+            {
+              "battery_percent": null,
+              "connectivity_status": "online",
+              "fw_build_hash": "old1234",
+              "fw_version": "0.1.0",
+              "held_commands": [],
+              "is_current": false,
+              "latest_terminal_ota": null,
+              "name": "Tower Climate",
+              "node_id": "3c71bf",
+              "ota_authority": {
+                "fence": null,
+                "fenced": false
+              },
+              "ota_blocked_reason": null,
+              "ota_capability": {
+                "capable": true,
+                "executor": "ready",
+                "protocol_v": 1,
+                "reason_code": null
+              },
+              "ota_eligibility": {
+                "eligible": true,
+                "reason_codes": []
+              },
+              "ota_eligible": true,
+              "ota_recovery": {
+                "reanchor": {
+                  "available": false,
+                  "reason_code": "not_fenced"
+                }
+              },
+              "ota_session": {
+                "executor": "ready",
+                "journal_problem": null,
+                "journal_state": "idle",
+                "last_seen_at": "2026-12-14T08:15:49.000Z",
+                "ota_v": 1,
+                "running": {
+                  "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+                  "fw_build_hash": "859c94d",
+                  "fw_version": "0.1.0",
+                  "image_len": 1055952,
+                  "img_state": "valid",
+                  "slot": "ota_0"
+                },
+                "session_v": 1
+              },
+              "pending_ota": null,
+              "power_policy": "wired"
+            }
+          ],
+          "ota_support": {
+            "enabled": true,
+            "reason_code": null
+          }
+        },
+        "upload": {
+          "artifact_url": "/api/ota/artifacts/9c006e74a6f9b63eb9517a8c8c2f1d7d49867b17f0c75c8cb1735e7f345e0b08.bin",
+          "build_hash": "c51d8e07",
+          "file_size": 5600,
+          "nodes_outdated": 1,
+          "ota_v1": {
+            "compatible": true,
+            "identity": {
+              "build_hash": "c51d8e07",
+              "dv": 1,
+              "jr": [
+                1
+              ],
+              "jw": [
+                1
+              ],
+              "ota": [
+                1
+              ],
+              "session": [
+                1
+              ],
+              "target": "esp32",
+              "version": "0.2.4"
+            },
+            "reason_code": null
+          },
+          "previous_version": "0.2.3",
+          "sha256": "9c006e74a6f9b63eb9517a8c8c2f1d7d49867b17f0c75c8cb1735e7f345e0b08",
+          "version": "0.2.4"
+        }
+      },
+      "usb_only": {
+        "status": {
+          "artifact_store": {
+            "conflicts": [],
+            "state": "ok"
+          },
+          "current_firmware": {
+            "build_hash": "e2f7b0c4",
+            "changelog": null,
+            "file_size": 4200,
+            "sha256": "e5ab258e0c353200fd711e1b3dd8bae81455dfcda0128fce7376596154fa50d6",
+            "uploaded_at": "2026-12-14T08:15:50Z",
+            "version": "0.2.4"
+          },
+          "current_firmware_integrity": "not_established",
+          "current_firmware_ota_v1": {
+            "compatible": false,
+            "reason_code": "artifact_identity_missing"
+          },
+          "current_firmware_state": "available",
+          "nodes": [
+            {
+              "battery_percent": null,
+              "connectivity_status": "online",
+              "fw_build_hash": "old1234",
+              "fw_version": "0.1.0",
+              "held_commands": [],
+              "is_current": false,
+              "latest_terminal_ota": null,
+              "name": "Tower Climate",
+              "node_id": "3c71bf",
+              "ota_authority": {
+                "fence": null,
+                "fenced": false
+              },
+              "ota_blocked_reason": null,
+              "ota_capability": {
+                "capable": true,
+                "executor": "ready",
+                "protocol_v": 1,
+                "reason_code": null
+              },
+              "ota_eligibility": {
+                "eligible": true,
+                "reason_codes": []
+              },
+              "ota_eligible": true,
+              "ota_recovery": {
+                "reanchor": {
+                  "available": false,
+                  "reason_code": "not_fenced"
+                }
+              },
+              "ota_session": {
+                "executor": "ready",
+                "journal_problem": null,
+                "journal_state": "idle",
+                "last_seen_at": "2026-12-14T08:15:49.000Z",
+                "ota_v": 1,
+                "running": {
+                  "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+                  "fw_build_hash": "859c94d",
+                  "fw_version": "0.1.0",
+                  "image_len": 1055952,
+                  "img_state": "valid",
+                  "slot": "ota_0"
+                },
+                "session_v": 1
+              },
+              "pending_ota": null,
+              "power_policy": "wired"
+            }
+          ],
+          "ota_support": {
+            "enabled": true,
+            "reason_code": null
+          }
+        },
+        "upload": {
+          "artifact_url": "/api/ota/artifacts/e5ab258e0c353200fd711e1b3dd8bae81455dfcda0128fce7376596154fa50d6.bin",
+          "build_hash": "e2f7b0c4",
+          "file_size": 4200,
+          "nodes_outdated": 1,
+          "ota_v1": {
+            "compatible": false,
+            "identity": null,
+            "reason_code": "artifact_identity_missing"
+          },
+          "previous_version": "0.2.4",
+          "sha256": "e5ab258e0c353200fd711e1b3dd8bae81455dfcda0128fce7376596154fa50d6",
+          "version": "0.2.4"
+        }
+      }
+    },
+    "after_upload_degraded": {
+      "compatible": {
+        "status": {
+          "artifact_store": {
+            "conflicts": [
+              {
+                "reason": "the same bytes with two different changelogs",
+                "records": [
+                  {
+                    "build_hash": "b7e41c2a",
+                    "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "source": "artifact 23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "version": "0.2.3"
+                  },
+                  {
+                    "build_hash": "b7e41c2a",
+                    "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "source": "generation 15e2ec20369c4730b10662212696264b",
+                    "version": "0.2.3"
+                  }
+                ]
+              },
+              {
+                "reason": "the same bytes with two different changelogs",
+                "records": [
+                  {
+                    "build_hash": "b7e41c2a",
+                    "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "source": "generation 15e2ec20369c4730b10662212696264b",
+                    "version": "0.2.3"
+                  },
+                  {
+                    "build_hash": "b7e41c2a",
+                    "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "source": "generation edfc669082bdd04926687ee4b25b8097",
+                    "version": "0.2.3"
+                  }
+                ]
+              }
+            ],
+            "state": "degraded"
+          },
+          "current_firmware": {
+            "build_hash": "c51d8e07",
+            "changelog": "Illustrative reference notes.\nLower power use while a battery node sleeps.\nClearer reasons when a sensor stops answering.",
+            "file_size": 5600,
+            "sha256": "9c006e74a6f9b63eb9517a8c8c2f1d7d49867b17f0c75c8cb1735e7f345e0b08",
+            "uploaded_at": "2026-12-14T08:15:50Z",
+            "version": "0.2.4"
+          },
+          "current_firmware_integrity": "not_established",
+          "current_firmware_ota_v1": {
+            "compatible": true,
+            "reason_code": null
+          },
+          "current_firmware_state": "available",
+          "nodes": [
+            {
+              "battery_percent": null,
+              "connectivity_status": "online",
+              "fw_build_hash": "old1234",
+              "fw_version": "0.1.0",
+              "held_commands": [],
+              "is_current": false,
+              "latest_terminal_ota": null,
+              "name": "Tower Climate",
+              "node_id": "3c71bf",
+              "ota_authority": {
+                "fence": null,
+                "fenced": false
+              },
+              "ota_blocked_reason": null,
+              "ota_capability": {
+                "capable": true,
+                "executor": "ready",
+                "protocol_v": 1,
+                "reason_code": null
+              },
+              "ota_eligibility": {
+                "eligible": true,
+                "reason_codes": []
+              },
+              "ota_eligible": true,
+              "ota_recovery": {
+                "reanchor": {
+                  "available": false,
+                  "reason_code": "not_fenced"
+                }
+              },
+              "ota_session": {
+                "executor": "ready",
+                "journal_problem": null,
+                "journal_state": "idle",
+                "last_seen_at": "2026-12-14T08:15:50.000Z",
+                "ota_v": 1,
+                "running": {
+                  "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+                  "fw_build_hash": "859c94d",
+                  "fw_version": "0.1.0",
+                  "image_len": 1055952,
+                  "img_state": "valid",
+                  "slot": "ota_0"
+                },
+                "session_v": 1
+              },
+              "pending_ota": null,
+              "power_policy": "wired"
+            }
+          ],
+          "ota_support": {
+            "enabled": true,
+            "reason_code": null
+          }
+        },
+        "upload": {
+          "artifact_url": "/api/ota/artifacts/9c006e74a6f9b63eb9517a8c8c2f1d7d49867b17f0c75c8cb1735e7f345e0b08.bin",
+          "build_hash": "c51d8e07",
+          "file_size": 5600,
+          "nodes_outdated": 1,
+          "ota_v1": {
+            "compatible": true,
+            "identity": {
+              "build_hash": "c51d8e07",
+              "dv": 1,
+              "jr": [
+                1
+              ],
+              "jw": [
+                1
+              ],
+              "ota": [
+                1
+              ],
+              "session": [
+                1
+              ],
+              "target": "esp32",
+              "version": "0.2.4"
+            },
+            "reason_code": null
+          },
+          "previous_version": "0.2.3",
+          "sha256": "9c006e74a6f9b63eb9517a8c8c2f1d7d49867b17f0c75c8cb1735e7f345e0b08",
+          "version": "0.2.4"
+        }
+      },
+      "usb_only": {
+        "status": {
+          "artifact_store": {
+            "conflicts": [
+              {
+                "reason": "the same bytes with two different changelogs",
+                "records": [
+                  {
+                    "build_hash": "b7e41c2a",
+                    "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "source": "artifact 23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "version": "0.2.3"
+                  },
+                  {
+                    "build_hash": "b7e41c2a",
+                    "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "source": "generation 15e2ec20369c4730b10662212696264b",
+                    "version": "0.2.3"
+                  }
+                ]
+              },
+              {
+                "reason": "the same bytes with two different changelogs",
+                "records": [
+                  {
+                    "build_hash": "b7e41c2a",
+                    "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "source": "generation 15e2ec20369c4730b10662212696264b",
+                    "version": "0.2.3"
+                  },
+                  {
+                    "build_hash": "b7e41c2a",
+                    "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                    "source": "generation edfc669082bdd04926687ee4b25b8097",
+                    "version": "0.2.3"
+                  }
+                ]
+              }
+            ],
+            "state": "degraded"
+          },
+          "current_firmware": {
+            "build_hash": "e2f7b0c4",
+            "changelog": null,
+            "file_size": 4200,
+            "sha256": "e5ab258e0c353200fd711e1b3dd8bae81455dfcda0128fce7376596154fa50d6",
+            "uploaded_at": "2026-12-14T08:15:50Z",
+            "version": "0.2.4"
+          },
+          "current_firmware_integrity": "not_established",
+          "current_firmware_ota_v1": {
+            "compatible": false,
+            "reason_code": "artifact_identity_missing"
+          },
+          "current_firmware_state": "available",
+          "nodes": [
+            {
+              "battery_percent": null,
+              "connectivity_status": "online",
+              "fw_build_hash": "old1234",
+              "fw_version": "0.1.0",
+              "held_commands": [],
+              "is_current": false,
+              "latest_terminal_ota": null,
+              "name": "Tower Climate",
+              "node_id": "3c71bf",
+              "ota_authority": {
+                "fence": null,
+                "fenced": false
+              },
+              "ota_blocked_reason": null,
+              "ota_capability": {
+                "capable": true,
+                "executor": "ready",
+                "protocol_v": 1,
+                "reason_code": null
+              },
+              "ota_eligibility": {
+                "eligible": true,
+                "reason_codes": []
+              },
+              "ota_eligible": true,
+              "ota_recovery": {
+                "reanchor": {
+                  "available": false,
+                  "reason_code": "not_fenced"
+                }
+              },
+              "ota_session": {
+                "executor": "ready",
+                "journal_problem": null,
+                "journal_state": "idle",
+                "last_seen_at": "2026-12-14T08:15:50.000Z",
+                "ota_v": 1,
+                "running": {
+                  "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+                  "fw_build_hash": "859c94d",
+                  "fw_version": "0.1.0",
+                  "image_len": 1055952,
+                  "img_state": "valid",
+                  "slot": "ota_0"
+                },
+                "session_v": 1
+              },
+              "pending_ota": null,
+              "power_policy": "wired"
+            }
+          ],
+          "ota_support": {
+            "enabled": true,
+            "reason_code": null
+          }
+        },
+        "upload": {
+          "artifact_url": "/api/ota/artifacts/e5ab258e0c353200fd711e1b3dd8bae81455dfcda0128fce7376596154fa50d6.bin",
+          "build_hash": "e2f7b0c4",
+          "file_size": 4200,
+          "nodes_outdated": 1,
+          "ota_v1": {
+            "compatible": false,
+            "identity": null,
+            "reason_code": "artifact_identity_missing"
+          },
+          "previous_version": "0.2.4",
+          "sha256": "e5ab258e0c353200fd711e1b3dd8bae81455dfcda0128fce7376596154fa50d6",
+          "version": "0.2.4"
+        }
+      }
+    },
+    "artifacts": [
+      {
+        "binding": {
+          "size": 4000,
+          "v1_incompatibility": "artifact_identity_missing"
+        },
+        "manifest": {
+          "build_hash": "0c3b8f52",
+          "changelog": "Illustrative reference notes.\nFirst release with camera snapshots.",
+          "file_size": 4000,
+          "sha256": "0fa7dcdea2d530b84dce849bd4310f8d48e9135f7841e46c07328028b173e764",
+          "uploaded_at": "2026-12-14T08:15:49Z",
+          "version": "0.2.1"
+        },
+        "upload_ota_v1": {
+          "compatible": false,
+          "reason_code": "artifact_identity_missing"
+        }
+      },
+      {
+        "binding": {
+          "size": 5600,
+          "v1_incompatibility": null
+        },
+        "manifest": {
+          "build_hash": "5e0f9a13",
+          "changelog": null,
+          "file_size": 5600,
+          "sha256": "1c0a7f98f036d50b14929f96e99860155f80b2958aaa3c48397abec029a13f8e",
+          "uploaded_at": "2026-12-14T08:15:49Z",
+          "version": "0.2.3"
+        },
+        "upload_ota_v1": {
+          "compatible": true,
+          "reason_code": null
+        }
+      },
+      {
+        "binding": {
+          "size": 5600,
+          "v1_incompatibility": null
+        },
+        "manifest": {
+          "build_hash": "b7e41c2a",
+          "changelog": "Illustrative reference notes.\nReconnects to Wi-Fi sooner after a router restart.\nSoil moisture readings settle faster after watering.\nFixes a rare restart when a sensor is unplugged.",
+          "file_size": 5600,
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "uploaded_at": "2026-12-14T08:15:49Z",
+          "version": "0.2.3"
+        },
+        "upload_ota_v1": {
+          "compatible": true,
+          "reason_code": null
+        }
+      },
+      {
+        "binding": {
+          "size": 5600,
+          "v1_incompatibility": null
+        },
+        "manifest": {
+          "build_hash": "4a7d19e3",
+          "changelog": "Illustrative reference notes.\nAdds support for the SHT45 air sensor.\nFixes a reading gap after daylight-saving changes.",
+          "file_size": 5600,
+          "sha256": "6ed407e6522759d2e2f58e694c29f60e25254716aafc7ad3a4cfddb8d2d31765",
+          "uploaded_at": "2026-12-14T08:15:49Z",
+          "version": "0.2.2"
+        },
+        "upload_ota_v1": {
+          "compatible": true,
+          "reason_code": null
+        }
+      }
+    ],
+    "current_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+    "requests": {
+      "older": {
+        "artifact_sha256": "6ed407e6522759d2e2f58e694c29f60e25254716aafc7ad3a4cfddb8d2d31765",
+        "ota_support": {
+          "enabled": true,
+          "reason_code": null
+        },
+        "results": [
+          {
+            "node_id": "3c71bf",
+            "operation": {
+              "artifact_sha256": "6ed407e6522759d2e2f58e694c29f60e25254716aafc7ad3a4cfddb8d2d31765",
+              "command_id": "cmd_41889991e6c99451",
+              "created_at": "2026-12-14T08:15:49Z",
+              "delivery_status": "pending",
+              "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+              "installation_outcome": "pending",
+              "node_generation": "gen_60ef8afcf642498d9f4ce008c48184f0",
+              "operation_id": "ota_48258720c2affb3f54253445a223e2dd",
+              "outcome_class": null,
+              "outcome_reason": null,
+              "phase_deadline_at": "2026-12-15T08:15:49Z",
+              "protocol_v": 1,
+              "state": "queued",
+              "state_class": "active",
+              "target_build_hash": "4a7d19e3",
+              "target_version": "0.2.2",
+              "terminal_at": null,
+              "unknown_reason": null
+            },
+            "operation_id": "ota_48258720c2affb3f54253445a223e2dd",
+            "reason": null,
+            "reason_code": null,
+            "status": "created"
+          }
+        ]
+      },
+      "rebuild": {
+        "artifact_sha256": "1c0a7f98f036d50b14929f96e99860155f80b2958aaa3c48397abec029a13f8e",
+        "ota_support": {
+          "enabled": true,
+          "reason_code": null
+        },
+        "results": [
+          {
+            "node_id": "3c71bf",
+            "operation": {
+              "artifact_sha256": "1c0a7f98f036d50b14929f96e99860155f80b2958aaa3c48397abec029a13f8e",
+              "command_id": "cmd_46b72dbe3102bf08",
+              "created_at": "2026-12-14T08:15:49Z",
+              "delivery_status": "pending",
+              "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+              "installation_outcome": "pending",
+              "node_generation": "gen_34867b4a1f30010dcc18d7545b428904",
+              "operation_id": "ota_261f79f7d932a1c013dc4f8050f3d589",
+              "outcome_class": null,
+              "outcome_reason": null,
+              "phase_deadline_at": "2026-12-15T08:15:49Z",
+              "protocol_v": 1,
+              "state": "queued",
+              "state_class": "active",
+              "target_build_hash": "5e0f9a13",
+              "target_version": "0.2.3",
+              "terminal_at": null,
+              "unknown_reason": null
+            },
+            "operation_id": "ota_261f79f7d932a1c013dc4f8050f3d589",
+            "reason": null,
+            "reason_code": null,
+            "status": "created"
+          }
+        ]
+      },
+      "unknown": {
+        "body": {
+          "detail": {
+            "error": "artifact_not_found",
+            "message": "No such artifact on this hub."
+          }
+        },
+        "status": 404
+      },
+      "usb_older": {
+        "artifact_sha256": "0fa7dcdea2d530b84dce849bd4310f8d48e9135f7841e46c07328028b173e764",
+        "ota_support": {
+          "enabled": true,
+          "reason_code": null
+        },
+        "results": [
+          {
+            "node_id": "3c71bf",
+            "operation": null,
+            "operation_id": null,
+            "reason": "The artifact is not an OTA v1 candidate.",
+            "reason_code": "artifact_identity_missing",
+            "status": "rejected"
+          }
+        ]
+      }
+    },
+    "status": {
+      "artifact_store": {
+        "conflicts": [],
+        "state": "ok"
+      },
+      "current_firmware": {
+        "build_hash": "b7e41c2a",
+        "changelog": "Illustrative reference notes.\nReconnects to Wi-Fi sooner after a router restart.\nSoil moisture readings settle faster after watering.\nFixes a rare restart when a sensor is unplugged.",
+        "file_size": 5600,
+        "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+        "uploaded_at": "2026-12-14T08:15:49Z",
+        "version": "0.2.3"
+      },
+      "current_firmware_integrity": "not_established",
+      "current_firmware_ota_v1": {
+        "compatible": true,
+        "reason_code": null
+      },
+      "current_firmware_state": "available",
+      "nodes": [
+        {
+          "battery_percent": null,
+          "connectivity_status": "online",
+          "fw_build_hash": "old1234",
+          "fw_version": "0.1.0",
+          "held_commands": [],
+          "is_current": false,
+          "latest_terminal_ota": null,
+          "name": "Tower Climate",
+          "node_id": "3c71bf",
+          "ota_authority": {
+            "fence": null,
+            "fenced": false
+          },
+          "ota_blocked_reason": null,
+          "ota_capability": {
+            "capable": true,
+            "executor": "ready",
+            "protocol_v": 1,
+            "reason_code": null
+          },
+          "ota_eligibility": {
+            "eligible": true,
+            "reason_codes": []
+          },
+          "ota_eligible": true,
+          "ota_recovery": {
+            "reanchor": {
+              "available": false,
+              "reason_code": "not_fenced"
+            }
+          },
+          "ota_session": {
+            "executor": "ready",
+            "journal_problem": null,
+            "journal_state": "idle",
+            "last_seen_at": "2026-12-14T08:15:49.000Z",
+            "ota_v": 1,
+            "running": {
+              "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+              "fw_build_hash": "859c94d",
+              "fw_version": "0.1.0",
+              "image_len": 1055952,
+              "img_state": "valid",
+              "slot": "ota_0"
+            },
+            "session_v": 1
+          },
+          "pending_ota": null,
+          "power_policy": "wired"
+        }
+      ],
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      }
+    },
+    "upload_refused": {
+      "identity_conflict": {
+        "body": {
+          "detail": {
+            "error": "firmware_identity_conflict",
+            "message": "Firmware 0.2.3/b7e41c2a is already stored with different bytes (sha256 23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8)"
+          }
+        },
+        "status": 409
+      },
+      "invalid_firmware": {
+        "body": {
+          "detail": {
+            "error": "invalid_firmware",
+            "message": "File does not appear to be a valid ESP32 firmware image"
+          }
+        },
+        "status": 422
+      },
+      "store_unverified": {
+        "body": {
+          "detail": {
+            "error": "firmware_store_unverified",
+            "message": "This hub could not finish checking its stored firmware, so no firmware can be published until that check succeeds."
+          }
+        },
+        "status": 503
+      },
+      "too_large": {
+        "body": {
+          "detail": {
+            "error": "firmware_too_large",
+            "max_bytes": 4194304,
+            "message": "That file is larger than the application partition of any board this hub can flash, so it could never be written to a node."
+          }
+        },
+        "status": 413
+      }
+    }
+  },
+  "nodes": {
+    "battery": {
+      "battery_percent": 71,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": "power_policy_not_eligible",
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "power_policy_not_eligible"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:52.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "battery"
+    },
+    "config_pending": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": "config_pending",
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "config_pending"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:52.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "current": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": null,
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": true,
+        "reason_codes": []
+      },
+      "ota_eligible": true,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:51.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "fw_build_hash": "b7e41c2a",
+          "fw_version": "0.2.3",
+          "image_len": 5600,
+          "img_state": "valid",
+          "slot": "ota_1"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "eligible": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": null,
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": true,
+        "reason_codes": []
+      },
+      "ota_eligible": true,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:48.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "fenced_reanchor": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": "regressed",
+        "fenced": true
+      },
+      "ota_blocked_reason": "authority_fenced",
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "authority_fenced"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": true,
+          "reason_code": null
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:53.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "fenced_refused": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": "quarantined",
+        "fenced": true
+      },
+      "ota_blocked_reason": "node_ota_unsupported",
+      "ota_capability": {
+        "capable": false,
+        "executor": null,
+        "protocol_v": null,
+        "reason_code": "node_ota_unsupported"
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "node_ota_unsupported"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "no_live_session"
+        }
+      },
+      "ota_session": null,
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "image_unconfirmed": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": "running_image_unconfirmed",
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "running_image_unconfirmed"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:54.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": null,
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": null,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "journal_not_ready": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": "journal_not_ready",
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "journal_not_ready",
+          "association_mismatch"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "absent",
+        "last_seen_at": "2026-12-14T08:15:54.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "legacy": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": "node_ota_unsupported",
+      "ota_capability": {
+        "capable": false,
+        "executor": "absent",
+        "protocol_v": null,
+        "reason_code": "executor_not_accepted"
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "node_ota_unsupported"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "absent",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:52.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "op_seq_exhausted": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": "op_seq_exhausted",
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "op_seq_exhausted"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:53.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "reanchored": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": "association_mismatch",
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "association_mismatch"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T08:15:53.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    },
+    "stale": {
+      "battery_percent": null,
+      "connectivity_status": "online",
+      "fw_build_hash": "old1234",
+      "fw_version": "0.1.0",
+      "held_commands": [],
+      "is_current": false,
+      "latest_terminal_ota": null,
+      "name": "Tower Climate",
+      "node_id": "3c71bf",
+      "ota_authority": {
+        "fence": null,
+        "fenced": false
+      },
+      "ota_blocked_reason": "session_snapshot_stale",
+      "ota_capability": {
+        "capable": true,
+        "executor": "ready",
+        "protocol_v": 1,
+        "reason_code": null
+      },
+      "ota_eligibility": {
+        "eligible": false,
+        "reason_codes": [
+          "session_snapshot_stale"
+        ]
+      },
+      "ota_eligible": false,
+      "ota_recovery": {
+        "reanchor": {
+          "available": false,
+          "reason_code": "not_fenced"
+        }
+      },
+      "ota_session": {
+        "executor": "ready",
+        "journal_problem": null,
+        "journal_state": "idle",
+        "last_seen_at": "2026-12-14T07:59:52.000Z",
+        "ota_v": 1,
+        "running": {
+          "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+          "fw_build_hash": "859c94d",
+          "fw_version": "0.1.0",
+          "image_len": 1055952,
+          "img_state": "valid",
+          "slot": "ota_0"
+        },
+        "session_v": 1
+      },
+      "pending_ota": null,
+      "power_policy": "wired"
+    }
+  },
+  "operations": {
+    "abandoned": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_908a6ba526af89c4",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "generation_replaced",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:15:58Z",
+            "seq": 3,
+            "source": "lifecycle",
+            "to_state": "abandoned"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:08Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:58Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 3,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "Closed administratively after a possible dispatch, because the node was removed or re-registered. This does not establish an installation outcome: the node may or may not have installed the firmware.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "unknown",
+        "node_generation": "gen_40cf9b0d30f7064580dcfcfa2a10f807",
+        "node_id": "3c71bf",
+        "operation_id": "ota_96caf7a5651f924778810c48b8957505",
+        "outcome": {
+          "class": "administrative_closure",
+          "reason": "generation_replaced",
+          "source": "lifecycle"
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "abandoned",
+        "state_class": "terminal",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": null,
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:58Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:08Z",
+          "installed_at": null,
+          "phase_deadline_at": null,
+          "terminal_at": "2026-12-14T08:15:58Z",
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:15:58Z"
+        },
+        "transport": {
+          "ack_status": null,
+          "acked_at": null,
+          "delivery_attempts": 0,
+          "delivery_status": "superseded",
+          "expires_at": "2026-12-15T08:15:58Z",
+          "last_sent_at": null,
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_908a6ba526af89c4",
+          "created_at": "2026-12-14T08:15:58Z",
+          "delivery_status": "superseded",
+          "explanation": "Closed administratively after a possible dispatch, because the node was removed or re-registered. This does not establish an installation outcome: the node may or may not have installed the firmware.",
+          "installation_outcome": "unknown",
+          "node_generation": "gen_40cf9b0d30f7064580dcfcfa2a10f807",
+          "operation_id": "ota_96caf7a5651f924778810c48b8957505",
+          "outcome_class": "administrative_closure",
+          "outcome_reason": "generation_replaced",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "abandoned",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-14T08:15:58Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": "association_mismatch",
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": false,
+          "reason_codes": [
+            "association_mismatch"
+          ]
+        },
+        "ota_eligible": false,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:58.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      }
+    },
+    "cancelled": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_17b8e180f314e0bc",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "transport_failed",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:03Z",
+            "seq": 2,
+            "source": "transport",
+            "to_state": "cancelled"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:58Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 0,
+          "events_dropped": 0,
+          "events_recorded": 2,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "Never sent: closed before any dispatch (gate, removal or re-registration).",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "not_installed",
+        "node_generation": "gen_ed2cf8b0dc46b945c8d09a1b512e1051",
+        "node_id": "3c71bf",
+        "operation_id": "ota_8fe5c1db973eb26a0d81017678be1398",
+        "outcome": {
+          "class": "never_dispatched",
+          "reason": "firmware_not_supported",
+          "source": "transport"
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "cancelled",
+        "state_class": "terminal",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": null,
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:58Z",
+          "dispatch_attempted_at": null,
+          "installed_at": null,
+          "phase_deadline_at": null,
+          "terminal_at": "2026-12-14T08:16:03Z",
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:03Z"
+        },
+        "transport": {
+          "ack_status": null,
+          "acked_at": null,
+          "delivery_attempts": 0,
+          "delivery_status": "failed",
+          "expires_at": "2026-12-15T08:15:58Z",
+          "last_sent_at": null,
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_17b8e180f314e0bc",
+          "created_at": "2026-12-14T08:15:58Z",
+          "delivery_status": "failed",
+          "explanation": "Never sent: closed before any dispatch (gate, removal or re-registration).",
+          "installation_outcome": "not_installed",
+          "node_generation": "gen_ed2cf8b0dc46b945c8d09a1b512e1051",
+          "operation_id": "ota_8fe5c1db973eb26a0d81017678be1398",
+          "outcome_class": "never_dispatched",
+          "outcome_reason": "firmware_not_supported",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "cancelled",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-14T08:16:03Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": null,
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": true,
+          "reason_codes": []
+        },
+        "ota_eligible": true,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:58.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      }
+    },
+    "declined": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_a1576f12b01098af",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "rejected",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:16:17Z",
+            "seq": 3,
+            "source": "node",
+            "to_state": "declined"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:07Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:57Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 3,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "The node did not attempt the installation (it rejected the command or reported already running the target \u2014 a claim, not a verified result).",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "not_installed",
+        "node_generation": "gen_5baf7133daf732a4055dc31c2aef3823",
+        "node_id": "3c71bf",
+        "operation_id": "ota_beb1e98f774d67af700e405312e782c0",
+        "outcome": {
+          "class": "node_declined",
+          "reason": "battery_low",
+          "source": "node"
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "declined",
+        "state_class": "terminal",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": null,
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:57Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:07Z",
+          "installed_at": null,
+          "phase_deadline_at": null,
+          "terminal_at": "2026-12-14T08:16:17Z",
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:17Z"
+        },
+        "transport": {
+          "ack_status": "rejected",
+          "acked_at": "2026-12-14T08:16:17Z",
+          "delivery_attempts": 0,
+          "delivery_status": "failed",
+          "expires_at": "2026-12-15T08:15:57Z",
+          "last_sent_at": null,
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_a1576f12b01098af",
+          "created_at": "2026-12-14T08:15:57Z",
+          "delivery_status": "failed",
+          "explanation": "The node did not attempt the installation (it rejected the command or reported already running the target \u2014 a claim, not a verified result).",
+          "installation_outcome": "not_installed",
+          "node_generation": "gen_5baf7133daf732a4055dc31c2aef3823",
+          "operation_id": "ota_beb1e98f774d67af700e405312e782c0",
+          "outcome_class": "node_declined",
+          "outcome_reason": "battery_low",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "declined",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-14T08:16:17Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": null,
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": true,
+          "reason_codes": []
+        },
+        "ota_eligible": true,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:57.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      }
+    },
+    "declined_already_current": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_f70e956419f42acd",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "already_current",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:16:18Z",
+            "seq": 3,
+            "source": "node",
+            "to_state": "declined"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:08Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:58Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 3,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "The node did not attempt the installation (it rejected the command or reported already running the target \u2014 a claim, not a verified result).",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "not_installed",
+        "node_generation": "gen_770dd4546dcd3beddeeaea22d7a1cc57",
+        "node_id": "3c71bf",
+        "operation_id": "ota_bf2e7c466aa8213be752e5a18bbc2917",
+        "outcome": {
+          "class": "node_declined",
+          "reason": "node_reports_already_current",
+          "source": "node"
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "declined",
+        "state_class": "terminal",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": null,
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:58Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:08Z",
+          "installed_at": null,
+          "phase_deadline_at": null,
+          "terminal_at": "2026-12-14T08:16:18Z",
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:18Z"
+        },
+        "transport": {
+          "ack_status": "already_current",
+          "acked_at": "2026-12-14T08:16:18Z",
+          "delivery_attempts": 0,
+          "delivery_status": "completed",
+          "expires_at": "2026-12-15T08:15:58Z",
+          "last_sent_at": "2026-12-14T08:16:08Z",
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_f70e956419f42acd",
+          "created_at": "2026-12-14T08:15:58Z",
+          "delivery_status": "completed",
+          "explanation": "The node did not attempt the installation (it rejected the command or reported already running the target \u2014 a claim, not a verified result).",
+          "installation_outcome": "not_installed",
+          "node_generation": "gen_770dd4546dcd3beddeeaea22d7a1cc57",
+          "operation_id": "ota_bf2e7c466aa8213be752e5a18bbc2917",
+          "outcome_class": "node_declined",
+          "outcome_reason": "node_reports_already_current",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "declined",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-14T08:16:18Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": null,
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": true,
+          "reason_codes": []
+        },
+        "ota_eligible": true,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:58.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      }
+    },
+    "dispatched": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_8c85f097dde0b63b",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:05Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:55Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 2,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "A dispatch attempt was recorded; it is written before the publish, so the command may or may not have reached the node. The node has not answered.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "pending",
+        "node_generation": "gen_b2554600e721d1c6f393690b057dc65b",
+        "node_id": "3c71bf",
+        "operation_id": "ota_acad301010aa82bc4c16aa76e94c6a67",
+        "outcome": {
+          "class": null,
+          "reason": null,
+          "source": null
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "dispatched",
+        "state_class": "active",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": null,
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:55Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:05Z",
+          "installed_at": null,
+          "phase_deadline_at": "2026-12-15T08:15:55Z",
+          "terminal_at": null,
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:05Z"
+        },
+        "transport": {
+          "ack_status": null,
+          "acked_at": null,
+          "delivery_attempts": 0,
+          "delivery_status": "pending",
+          "expires_at": "2026-12-15T08:15:55Z",
+          "last_sent_at": null,
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": null,
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": "ota_in_progress",
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": false,
+          "reason_codes": [
+            "ota_in_progress"
+          ]
+        },
+        "ota_eligible": false,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:55.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_8c85f097dde0b63b",
+          "created_at": "2026-12-14T08:15:55Z",
+          "delivery_status": "pending",
+          "explanation": "A dispatch attempt was recorded; it is written before the publish, so the command may or may not have reached the node. The node has not answered.",
+          "installation_outcome": "pending",
+          "node_generation": "gen_b2554600e721d1c6f393690b057dc65b",
+          "operation_id": "ota_acad301010aa82bc4c16aa76e94c6a67",
+          "outcome_class": null,
+          "outcome_reason": null,
+          "phase_deadline_at": "2026-12-15T08:15:55Z",
+          "protocol_v": null,
+          "state": "dispatched",
+          "state_class": "active",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": null,
+          "unknown_reason": null
+        },
+        "power_policy": "wired"
+      }
+    },
+    "downloading": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_7cdae62400c4c2f8",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "accepted",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:16:15Z",
+            "seq": 3,
+            "source": "node",
+            "to_state": "downloading"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:05Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:55Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 3,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "The node accepted the command, which completes its transport. No installation has been reported yet.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "pending",
+        "node_generation": "gen_83e3e3aff1a4241096eebc95abec49e8",
+        "node_id": "3c71bf",
+        "operation_id": "ota_0f2c9b26c44df9ef9c0956cfcc78b533",
+        "outcome": {
+          "class": null,
+          "reason": null,
+          "source": null
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "downloading",
+        "state_class": "active",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": "2026-12-14T08:16:15Z",
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:55Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:05Z",
+          "installed_at": null,
+          "phase_deadline_at": "2026-12-14T08:31:15Z",
+          "terminal_at": null,
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:15Z"
+        },
+        "transport": {
+          "ack_status": "started",
+          "acked_at": "2026-12-14T08:16:15Z",
+          "delivery_attempts": 0,
+          "delivery_status": "completed",
+          "expires_at": "2026-12-15T08:15:55Z",
+          "last_sent_at": "2026-12-14T08:16:05Z",
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": null,
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": "ota_in_progress",
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": false,
+          "reason_codes": [
+            "ota_in_progress"
+          ]
+        },
+        "ota_eligible": false,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:55.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_7cdae62400c4c2f8",
+          "created_at": "2026-12-14T08:15:55Z",
+          "delivery_status": "completed",
+          "explanation": "The node accepted the command, which completes its transport. No installation has been reported yet.",
+          "installation_outcome": "pending",
+          "node_generation": "gen_83e3e3aff1a4241096eebc95abec49e8",
+          "operation_id": "ota_0f2c9b26c44df9ef9c0956cfcc78b533",
+          "outcome_class": null,
+          "outcome_reason": null,
+          "phase_deadline_at": "2026-12-14T08:31:15Z",
+          "protocol_v": null,
+          "state": "downloading",
+          "state_class": "active",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": null,
+          "unknown_reason": null
+        },
+        "power_policy": "wired"
+      }
+    },
+    "expired": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_800c82c1cba9833b",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "transport_expired",
+            "from_state": "queued",
+            "recorded_at": "2026-12-15T08:15:57Z",
+            "seq": 2,
+            "source": "transport",
+            "to_state": "expired"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:57Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 0,
+          "events_dropped": 0,
+          "events_recorded": 2,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "Never sent: the dispatch window ended first.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "not_installed",
+        "node_generation": "gen_f49f30bcf66b74726842535e96808984",
+        "node_id": "3c71bf",
+        "operation_id": "ota_2a19554cdb61ef6532050ba3d781dc93",
+        "outcome": {
+          "class": "never_dispatched",
+          "reason": "command_expired",
+          "source": "transport"
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "expired",
+        "state_class": "terminal",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": null,
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:57Z",
+          "dispatch_attempted_at": null,
+          "installed_at": null,
+          "phase_deadline_at": null,
+          "terminal_at": "2026-12-15T08:15:57Z",
+          "unknown_at": null,
+          "updated_at": "2026-12-15T08:15:57Z"
+        },
+        "transport": {
+          "ack_status": null,
+          "acked_at": null,
+          "delivery_attempts": 0,
+          "delivery_status": "expired",
+          "expires_at": "2026-12-15T08:15:57Z",
+          "last_sent_at": null,
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_800c82c1cba9833b",
+          "created_at": "2026-12-14T08:15:57Z",
+          "delivery_status": "expired",
+          "explanation": "Never sent: the dispatch window ended first.",
+          "installation_outcome": "not_installed",
+          "node_generation": "gen_f49f30bcf66b74726842535e96808984",
+          "operation_id": "ota_2a19554cdb61ef6532050ba3d781dc93",
+          "outcome_class": "never_dispatched",
+          "outcome_reason": "command_expired",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "expired",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-15T08:15:57Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": null,
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": true,
+          "reason_codes": []
+        },
+        "ota_eligible": true,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:57.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      }
+    },
+    "failed": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_008eb9f8e7324946",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "failed",
+            "from_state": "downloading",
+            "recorded_at": "2026-12-14T08:16:27Z",
+            "seq": 4,
+            "source": "node",
+            "to_state": "failed"
+          },
+          {
+            "disposition": "applied",
+            "event": "accepted",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:16:17Z",
+            "seq": 3,
+            "source": "node",
+            "to_state": "downloading"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:07Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:57Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 4,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "The installation did not happen: either the node reported a failure before switching images, or the hub refused before anything was sent.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "not_installed",
+        "node_generation": "gen_6eb26bdd724a9d6709bf9fac08cc8684",
+        "node_id": "3c71bf",
+        "operation_id": "ota_eac225227e87530161294a8017fa1d32",
+        "outcome": {
+          "class": "node_reported_failure",
+          "reason": "checksum_mismatch",
+          "source": "node"
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "failed",
+        "state_class": "terminal",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": "2026-12-14T08:16:17Z",
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:57Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:07Z",
+          "installed_at": null,
+          "phase_deadline_at": null,
+          "terminal_at": "2026-12-14T08:16:27Z",
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:27Z"
+        },
+        "transport": {
+          "ack_status": "started",
+          "acked_at": "2026-12-14T08:16:17Z",
+          "delivery_attempts": 0,
+          "delivery_status": "completed",
+          "expires_at": "2026-12-15T08:15:57Z",
+          "last_sent_at": "2026-12-14T08:16:07Z",
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_008eb9f8e7324946",
+          "created_at": "2026-12-14T08:15:57Z",
+          "delivery_status": "completed",
+          "explanation": "The installation did not happen: either the node reported a failure before switching images, or the hub refused before anything was sent.",
+          "installation_outcome": "not_installed",
+          "node_generation": "gen_6eb26bdd724a9d6709bf9fac08cc8684",
+          "operation_id": "ota_eac225227e87530161294a8017fa1d32",
+          "outcome_class": "node_reported_failure",
+          "outcome_reason": "checksum_mismatch",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "failed",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-14T08:16:27Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": null,
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": true,
+          "reason_codes": []
+        },
+        "ota_eligible": true,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:57.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      }
+    },
+    "installed": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_00300c99f0876bb5",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "installed",
+            "from_state": "downloading",
+            "recorded_at": "2026-12-14T08:16:25Z",
+            "seq": 4,
+            "source": "node",
+            "to_state": "installed"
+          },
+          {
+            "disposition": "applied",
+            "event": "accepted",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:16:15Z",
+            "seq": 3,
+            "source": "node",
+            "to_state": "downloading"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:05Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:55Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 4,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": "boot-1"
+        },
+        "explanation": "The node reported the image written, verified and selected for boot. It has not confirmed a new boot yet.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "pending",
+        "node_generation": "gen_9593a5c660073e898a3a8186a773a980",
+        "node_id": "3c71bf",
+        "operation_id": "ota_744bcd3b76156fef09eb0aca0e9f8c60",
+        "outcome": {
+          "class": null,
+          "reason": null,
+          "source": null
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "installed",
+        "state_class": "active",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": "2026-12-14T08:16:15Z",
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:55Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:05Z",
+          "installed_at": "2026-12-14T08:16:25Z",
+          "phase_deadline_at": "2026-12-14T08:26:25Z",
+          "terminal_at": null,
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:25Z"
+        },
+        "transport": {
+          "ack_status": "started",
+          "acked_at": "2026-12-14T08:16:15Z",
+          "delivery_attempts": 0,
+          "delivery_status": "completed",
+          "expires_at": "2026-12-15T08:15:55Z",
+          "last_sent_at": "2026-12-14T08:16:05Z",
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": null,
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": "ota_in_progress",
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": false,
+          "reason_codes": [
+            "ota_in_progress"
+          ]
+        },
+        "ota_eligible": false,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:55.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_00300c99f0876bb5",
+          "created_at": "2026-12-14T08:15:55Z",
+          "delivery_status": "completed",
+          "explanation": "The node reported the image written, verified and selected for boot. It has not confirmed a new boot yet.",
+          "installation_outcome": "pending",
+          "node_generation": "gen_9593a5c660073e898a3a8186a773a980",
+          "operation_id": "ota_744bcd3b76156fef09eb0aca0e9f8c60",
+          "outcome_class": null,
+          "outcome_reason": null,
+          "phase_deadline_at": "2026-12-14T08:26:25Z",
+          "protocol_v": null,
+          "state": "installed",
+          "state_class": "active",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": null,
+          "unknown_reason": null
+        },
+        "power_policy": "wired"
+      }
+    },
+    "queued": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_155a553a74d824e6",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:54Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 0,
+          "events_dropped": 0,
+          "events_recorded": 1,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "pending",
+        "node_generation": "gen_68974183c6e052c57127daf262cdc2a7",
+        "node_id": "3c71bf",
+        "operation_id": "ota_ceb291b6fcb59c47cf0d7837c2106b72",
+        "outcome": {
+          "class": null,
+          "reason": null,
+          "source": null
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "queued",
+        "state_class": "active",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": null,
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:54Z",
+          "dispatch_attempted_at": null,
+          "installed_at": null,
+          "phase_deadline_at": "2026-12-15T08:15:54Z",
+          "terminal_at": null,
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:15:54Z"
+        },
+        "transport": {
+          "ack_status": null,
+          "acked_at": null,
+          "delivery_attempts": 0,
+          "delivery_status": "pending",
+          "expires_at": "2026-12-15T08:15:54Z",
+          "last_sent_at": null,
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": null,
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": "ota_in_progress",
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": false,
+          "reason_codes": [
+            "ota_in_progress"
+          ]
+        },
+        "ota_eligible": false,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:54.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_155a553a74d824e6",
+          "created_at": "2026-12-14T08:15:54Z",
+          "delivery_status": "pending",
+          "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+          "installation_outcome": "pending",
+          "node_generation": "gen_68974183c6e052c57127daf262cdc2a7",
+          "operation_id": "ota_ceb291b6fcb59c47cf0d7837c2106b72",
+          "outcome_class": null,
+          "outcome_reason": null,
+          "phase_deadline_at": "2026-12-15T08:15:54Z",
+          "protocol_v": null,
+          "state": "queued",
+          "state_class": "active",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": null,
+          "unknown_reason": null
+        },
+        "power_policy": "wired"
+      }
+    },
+    "rolled_back": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_a304b6c8e7760f8b",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "rolled_back",
+            "from_state": "installed",
+            "recorded_at": "2026-12-14T08:16:36Z",
+            "seq": 5,
+            "source": "node",
+            "to_state": "rolled_back"
+          },
+          {
+            "disposition": "applied",
+            "event": "installed",
+            "from_state": "downloading",
+            "recorded_at": "2026-12-14T08:16:26Z",
+            "seq": 4,
+            "source": "node",
+            "to_state": "installed"
+          },
+          {
+            "disposition": "applied",
+            "event": "accepted",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:16:16Z",
+            "seq": 3,
+            "source": "node",
+            "to_state": "downloading"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:06Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:56Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 5,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": "boot-1"
+        },
+        "explanation": "The node reported that the new image was rejected at boot and the previous image runs.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "rolled_back",
+        "node_generation": "gen_a45d71e23c55fe141e740fce2151eaa9",
+        "node_id": "3c71bf",
+        "operation_id": "ota_c8387f1fede6c4eae8d4eed35b8664e2",
+        "outcome": {
+          "class": "node_reported_rollback",
+          "reason": "rolled_back",
+          "source": "node"
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "rolled_back",
+        "state_class": "terminal",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": "2026-12-14T08:16:16Z",
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:56Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:06Z",
+          "installed_at": "2026-12-14T08:16:26Z",
+          "phase_deadline_at": null,
+          "terminal_at": "2026-12-14T08:16:36Z",
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:36Z"
+        },
+        "transport": {
+          "ack_status": "started",
+          "acked_at": "2026-12-14T08:16:16Z",
+          "delivery_attempts": 0,
+          "delivery_status": "completed",
+          "expires_at": "2026-12-15T08:15:56Z",
+          "last_sent_at": "2026-12-14T08:16:06Z",
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_a304b6c8e7760f8b",
+          "created_at": "2026-12-14T08:15:56Z",
+          "delivery_status": "completed",
+          "explanation": "The node reported that the new image was rejected at boot and the previous image runs.",
+          "installation_outcome": "rolled_back",
+          "node_generation": "gen_a45d71e23c55fe141e740fce2151eaa9",
+          "operation_id": "ota_c8387f1fede6c4eae8d4eed35b8664e2",
+          "outcome_class": "node_reported_rollback",
+          "outcome_reason": "rolled_back",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "rolled_back",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-14T08:16:36Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": null,
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": true,
+          "reason_codes": []
+        },
+        "ota_eligible": true,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:56.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      }
+    },
+    "succeeded": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_3f1cfa2c260872d7",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "verified",
+            "from_state": "verifying",
+            "recorded_at": "2026-12-14T08:17:38Z",
+            "seq": 6,
+            "source": "hub",
+            "to_state": "succeeded"
+          },
+          {
+            "disposition": "applied",
+            "event": "confirmed",
+            "from_state": "installed",
+            "recorded_at": "2026-12-14T08:16:36Z",
+            "seq": 5,
+            "source": "node",
+            "to_state": "verifying"
+          },
+          {
+            "disposition": "applied",
+            "event": "installed",
+            "from_state": "downloading",
+            "recorded_at": "2026-12-14T08:16:26Z",
+            "seq": 4,
+            "source": "node",
+            "to_state": "installed"
+          },
+          {
+            "disposition": "applied",
+            "event": "accepted",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:16:16Z",
+            "seq": 3,
+            "source": "node",
+            "to_state": "downloading"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:06Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:56Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": "boot-2",
+          "confirmed_fw_build_hash": "b7e41c2a",
+          "confirmed_fw_version": "0.2.3",
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 6,
+          "health_observations": 2,
+          "health_observations_required": 2,
+          "installed_boot_id": "boot-1"
+        },
+        "explanation": "Verified: a new boot ran the bound firmware and was observed healthy repeatedly.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "installed_and_verified",
+        "node_generation": "gen_9ecceb9b66d77c4031d2a0b36b900096",
+        "node_id": "3c71bf",
+        "operation_id": "ota_25963c2008fe10070b7f7272cab915ab",
+        "outcome": {
+          "class": "verified_success",
+          "reason": "verified_running_target",
+          "source": "hub_verification"
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "succeeded",
+        "state_class": "terminal",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": "2026-12-14T08:16:16Z",
+          "confirmed_at": "2026-12-14T08:16:36Z",
+          "created_at": "2026-12-14T08:15:56Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:06Z",
+          "installed_at": "2026-12-14T08:16:26Z",
+          "phase_deadline_at": null,
+          "terminal_at": "2026-12-14T08:17:38Z",
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:17:38Z"
+        },
+        "transport": {
+          "ack_status": "started",
+          "acked_at": "2026-12-14T08:16:16Z",
+          "delivery_attempts": 0,
+          "delivery_status": "completed",
+          "expires_at": "2026-12-15T08:15:56Z",
+          "last_sent_at": "2026-12-14T08:16:06Z",
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_3f1cfa2c260872d7",
+          "created_at": "2026-12-14T08:15:56Z",
+          "delivery_status": "completed",
+          "explanation": "Verified: a new boot ran the bound firmware and was observed healthy repeatedly.",
+          "installation_outcome": "installed_and_verified",
+          "node_generation": "gen_9ecceb9b66d77c4031d2a0b36b900096",
+          "operation_id": "ota_25963c2008fe10070b7f7272cab915ab",
+          "outcome_class": "verified_success",
+          "outcome_reason": "verified_running_target",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "succeeded",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-14T08:17:38Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": null,
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": true,
+          "reason_codes": []
+        },
+        "ota_eligible": true,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:56.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      },
+      "node_after_report": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_3f1cfa2c260872d7",
+          "created_at": "2026-12-14T08:15:56Z",
+          "delivery_status": "completed",
+          "explanation": "Verified: a new boot ran the bound firmware and was observed healthy repeatedly.",
+          "installation_outcome": "installed_and_verified",
+          "node_generation": "gen_9ecceb9b66d77c4031d2a0b36b900096",
+          "operation_id": "ota_25963c2008fe10070b7f7272cab915ab",
+          "outcome_class": "verified_success",
+          "outcome_reason": "verified_running_target",
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "succeeded",
+          "state_class": "terminal",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": "2026-12-14T08:17:38Z",
+          "unknown_reason": null
+        },
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": null,
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": true,
+          "reason_codes": []
+        },
+        "ota_eligible": true,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:56.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+            "fw_build_hash": "b7e41c2a",
+            "fw_version": "0.2.3",
+            "image_len": 5600,
+            "img_state": "valid",
+            "slot": "ota_1"
+          },
+          "session_v": 1
+        },
+        "pending_ota": null,
+        "power_policy": "wired"
+      }
+    },
+    "unknown": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_5e1cc06fa7613e8b",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "transport_expired",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-15T08:15:56Z",
+            "seq": 3,
+            "source": "transport",
+            "to_state": "unknown"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:06Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:56Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": null,
+          "confirmed_fw_build_hash": null,
+          "confirmed_fw_version": null,
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 3,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": null
+        },
+        "explanation": "The hub cannot tell what the node did. This still blocks OTA for the node and keeps its artifact; only node evidence or the end of the registration resolves it.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "unknown",
+        "node_generation": "gen_892a150ebf469187b7d2ddf69f341115",
+        "node_id": "3c71bf",
+        "operation_id": "ota_74d39d32c75d2128d85a20b9a2f80eb9",
+        "outcome": {
+          "class": null,
+          "reason": null,
+          "source": null
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "unknown",
+        "state_class": "unresolved",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": null,
+          "confirmed_at": null,
+          "created_at": "2026-12-14T08:15:56Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:06Z",
+          "installed_at": null,
+          "phase_deadline_at": null,
+          "terminal_at": null,
+          "unknown_at": "2026-12-15T08:15:56Z",
+          "updated_at": "2026-12-15T08:15:56Z"
+        },
+        "transport": {
+          "ack_status": null,
+          "acked_at": null,
+          "delivery_attempts": 0,
+          "delivery_status": "expired",
+          "expires_at": "2026-12-15T08:15:56Z",
+          "last_sent_at": null,
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": "transport_expired_after_dispatch"
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": null,
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": "ota_outcome_unknown",
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": false,
+          "reason_codes": [
+            "ota_outcome_unknown"
+          ]
+        },
+        "ota_eligible": false,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:56.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_5e1cc06fa7613e8b",
+          "created_at": "2026-12-14T08:15:56Z",
+          "delivery_status": "expired",
+          "explanation": "The hub cannot tell what the node did. This still blocks OTA for the node and keeps its artifact; only node evidence or the end of the registration resolves it.",
+          "installation_outcome": "unknown",
+          "node_generation": "gen_892a150ebf469187b7d2ddf69f341115",
+          "operation_id": "ota_74d39d32c75d2128d85a20b9a2f80eb9",
+          "outcome_class": null,
+          "outcome_reason": null,
+          "phase_deadline_at": null,
+          "protocol_v": null,
+          "state": "unknown",
+          "state_class": "unresolved",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": null,
+          "unknown_reason": "transport_expired_after_dispatch"
+        },
+        "power_policy": "wired"
+      }
+    },
+    "verifying": {
+      "detail": {
+        "artifact": {
+          "build_hash": "b7e41c2a",
+          "download_path": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+          "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "size": 5600,
+          "version": "0.2.3"
+        },
+        "command_id": "cmd_f2b7093a5ebe05fa",
+        "events": [
+          {
+            "disposition": "applied",
+            "event": "confirmed",
+            "from_state": "installed",
+            "recorded_at": "2026-12-14T08:16:36Z",
+            "seq": 5,
+            "source": "node",
+            "to_state": "verifying"
+          },
+          {
+            "disposition": "applied",
+            "event": "installed",
+            "from_state": "downloading",
+            "recorded_at": "2026-12-14T08:16:26Z",
+            "seq": 4,
+            "source": "node",
+            "to_state": "installed"
+          },
+          {
+            "disposition": "applied",
+            "event": "accepted",
+            "from_state": "dispatched",
+            "recorded_at": "2026-12-14T08:16:16Z",
+            "seq": 3,
+            "source": "node",
+            "to_state": "downloading"
+          },
+          {
+            "disposition": "applied",
+            "event": "dispatch_attempted",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:16:06Z",
+            "seq": 2,
+            "source": "hub",
+            "to_state": "dispatched"
+          },
+          {
+            "disposition": "applied",
+            "event": "created",
+            "from_state": "queued",
+            "recorded_at": "2026-12-14T08:15:56Z",
+            "seq": 1,
+            "source": "hub",
+            "to_state": "queued"
+          }
+        ],
+        "events_truncated": false,
+        "evidence": {
+          "confirmed_boot_id": "boot-2",
+          "confirmed_fw_build_hash": "b7e41c2a",
+          "confirmed_fw_version": "0.2.3",
+          "dispatch_attempts": 1,
+          "events_dropped": 0,
+          "events_recorded": 5,
+          "health_observations": 0,
+          "health_observations_required": 2,
+          "installed_boot_id": "boot-1"
+        },
+        "explanation": "A new boot confirmed the bound firmware. The hub is collecting health evidence; nothing is verified yet.",
+        "from_firmware": {
+          "build_hash": "old1234",
+          "version": "0.1.0"
+        },
+        "installation_outcome": "pending",
+        "node_generation": "gen_0338dc1f6f212a6147670aad201789ac",
+        "node_id": "3c71bf",
+        "operation_id": "ota_54eec0468cd5d5f7538691c684b0b8d9",
+        "outcome": {
+          "class": null,
+          "reason": null,
+          "source": null
+        },
+        "protocol": {
+          "fingerprint": null,
+          "op_seq": null,
+          "protocol_v": null
+        },
+        "request_key": "ui-22222222222222222222222222222222",
+        "state": "verifying",
+        "state_class": "active",
+        "target_policy": {
+          "board_profile_id": "bp_devkit30",
+          "board_target": "esp32",
+          "release_target": "esp32",
+          "source": "board_profile_release_target_v1",
+          "verified_property_of_binary": false
+        },
+        "timestamps": {
+          "accepted_at": "2026-12-14T08:16:16Z",
+          "confirmed_at": "2026-12-14T08:16:36Z",
+          "created_at": "2026-12-14T08:15:56Z",
+          "dispatch_attempted_at": "2026-12-14T08:16:06Z",
+          "installed_at": "2026-12-14T08:16:26Z",
+          "phase_deadline_at": "2026-12-14T08:26:36Z",
+          "terminal_at": null,
+          "unknown_at": null,
+          "updated_at": "2026-12-14T08:16:36Z"
+        },
+        "transport": {
+          "ack_status": "started",
+          "acked_at": "2026-12-14T08:16:16Z",
+          "delivery_attempts": 0,
+          "delivery_status": "completed",
+          "expires_at": "2026-12-15T08:15:56Z",
+          "last_sent_at": "2026-12-14T08:16:06Z",
+          "note": "MQTT delivery of the command only; never an installation result."
+        },
+        "unknown_reason": null
+      },
+      "node": {
+        "battery_percent": null,
+        "connectivity_status": "online",
+        "fw_build_hash": "old1234",
+        "fw_version": "0.1.0",
+        "held_commands": [],
+        "is_current": false,
+        "latest_terminal_ota": null,
+        "name": "Tower Climate",
+        "node_id": "3c71bf",
+        "ota_authority": {
+          "fence": null,
+          "fenced": false
+        },
+        "ota_blocked_reason": "ota_in_progress",
+        "ota_capability": {
+          "capable": true,
+          "executor": "ready",
+          "protocol_v": 1,
+          "reason_code": null
+        },
+        "ota_eligibility": {
+          "eligible": false,
+          "reason_codes": [
+            "ota_in_progress"
+          ]
+        },
+        "ota_eligible": false,
+        "ota_recovery": {
+          "reanchor": {
+            "available": false,
+            "reason_code": "not_fenced"
+          }
+        },
+        "ota_session": {
+          "executor": "ready",
+          "journal_problem": null,
+          "journal_state": "idle",
+          "last_seen_at": "2026-12-14T08:15:56.000Z",
+          "ota_v": 1,
+          "running": {
+            "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+            "fw_build_hash": "859c94d",
+            "fw_version": "0.1.0",
+            "image_len": 1055952,
+            "img_state": "valid",
+            "slot": "ota_0"
+          },
+          "session_v": 1
+        },
+        "pending_ota": {
+          "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+          "command_id": "cmd_f2b7093a5ebe05fa",
+          "created_at": "2026-12-14T08:15:56Z",
+          "delivery_status": "completed",
+          "explanation": "A new boot confirmed the bound firmware. The hub is collecting health evidence; nothing is verified yet.",
+          "installation_outcome": "pending",
+          "node_generation": "gen_0338dc1f6f212a6147670aad201789ac",
+          "operation_id": "ota_54eec0468cd5d5f7538691c684b0b8d9",
+          "outcome_class": null,
+          "outcome_reason": null,
+          "phase_deadline_at": "2026-12-14T08:26:36Z",
+          "protocol_v": null,
+          "state": "verifying",
+          "state_class": "active",
+          "target_build_hash": "b7e41c2a",
+          "target_version": "0.2.3",
+          "terminal_at": null,
+          "unknown_reason": null
+        },
+        "power_policy": "wired"
+      }
+    }
+  },
+  "reanchor": {
+    "accepted": {
+      "config_command_id": "cmd_2c0d5df4f9df88fe",
+      "config_version": 1797236153,
+      "generation": "gen_33f727027a4d1450540f06a5e5f1e7ae",
+      "generation_number": 2,
+      "node_id": "3c71bf",
+      "op_seq_last": 0,
+      "reanchored": true
+    },
+    "no_live_session": {
+      "body": {
+        "detail": {
+          "error": "no_live_session",
+          "message": "refused: no_live_session"
+        }
+      },
+      "status": 409
+    },
+    "not_fenced": {
+      "body": {
+        "detail": {
+          "error": "not_fenced",
+          "message": "refused: not_fenced"
+        }
+      },
+      "status": 409
+    }
+  },
+  "reject": {
+    "battery": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "Only a wired node can be updated.",
+      "reason_code": "power_policy_not_eligible",
+      "status": "rejected"
+    },
+    "config_pending": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "Another command must finish first.",
+      "reason_code": "config_pending",
+      "status": "rejected"
+    },
+    "current": {
+      "node_id": "3c71bf",
+      "operation": {
+        "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+        "command_id": "cmd_1eb170c7866db78f",
+        "created_at": "2026-12-14T08:15:51Z",
+        "delivery_status": "pending",
+        "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+        "installation_outcome": "pending",
+        "node_generation": "gen_b489a8c34ca0d91501b93c9398be03b8",
+        "operation_id": "ota_78f4ceea6cdb8c547877feb0c2e3204b",
+        "outcome_class": null,
+        "outcome_reason": null,
+        "phase_deadline_at": "2026-12-15T08:15:51Z",
+        "protocol_v": 1,
+        "state": "queued",
+        "state_class": "active",
+        "target_build_hash": "b7e41c2a",
+        "target_version": "0.2.3",
+        "terminal_at": null,
+        "unknown_reason": null
+      },
+      "operation_id": "ota_78f4ceea6cdb8c547877feb0c2e3204b",
+      "reason": null,
+      "reason_code": null,
+      "status": "created"
+    },
+    "eligible": {
+      "node_id": "3c71bf",
+      "operation": {
+        "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+        "command_id": "cmd_45795009416eb70f",
+        "created_at": "2026-12-14T08:15:48Z",
+        "delivery_status": "pending",
+        "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+        "installation_outcome": "pending",
+        "node_generation": "gen_16a2a36300f7e56a67fa84e67496cf0f",
+        "operation_id": "ota_36e8970b5818c571a16357c8cd7e61f5",
+        "outcome_class": null,
+        "outcome_reason": null,
+        "phase_deadline_at": "2026-12-15T08:15:48Z",
+        "protocol_v": 1,
+        "state": "queued",
+        "state_class": "active",
+        "target_build_hash": "b7e41c2a",
+        "target_version": "0.2.3",
+        "terminal_at": null,
+        "unknown_reason": null
+      },
+      "operation_id": "ota_36e8970b5818c571a16357c8cd7e61f5",
+      "reason": null,
+      "reason_code": null,
+      "status": "created"
+    },
+    "fenced_reanchor": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The node is not ready for a v1 OTA operation.",
+      "reason_code": "authority_fenced",
+      "status": "rejected"
+    },
+    "fenced_refused": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "This node does not report OTA support.",
+      "reason_code": "node_ota_unsupported",
+      "status": "rejected"
+    },
+    "image_unconfirmed": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The node is not ready for a v1 OTA operation.",
+      "reason_code": "running_image_unconfirmed",
+      "status": "rejected"
+    },
+    "journal_not_ready": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The node is not ready for a v1 OTA operation.",
+      "reason_code": "journal_not_ready",
+      "status": "rejected"
+    },
+    "legacy": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "This node does not report OTA support.",
+      "reason_code": "node_ota_unsupported",
+      "status": "rejected"
+    },
+    "op_seq_exhausted": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The node is not ready for a v1 OTA operation.",
+      "reason_code": "op_seq_exhausted",
+      "status": "rejected"
+    },
+    "stale": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The node is not ready for a v1 OTA operation.",
+      "reason_code": "session_snapshot_stale",
+      "status": "rejected"
+    }
+  },
+  "reject_usb": {
+    "battery": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The artifact is not an OTA v1 candidate.",
+      "reason_code": "artifact_identity_missing",
+      "status": "rejected"
+    },
+    "config_pending": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The artifact is not an OTA v1 candidate.",
+      "reason_code": "artifact_identity_missing",
+      "status": "rejected"
+    },
+    "current": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The artifact is not an OTA v1 candidate.",
+      "reason_code": "artifact_identity_missing",
+      "status": "rejected"
+    },
+    "fenced_reanchor": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The artifact is not an OTA v1 candidate.",
+      "reason_code": "artifact_identity_missing",
+      "status": "rejected"
+    },
+    "fenced_refused": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "This node does not report OTA support.",
+      "reason_code": "node_ota_unsupported",
+      "status": "rejected"
+    },
+    "image_unconfirmed": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The artifact is not an OTA v1 candidate.",
+      "reason_code": "artifact_identity_missing",
+      "status": "rejected"
+    },
+    "journal_not_ready": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The artifact is not an OTA v1 candidate.",
+      "reason_code": "artifact_identity_missing",
+      "status": "rejected"
+    },
+    "legacy": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "This node does not report OTA support.",
+      "reason_code": "node_ota_unsupported",
+      "status": "rejected"
+    },
+    "op_seq_exhausted": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The artifact is not an OTA v1 candidate.",
+      "reason_code": "artifact_identity_missing",
+      "status": "rejected"
+    },
+    "stale": {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The artifact is not an OTA v1 candidate.",
+      "reason_code": "artifact_identity_missing",
+      "status": "rejected"
+    }
+  },
+  "status": {
+    "absent": {
+      "artifact_store": {
+        "conflicts": [],
+        "state": "ok"
+      },
+      "current_firmware": null,
+      "current_firmware_integrity": "not_applicable",
+      "current_firmware_ota_v1": null,
+      "current_firmware_state": "absent",
+      "nodes": [
+        {
+          "battery_percent": null,
+          "connectivity_status": "online",
+          "fw_build_hash": "old1234",
+          "fw_version": "0.1.0",
+          "held_commands": [],
+          "is_current": false,
+          "latest_terminal_ota": null,
+          "name": "Tower Climate",
+          "node_id": "3c71bf",
+          "ota_authority": {
+            "fence": null,
+            "fenced": false
+          },
+          "ota_blocked_reason": null,
+          "ota_capability": {
+            "capable": true,
+            "executor": "ready",
+            "protocol_v": 1,
+            "reason_code": null
+          },
+          "ota_eligibility": {
+            "eligible": true,
+            "reason_codes": []
+          },
+          "ota_eligible": true,
+          "ota_recovery": {
+            "reanchor": {
+              "available": false,
+              "reason_code": "not_fenced"
+            }
+          },
+          "ota_session": {
+            "executor": "ready",
+            "journal_problem": null,
+            "journal_state": "idle",
+            "last_seen_at": "2026-12-14T08:15:48.000Z",
+            "ota_v": 1,
+            "running": {
+              "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+              "fw_build_hash": "859c94d",
+              "fw_version": "0.1.0",
+              "image_len": 1055952,
+              "img_state": "valid",
+              "slot": "ota_0"
+            },
+            "session_v": 1
+          },
+          "pending_ota": null,
+          "power_policy": "wired"
+        }
+      ],
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      }
+    },
+    "closed_gate": {
+      "artifact_store": {
+        "conflicts": [],
+        "state": "ok"
+      },
+      "current_firmware": {
+        "build_hash": "b7e41c2a",
+        "changelog": "Illustrative reference notes.\nReconnects to Wi-Fi sooner after a router restart.\nSoil moisture readings settle faster after watering.\nFixes a rare restart when a sensor is unplugged.",
+        "file_size": 5600,
+        "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+        "uploaded_at": "2026-12-14T08:15:51Z",
+        "version": "0.2.3"
+      },
+      "current_firmware_integrity": "not_established",
+      "current_firmware_ota_v1": {
+        "compatible": true,
+        "reason_code": null
+      },
+      "current_firmware_state": "available",
+      "nodes": [
+        {
+          "battery_percent": null,
+          "connectivity_status": "online",
+          "fw_build_hash": "old1234",
+          "fw_version": "0.1.0",
+          "held_commands": [],
+          "is_current": false,
+          "latest_terminal_ota": null,
+          "name": "Tower Climate",
+          "node_id": "3c71bf",
+          "ota_authority": {
+            "fence": null,
+            "fenced": false
+          },
+          "ota_blocked_reason": "firmware_not_supported",
+          "ota_capability": {
+            "capable": false,
+            "executor": "ready",
+            "protocol_v": null,
+            "reason_code": "executor_not_accepted"
+          },
+          "ota_eligibility": {
+            "eligible": false,
+            "reason_codes": [
+              "firmware_not_supported",
+              "executor_not_accepted"
+            ]
+          },
+          "ota_eligible": false,
+          "ota_recovery": {
+            "reanchor": {
+              "available": false,
+              "reason_code": "not_fenced"
+            }
+          },
+          "ota_session": {
+            "executor": "ready",
+            "journal_problem": null,
+            "journal_state": "idle",
+            "last_seen_at": "2026-12-14T08:15:51.000Z",
+            "ota_v": 1,
+            "running": {
+              "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+              "fw_build_hash": "859c94d",
+              "fw_version": "0.1.0",
+              "image_len": 1055952,
+              "img_state": "valid",
+              "slot": "ota_0"
+            },
+            "session_v": 1
+          },
+          "pending_ota": null,
+          "power_policy": "wired"
+        }
+      ],
+      "ota_support": {
+        "enabled": false,
+        "reason_code": "firmware_not_supported"
+      }
+    },
+    "ota_ready": {
+      "artifact_store": {
+        "conflicts": [],
+        "state": "ok"
+      },
+      "current_firmware": {
+        "build_hash": "b7e41c2a",
+        "changelog": "Illustrative reference notes.\nReconnects to Wi-Fi sooner after a router restart.\nSoil moisture readings settle faster after watering.\nFixes a rare restart when a sensor is unplugged.",
+        "file_size": 5600,
+        "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+        "uploaded_at": "2026-12-14T08:15:48Z",
+        "version": "0.2.3"
+      },
+      "current_firmware_integrity": "not_established",
+      "current_firmware_ota_v1": {
+        "compatible": true,
+        "reason_code": null
+      },
+      "current_firmware_state": "available",
+      "nodes": [
+        {
+          "battery_percent": null,
+          "connectivity_status": "online",
+          "fw_build_hash": "old1234",
+          "fw_version": "0.1.0",
+          "held_commands": [],
+          "is_current": false,
+          "latest_terminal_ota": null,
+          "name": "Tower Climate",
+          "node_id": "3c71bf",
+          "ota_authority": {
+            "fence": null,
+            "fenced": false
+          },
+          "ota_blocked_reason": null,
+          "ota_capability": {
+            "capable": true,
+            "executor": "ready",
+            "protocol_v": 1,
+            "reason_code": null
+          },
+          "ota_eligibility": {
+            "eligible": true,
+            "reason_codes": []
+          },
+          "ota_eligible": true,
+          "ota_recovery": {
+            "reanchor": {
+              "available": false,
+              "reason_code": "not_fenced"
+            }
+          },
+          "ota_session": {
+            "executor": "ready",
+            "journal_problem": null,
+            "journal_state": "idle",
+            "last_seen_at": "2026-12-14T08:15:48.000Z",
+            "ota_v": 1,
+            "running": {
+              "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+              "fw_build_hash": "859c94d",
+              "fw_version": "0.1.0",
+              "image_len": 1055952,
+              "img_state": "valid",
+              "slot": "ota_0"
+            },
+            "session_v": 1
+          },
+          "pending_ota": null,
+          "power_policy": "wired"
+        }
+      ],
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      }
+    },
+    "ota_ready_next": {
+      "artifact_store": {
+        "conflicts": [],
+        "state": "ok"
+      },
+      "current_firmware": {
+        "build_hash": "c51d8e07",
+        "changelog": null,
+        "file_size": 5600,
+        "sha256": "9c006e74a6f9b63eb9517a8c8c2f1d7d49867b17f0c75c8cb1735e7f345e0b08",
+        "uploaded_at": "2026-12-14T08:15:48Z",
+        "version": "0.2.4"
+      },
+      "current_firmware_integrity": "not_established",
+      "current_firmware_ota_v1": {
+        "compatible": true,
+        "reason_code": null
+      },
+      "current_firmware_state": "available",
+      "nodes": [
+        {
+          "battery_percent": null,
+          "connectivity_status": "online",
+          "fw_build_hash": "old1234",
+          "fw_version": "0.1.0",
+          "held_commands": [],
+          "is_current": false,
+          "latest_terminal_ota": null,
+          "name": "Tower Climate",
+          "node_id": "3c71bf",
+          "ota_authority": {
+            "fence": null,
+            "fenced": false
+          },
+          "ota_blocked_reason": null,
+          "ota_capability": {
+            "capable": true,
+            "executor": "ready",
+            "protocol_v": 1,
+            "reason_code": null
+          },
+          "ota_eligibility": {
+            "eligible": true,
+            "reason_codes": []
+          },
+          "ota_eligible": true,
+          "ota_recovery": {
+            "reanchor": {
+              "available": false,
+              "reason_code": "not_fenced"
+            }
+          },
+          "ota_session": {
+            "executor": "ready",
+            "journal_problem": null,
+            "journal_state": "idle",
+            "last_seen_at": "2026-12-14T08:15:48.000Z",
+            "ota_v": 1,
+            "running": {
+              "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+              "fw_build_hash": "859c94d",
+              "fw_version": "0.1.0",
+              "image_len": 1055952,
+              "img_state": "valid",
+              "slot": "ota_0"
+            },
+            "session_v": 1
+          },
+          "pending_ota": null,
+          "power_policy": "wired"
+        }
+      ],
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      }
+    },
+    "store_degraded": {
+      "artifact_store": {
+        "conflicts": [
+          {
+            "reason": "the same bytes with two different changelogs",
+            "records": [
+              {
+                "build_hash": "b7e41c2a",
+                "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                "source": "artifact 23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                "version": "0.2.3"
+              },
+              {
+                "build_hash": "b7e41c2a",
+                "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                "source": "generation 15e2ec20369c4730b10662212696264b",
+                "version": "0.2.3"
+              }
+            ]
+          },
+          {
+            "reason": "the same bytes with two different changelogs",
+            "records": [
+              {
+                "build_hash": "b7e41c2a",
+                "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                "source": "generation 15e2ec20369c4730b10662212696264b",
+                "version": "0.2.3"
+              },
+              {
+                "build_hash": "b7e41c2a",
+                "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+                "source": "generation edfc669082bdd04926687ee4b25b8097",
+                "version": "0.2.3"
+              }
+            ]
+          }
+        ],
+        "state": "degraded"
+      },
+      "current_firmware": null,
+      "current_firmware_integrity": "not_applicable",
+      "current_firmware_ota_v1": null,
+      "current_firmware_state": "unavailable",
+      "nodes": [
+        {
+          "battery_percent": null,
+          "connectivity_status": "online",
+          "fw_build_hash": "old1234",
+          "fw_version": "0.1.0",
+          "held_commands": [],
+          "is_current": false,
+          "latest_terminal_ota": null,
+          "name": "Tower Climate",
+          "node_id": "3c71bf",
+          "ota_authority": {
+            "fence": null,
+            "fenced": false
+          },
+          "ota_blocked_reason": null,
+          "ota_capability": {
+            "capable": true,
+            "executor": "ready",
+            "protocol_v": 1,
+            "reason_code": null
+          },
+          "ota_eligibility": {
+            "eligible": true,
+            "reason_codes": []
+          },
+          "ota_eligible": true,
+          "ota_recovery": {
+            "reanchor": {
+              "available": false,
+              "reason_code": "not_fenced"
+            }
+          },
+          "ota_session": {
+            "executor": "ready",
+            "journal_problem": null,
+            "journal_state": "idle",
+            "last_seen_at": "2026-12-14T08:15:50.000Z",
+            "ota_v": 1,
+            "running": {
+              "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+              "fw_build_hash": "859c94d",
+              "fw_version": "0.1.0",
+              "image_len": 1055952,
+              "img_state": "valid",
+              "slot": "ota_0"
+            },
+            "session_v": 1
+          },
+          "pending_ota": null,
+          "power_policy": "wired"
+        }
+      ],
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      }
+    },
+    "store_failed": {
+      "artifact_store": {
+        "conflicts": [],
+        "state": "failed"
+      },
+      "current_firmware": null,
+      "current_firmware_integrity": "not_applicable",
+      "current_firmware_ota_v1": null,
+      "current_firmware_state": "unavailable",
+      "nodes": [
+        {
+          "battery_percent": null,
+          "connectivity_status": "online",
+          "fw_build_hash": "old1234",
+          "fw_version": "0.1.0",
+          "held_commands": [],
+          "is_current": false,
+          "latest_terminal_ota": null,
+          "name": "Tower Climate",
+          "node_id": "3c71bf",
+          "ota_authority": {
+            "fence": null,
+            "fenced": false
+          },
+          "ota_blocked_reason": null,
+          "ota_capability": {
+            "capable": true,
+            "executor": "ready",
+            "protocol_v": 1,
+            "reason_code": null
+          },
+          "ota_eligibility": {
+            "eligible": true,
+            "reason_codes": []
+          },
+          "ota_eligible": true,
+          "ota_recovery": {
+            "reanchor": {
+              "available": false,
+              "reason_code": "not_fenced"
+            }
+          },
+          "ota_session": {
+            "executor": "ready",
+            "journal_problem": null,
+            "journal_state": "idle",
+            "last_seen_at": "2026-12-14T08:15:51.000Z",
+            "ota_v": 1,
+            "running": {
+              "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+              "fw_build_hash": "859c94d",
+              "fw_version": "0.1.0",
+              "image_len": 1055952,
+              "img_state": "valid",
+              "slot": "ota_0"
+            },
+            "session_v": 1
+          },
+          "pending_ota": null,
+          "power_policy": "wired"
+        }
+      ],
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      }
+    },
+    "usb_only": {
+      "artifact_store": {
+        "conflicts": [],
+        "state": "ok"
+      },
+      "current_firmware": {
+        "build_hash": "b7e41c2a",
+        "changelog": null,
+        "file_size": 4096,
+        "sha256": "81d5267ff2d2d86e0e238988d7c3009495ebe2c634447d034d01ef9721060670",
+        "uploaded_at": "2026-12-14T08:15:48Z",
+        "version": "0.2.3"
+      },
+      "current_firmware_integrity": "not_established",
+      "current_firmware_ota_v1": {
+        "compatible": false,
+        "reason_code": "artifact_identity_missing"
+      },
+      "current_firmware_state": "available",
+      "nodes": [
+        {
+          "battery_percent": null,
+          "connectivity_status": "online",
+          "fw_build_hash": "old1234",
+          "fw_version": "0.1.0",
+          "held_commands": [],
+          "is_current": false,
+          "latest_terminal_ota": null,
+          "name": "Tower Climate",
+          "node_id": "3c71bf",
+          "ota_authority": {
+            "fence": null,
+            "fenced": false
+          },
+          "ota_blocked_reason": null,
+          "ota_capability": {
+            "capable": true,
+            "executor": "ready",
+            "protocol_v": 1,
+            "reason_code": null
+          },
+          "ota_eligibility": {
+            "eligible": true,
+            "reason_codes": []
+          },
+          "ota_eligible": true,
+          "ota_recovery": {
+            "reanchor": {
+              "available": false,
+              "reason_code": "not_fenced"
+            }
+          },
+          "ota_session": {
+            "executor": "ready",
+            "journal_problem": null,
+            "journal_state": "idle",
+            "last_seen_at": "2026-12-14T08:15:48.000Z",
+            "ota_v": 1,
+            "running": {
+              "app_sha256": "a937489aaf4a0e39cf85ed00e159f8a6534aa3eeeb977bb36bcec6945c5ad08b",
+              "fw_build_hash": "859c94d",
+              "fw_version": "0.1.0",
+              "image_len": 1055952,
+              "img_state": "valid",
+              "slot": "ota_0"
+            },
+            "session_v": 1
+          },
+          "pending_ota": null,
+          "power_policy": "wired"
+        }
+      ],
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      }
+    }
+  },
+  "update": {
+    "created": {
+      "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      },
+      "results": [
+        {
+          "node_id": "3c71bf",
+          "operation": {
+            "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+            "command_id": "cmd_45795009416eb70f",
+            "created_at": "2026-12-14T08:15:48Z",
+            "delivery_status": "pending",
+            "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+            "installation_outcome": "pending",
+            "node_generation": "gen_16a2a36300f7e56a67fa84e67496cf0f",
+            "operation_id": "ota_36e8970b5818c571a16357c8cd7e61f5",
+            "outcome_class": null,
+            "outcome_reason": null,
+            "phase_deadline_at": "2026-12-15T08:15:48Z",
+            "protocol_v": 1,
+            "state": "queued",
+            "state_class": "active",
+            "target_build_hash": "b7e41c2a",
+            "target_version": "0.2.3",
+            "terminal_at": null,
+            "unknown_reason": null
+          },
+          "operation_id": "ota_36e8970b5818c571a16357c8cd7e61f5",
+          "reason": null,
+          "reason_code": null,
+          "status": "created"
+        }
+      ]
+    },
+    "idempotency_conflict": {
+      "body": {
+        "detail": {
+          "error": "idempotency_conflict",
+          "message": "This request key was used for a different node set or artifact."
+        }
+      },
+      "status": 409
+    },
+    "rejected_in_progress": {
+      "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      },
+      "results": [
+        {
+          "node_id": "3c71bf",
+          "operation": null,
+          "operation_id": "ota_36e8970b5818c571a16357c8cd7e61f5",
+          "reason": "This node already has an unresolved OTA operation.",
+          "reason_code": "ota_in_progress",
+          "status": "rejected"
+        }
+      ]
+    },
+    "rejected_unknown": {
+      "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      },
+      "results": [
+        {
+          "node_id": "3c71bf",
+          "operation": null,
+          "operation_id": "ota_74d39d32c75d2128d85a20b9a2f80eb9",
+          "reason": "This node already has an unresolved OTA operation.",
+          "reason_code": "ota_outcome_unknown",
+          "status": "rejected"
+        }
+      ]
+    },
+    "replayed": {
+      "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+      "ota_support": {
+        "enabled": true,
+        "reason_code": null
+      },
+      "results": [
+        {
+          "node_id": "3c71bf",
+          "operation": {
+            "artifact_sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+            "command_id": "cmd_45795009416eb70f",
+            "created_at": "2026-12-14T08:15:48Z",
+            "delivery_status": "pending",
+            "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+            "installation_outcome": "pending",
+            "node_generation": "gen_16a2a36300f7e56a67fa84e67496cf0f",
+            "operation_id": "ota_36e8970b5818c571a16357c8cd7e61f5",
+            "outcome_class": null,
+            "outcome_reason": null,
+            "phase_deadline_at": "2026-12-15T08:15:48Z",
+            "protocol_v": 1,
+            "state": "queued",
+            "state_class": "active",
+            "target_build_hash": "b7e41c2a",
+            "target_version": "0.2.3",
+            "terminal_at": null,
+            "unknown_reason": null
+          },
+          "operation_id": "ota_36e8970b5818c571a16357c8cd7e61f5",
+          "reason": null,
+          "reason_code": null,
+          "status": "replayed"
+        }
+      ]
+    }
+  },
+  "upload": {
+    "compatible": {
+      "artifact_url": "/api/ota/artifacts/23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8.bin",
+      "build_hash": "b7e41c2a",
+      "file_size": 5600,
+      "nodes_outdated": 1,
+      "ota_v1": {
+        "compatible": true,
+        "identity": {
+          "build_hash": "b7e41c2a",
+          "dv": 1,
+          "jr": [
+            1
+          ],
+          "jw": [
+            1
+          ],
+          "ota": [
+            1
+          ],
+          "session": [
+            1
+          ],
+          "target": "esp32",
+          "version": "0.2.3"
+        },
+        "reason_code": null
+      },
+      "previous_version": null,
+      "sha256": "23a3399f8a0c39d0cfa2f596a8a14bf3f22a52e9c5cb37cbf0babfe10fbacdc8",
+      "version": "0.2.3"
+    },
+    "usb_only": {
+      "artifact_url": "/api/ota/artifacts/81d5267ff2d2d86e0e238988d7c3009495ebe2c634447d034d01ef9721060670.bin",
+      "build_hash": "b7e41c2a",
+      "file_size": 4096,
+      "nodes_outdated": 1,
+      "ota_v1": {
+        "compatible": false,
+        "identity": null,
+        "reason_code": "artifact_identity_missing"
+      },
+      "previous_version": null,
+      "sha256": "81d5267ff2d2d86e0e238988d7c3009495ebe2c634447d034d01ef9721060670",
+      "version": "0.2.3"
+    }
+  }
+}

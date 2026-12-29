@@ -1,0 +1,356 @@
+/* NodeGarden design values · DS-F01–04, DS-E02.
+   The app uses the document theme. Each reference scope resolves its own
+   palette, including a light scope on a dark document and vice versa.
+   See docs/frontend/DESIGN_TOKENS.md for semantics and migration. */
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Theme-independent foundations ---------- */
+:root,
+[data-ngds] {
+  /* Spacing (DS-F03): 4-based scale, primary rhythm 8. */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Radius (DS-F03): controls 8, cards 12, large surfaces 16, pills full. */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Touch and focus (DS-F03, DS-Q01). */
+  --touch-target-min: 44px;
+  /* Mobile shell defaults. AppShell measures the available disclosure
+     height between the sticky row and the fixed bottom dock. */
+  --header-block-pad: var(--space-sm);
+  --header-inline-pad: var(--space-md);
+  /* Utility Capsule height: touch target, inner padding and border. The
+     narrow-screen row keeps it while the capsule floats. */
+  --capsule-block-size: calc(var(--touch-target-min) + 2 * var(--space-2xs) + 2 * var(--border-width));
+  --disclosure-room: 50dvh;
+  /* P2 owner refinements (DS-L02/L03): adaptive hero anchor. The
+     art box is 9:8 and scales with viewport width and height; the offset
+     centres the anchor block. Layouts re-derive them where they override
+     the width (custom properties resolve where declared). */
+  --hero-art-w: clamp(320px, min(30vw, calc((100dvh - 18rem) * 1.125)), 560px);
+  --hero-art-h: calc(var(--hero-art-w) / 1.125);
+  --hero-offset: clamp(var(--space-lg), calc((100dvh - 14rem - var(--hero-art-h)) / 2), 10rem);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+  --border-width: 1px;
+  --border-width-emphasis: 2px;
+  --indicator-width: 3px;
+
+  /* Typography (DS-F02). Inter Variable, system sans fallback. */
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-page: 700 28px/36px var(--font-sans);
+  /* A4.4 display role (DS-F02): 24–40 px fluid headline. */
+  --font-display: 700 clamp(24px, 3.2vw, 40px)/1.15 var(--font-sans);
+  /* P2 owner refinements (O11): Home hero headline 30–60 px and its
+     lead explanation 16–20 px, fluid with the viewport. */
+  --font-hero: 700 clamp(30px, 3vw + 8px, 60px)/1.08 var(--font-sans);
+  --font-lead: 400 clamp(16px, 0.5vw + 12px, 20px)/1.5 var(--font-sans);
+  --font-section: 650 18px/26px var(--font-sans);
+  --font-card: 650 15px/22px var(--font-sans);
+  --font-metric: 700 32px/38px var(--font-sans);
+  --font-body: 400 14px/22px var(--font-sans);
+  --font-body-strong: 650 14px/22px var(--font-sans);
+  --font-helper: 500 12px/17px var(--font-sans);
+  /* Named Living Instruments variants (DS-F02 measurement-specific roles;
+     values from the accepted specimen, not magic numbers in components). */
+  --font-instrument-title: 650 15px/20px var(--font-sans);
+  --font-instrument-title-compact: 650 14px/18px var(--font-sans);
+  --font-instrument-title-narrow: 650 13px/17px var(--font-sans);
+  --font-metric-standard: 700 36px/42px var(--font-sans);
+  --font-metric-compact: 700 29px/36px var(--font-sans);
+  --font-metric-narrow: 700 28px/34px var(--font-sans);
+  --font-unit: 400 13px/22px var(--font-sans);
+  --font-unit-narrow: 400 12px/22px var(--font-sans);
+  --font-status: 650 12px/18px var(--font-sans);
+  --font-caption: 400 12px/17px var(--font-sans);
+  --font-caption-strong: 550 12px/17px var(--font-sans);
+  --font-chart: 400 12px/16px var(--font-sans);
+  --tracking-page: -0.02em;
+  --tracking-metric: -0.045em;
+  --tracking-eyebrow: 0.08em;
+
+  /* Motion (DS-F04). UI timing 90/160/240/400 ms; the event role
+     --motion-circuit (1100 ms candidate) is reserved for Living Circuit. */
+  --motion-instant: 90ms;
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --motion-slow: 400ms;
+  --motion-circuit: 1100ms;
+  --motion-process: 800ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-travel: 4px;
+
+  /* Icon sizes. */
+  --icon-xs: 13px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 36px;
+}
+
+/* ---------- Cloud Slate (light) ---------- */
+:root,
+[data-ngds] {
+  color-scheme: light;
+
+  --bg-app: #EDF0F5;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #E3E8F0;
+  --border-subtle: #C5CEDA;
+  --border-strong: #748294;
+  --text-primary: #182431;
+  --text-secondary: #43566B;
+  --text-muted: #526274;
+
+  --brand-garden: #6BA46B;
+  --brand-node: #1F3D45;
+
+  --action-bg: #4B7A4B;
+  --action-text: #FFFFFF;
+  --action-hover: #3E693F;
+  --danger-fill: #AD3C36;
+  --danger-on: #FFFFFF;
+
+  --assessment-ok: #426C46;
+  --assessment-attention: #815B17;
+  --assessment-critical: #AD3C36;
+  --assessment-not-assessed: #59645F;
+
+  --info: #2D6978;
+  --focus-color: #2D6978;
+
+  --elevation-overlay: 0 4px 12px rgb(24 50 54 / 0.10), 0 2px 6px rgb(24 50 54 / 0.06);
+  --scrim: rgb(12 18 26 / 0.55);
+  --art-shadow: rgb(0 0 0 / 0.10);
+}
+
+/* ---------- Midnight Slate (dark) ---------- */
+:root[data-theme="dark"],
+[data-ngds][data-ngds-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #121820;
+  --bg-surface: #1C242E;
+  --bg-surface-soft: #252F3B;
+  --border-subtle: #354252;
+  --border-strong: #8492A3;
+  --text-primary: #E8EDF4;
+  --text-secondary: #A8B5C5;
+  --text-muted: #98A7B9;
+
+  --brand-garden: #83B77A;
+  --brand-node: #1F3D45;
+
+  --action-bg: #83B77A;
+  --action-text: #121820;
+  --action-hover: #96C58C;
+  --danger-fill: #D47F7B;
+  --danger-on: #121820;
+
+  --assessment-ok: #83B77A;
+  --assessment-attention: #D59A2F;
+  --assessment-critical: #D47F7B;
+  --assessment-not-assessed: #A8B5C5;
+
+  --info: #7EBBCB;
+  --focus-color: #7EBBCB;
+
+  --elevation-overlay: 0 4px 12px rgb(0 0 0 / 0.4);
+  --scrim: rgb(12 18 26 / 0.55);
+  --art-shadow: rgb(0 0 0 / 0.10);
+}
+
+/* ---------- Derived roles (both themes) ---------- */
+:root,
+[data-ngds] {
+  /* Selection is an interaction state, not health (DS-P03). */
+  --selection-indicator: var(--focus-color);
+  --selection-bg: color-mix(in srgb, var(--info) 7%, var(--bg-surface));
+  --danger-hover: color-mix(in srgb, var(--danger-fill) 90%, var(--text-primary));
+  /* Data roles are independent of assessment (DS-C03). Values follow the
+     accepted specimen; qualification of every chart pair is Q-A4-11. */
+  --data-series-1: var(--info);
+  /* Second Compare series (P2): differs by dash pattern as well as hue. */
+  --data-series-2: var(--text-secondary);
+  --data-limit: var(--assessment-attention);
+  --data-band: var(--assessment-ok);
+  --data-gridline: var(--border-strong);
+  /* P3 task motion (DS-M02): the operation aura is task state, not health. */
+  --operation-aura: var(--info);
+  /* P3 semantic wiring: illustrative line roles. The label text and the
+     line pattern carry the meaning; colour never does on its own. */
+  --wire-power: var(--assessment-critical);
+  --wire-ground: var(--text-primary);
+  --wire-signal: var(--info);
+}
+
+/* ---------- Reduced motion (DS-F04) ----------
+   Durations collapse to zero so no travel remains; components keep a
+   static semantic equivalent. The attribute form lets the reference
+   gallery demonstrate the behaviour without changing the OS setting. */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-ngds] {
+    --motion-instant: 0ms;
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-circuit: 0ms;
+    --motion-process: 0ms;
+    --motion-travel: 0px;
+  }
+}
+[data-ngds][data-ngds-motion="reduce"] {
+  --motion-instant: 0ms;
+  --motion-fast: 0ms;
+  --motion-base: 0ms;
+  --motion-slow: 0ms;
+  --motion-circuit: 0ms;
+  --motion-process: 0ms;
+  --motion-travel: 0px;
+}
+
+/* ---------- Compatibility during the A6 route migrations ----------
+   Map the properties on the element where the theme is selected. An
+   inherited alias has already resolved its var() in the parent theme.
+   Assessment colours are presentation only. Offline is a transport
+   state and does not assert anything about a measurement. */
+:root,
+[data-ngds] {
+  --status-ok: var(--assessment-ok);
+  --status-warning: var(--assessment-attention);
+  --status-danger: var(--assessment-critical);
+  --status-offline: var(--assessment-not-assessed);
+  --status-info: var(--info);
+  --brand-garden-strong: var(--action-bg);
+  --ease-calm: var(--ease-out);
+}
+
+/* Resolve legacy aliases locally too. A shared dialog can contain older
+   controls inside a scope with the opposite document theme. Retire each
+   alias with its last caller. The existing shell switches at 860px. */
+:root,
+[data-ngds] {
+  --elevation-sm: 0 1px 2px rgba(24, 50, 54, 0.06), 0 1px 3px rgba(24, 50, 54, 0.04);
+  --brand-sprout: var(--brand-garden);
+  --brand-garden-on-surface: var(--action-hover);
+  --brand-garden-soft: color-mix(in srgb, var(--brand-garden) 14%, var(--bg-surface));
+  --brand-garden-text: #0F2118;
+  --brand-on-garden: var(--action-text);
+  --brand-data: var(--info);
+  --brand-data-soft: color-mix(in srgb, var(--info) 10%, var(--bg-surface));
+  --text-inverse: var(--action-text);
+  --text-on-dark: #F4F7F3;
+  --border-stale: var(--border-strong);
+
+  --bp-sm: 640px;
+  --bp-md: 960px;
+  --bp-lg: 1280px;
+  --sidebar-width: 260px;
+  --sidebar-width-collapsed: 72px;
+  --measure-prose: 68ch;
+  --content-padding-inline: var(--space-lg);
+
+  --elevation-none: none;
+  --elevation-md: var(--elevation-overlay);
+  --elevation-lg: 0 12px 32px rgba(24, 50, 54, 0.16), 0 4px 12px rgba(24, 50, 54, 0.08);
+  --shadow-card: 0 12px 30px rgba(31, 61, 69, 0.055), 0 1px 2px rgba(31, 61, 69, 0.045);
+  --shadow-soft: 0 6px 18px rgba(31, 61, 69, 0.04);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --color-bg: var(--bg-app);
+  --color-bg-soft: var(--bg-surface-soft);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-surface-soft);
+  --color-border: var(--border-subtle);
+  --color-border-soft: color-mix(in srgb, var(--border-subtle) 72%, transparent);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-muted-2: var(--text-muted);
+  --color-primary: var(--action-bg);
+  --color-ok: var(--status-ok);
+  --color-warning: var(--status-warning);
+  --color-error: var(--status-danger);
+  --color-info: var(--status-info);
+  --color-offline: var(--status-offline);
+
+  --sidebar-bg: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  --sidebar-text: var(--text-secondary);
+  --sidebar-muted: var(--text-muted);
+  --sidebar-hover: color-mix(in srgb, var(--brand-garden) 10%, var(--bg-surface));
+  --sidebar-active: color-mix(in srgb, var(--brand-garden) 16%, var(--bg-surface));
+  --sidebar-active-text: var(--brand-node);
+
+  --chart-panel-bg: var(--color-surface);
+  --chart-panel-border: var(--color-border-soft);
+  --chart-grid: color-mix(in srgb, var(--border-subtle) 72%, transparent);
+  --chart-axis: var(--text-secondary);
+  --chart-tooltip-bg: var(--color-surface);
+}
+
+:root[data-theme="dark"],
+[data-ngds][data-ngds-theme="dark"] {
+  --brand-garden-on-surface: var(--action-bg);
+  --dark-bg-app: var(--bg-app);
+  --dark-bg-surface: var(--bg-surface);
+  --dark-bg-surface-soft: var(--bg-surface-soft);
+  --dark-border-subtle: var(--border-subtle);
+  --dark-border-strong: var(--border-strong);
+  --dark-text-primary: var(--text-primary);
+  --dark-text-secondary: var(--text-secondary);
+  --dark-text-muted: var(--text-muted);
+
+  --border-stale: var(--border-subtle);
+  --elevation-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --elevation-lg: 0 12px 32px rgba(0, 0, 0, 0.50);
+  --color-border-soft: color-mix(in srgb, var(--border-subtle) 70%, transparent);
+  --brand-garden-soft: color-mix(in srgb, var(--brand-garden) 18%, transparent);
+  --brand-garden-text: var(--action-text);
+  --brand-data-soft: color-mix(in srgb, var(--info) 18%, transparent);
+
+  --sidebar-bg: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+  --sidebar-hover: color-mix(in srgb, var(--brand-garden) 12%, transparent);
+  --sidebar-active: color-mix(in srgb, var(--brand-garden) 18%, transparent);
+  --sidebar-active-text: var(--text-primary);
+
+  --chart-panel-bg: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  --chart-panel-border: color-mix(in srgb, var(--border-strong) 42%, transparent);
+  --chart-grid: color-mix(in srgb, var(--text-primary) 11%, transparent);
+  --chart-axis: color-mix(in srgb, var(--text-secondary) 72%, transparent);
+  --chart-tooltip-bg: color-mix(in srgb, var(--bg-surface) 98%, transparent);
+  --shadow-card: 0 16px 42px color-mix(in srgb, var(--bg-app) 62%, transparent),
+    0 1px 0 color-mix(in srgb, var(--text-primary) 3.5%, transparent) inset;
+  --shadow-soft: 0 10px 26px rgba(0, 0, 0, 0.30);
+}
+
+/* Keep the accepted scoped elevation in either theme. */
+[data-ngds],
+[data-ngds][data-ngds-theme="dark"] {
+  --shadow-card: var(--elevation-overlay);
+  --elevation-sm: none;
+  /* The embedded rule dialog had no legacy overlay shadow in P5. */
+  --elevation-lg: none;
+}

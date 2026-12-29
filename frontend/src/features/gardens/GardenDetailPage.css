@@ -1,0 +1,130 @@
+/* Garden Detail — tokens only, no historical hard-coded island width,
+   no resting shadows. Borders and surfaces carry the hierarchy. */
+
+.gd-page { display: grid; gap: var(--space-2xl); }
+
+/* --- header ------------------------------------------------------------ */
+
+.gd-header { display: grid; gap: var(--space-sm); }
+.gd-breadcrumb ol { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 13px; }
+.gd-breadcrumb li + li::before { margin-right: var(--space-xs); content: "›"; color: var(--text-muted); }
+.gd-breadcrumb a { color: var(--text-secondary); }
+.gd-header-main { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-lg); }
+.gd-header-identity { display: grid; gap: var(--space-2xs); min-width: min(100%, 280px); }
+.gd-header-identity h1 { margin: 0; color: var(--text-primary); }
+.gd-description { margin: 0; max-width: 60ch; color: var(--text-secondary); }
+.gd-counts { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: var(--space-2xs) 0 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 13px; }
+.gd-counts li + li::before { margin-right: var(--space-sm); content: "·"; color: var(--text-muted); }
+.gd-freshness { margin: 0; color: var(--text-muted); font-size: 12px; }
+.gd-header-axes { display: flex; align-items: flex-start; gap: var(--space-sm); }
+.gd-axes-pending, .gd-axes-error { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.gd-axes-error { display: grid; justify-items: start; gap: var(--space-xs); }
+
+/* --- axes -------------------------------------------------------------- */
+
+.gd-axes { display: grid; gap: var(--space-2xs); max-width: 46ch; }
+.gd-verdict { display: flex; align-items: center; gap: var(--space-xs); margin: 0; color: var(--text-primary); font-weight: 700; }
+/* Status is never conveyed by colour alone: the verdict word leads and the
+   mark is a redundant, shape-bearing cue. */
+.gd-verdict-mark { width: 9px; height: 9px; border: 2px solid var(--text-muted); border-radius: 50%; }
+.gd-verdict--steady .gd-verdict-mark { border-color: var(--assessment-ok); background: var(--assessment-ok); }
+.gd-verdict--attention .gd-verdict-mark { border-color: var(--assessment-attention); background: var(--assessment-attention); }
+.gd-verdict--critical .gd-verdict-mark { border-color: var(--assessment-critical); background: var(--assessment-critical); border-radius: 2px; }
+.gd-verdict--unavailable .gd-verdict-mark { border-style: dashed; }
+
+.gd-reason { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); margin: 0; }
+.gd-reason--health { color: var(--text-primary); }
+/* Completeness stays visible but deliberately quieter than health. */
+.gd-reason--completeness { color: var(--text-secondary); font-size: 13px; }
+.gd-reason-label { padding: 1px 7px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+.gd-reason-source { font-size: 12px; }
+.gd-alert-counts { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 12px; }
+.gd-supporting { margin: 0; color: var(--text-secondary); font-size: 13px; }
+
+/* --- system grid ------------------------------------------------------- */
+
+/* Reflows into the available width — a card only gets a second column when
+   there is room for a good card width. */
+.gd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-lg); }
+.gd-card { display: grid; gap: var(--space-sm); padding: var(--space-lg); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+.gd-card-head { display: flex; align-items: flex-start; gap: var(--space-sm); }
+.gd-card-title { flex: 1; min-width: 0; }
+.gd-card-title h3 { margin: 0; color: var(--text-primary); font-size: 16px; overflow-wrap: anywhere; }
+.gd-card-empty { display: grid; justify-items: start; gap: var(--space-xs); color: var(--text-secondary); font-size: 13px; }
+.gd-card-empty p { margin: 0; }
+.gd-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+
+/* Camera stays small and visually subordinate to the verdict. */
+.gd-camera { flex: none; display: block; width: 64px; height: 48px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+.gd-camera img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* --- disclosure and node rows ------------------------------------------ */
+
+.gd-disclosure { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; cursor: pointer; }
+.gd-node-list { grid-column: 1 / -1; }
+.gd-node-pending { margin: var(--space-xs) 0 0; color: var(--text-muted); font-size: 12px; }
+.gd-node-rows { display: grid; gap: 2px; margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.gd-node-row { display: flex; align-items: center; gap: var(--space-xs); }
+.gd-node-link { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-xs); border-radius: var(--radius-sm); color: var(--text-primary); text-decoration: none; }
+.gd-node-link:hover { background: var(--bg-surface-soft); }
+.gd-node-name { font-size: 13px; }
+.gd-node-role, .gd-node-connectivity, .gd-node-freshness { color: var(--text-secondary); font-size: 11px; }
+.gd-node-connectivity--offline, .gd-node-connectivity--stale { color: var(--status-offline, var(--text-muted)); }
+.gd-node-camera { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: var(--radius-sm); color: var(--text-secondary); }
+
+/* --- garden-wide tier --------------------------------------------------- */
+
+/* Lower, flatter and quieter than a system card — and never marked as an error. */
+.gd-wide { padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--border-subtle); background: var(--bg-surface-soft); border-radius: var(--radius-md); }
+.gd-wide h2 { margin: 0; color: var(--text-secondary); font-size: 14px; }
+.gd-wide > p { margin: 2px 0 var(--space-xs); color: var(--text-muted); font-size: 12px; }
+
+/* --- empty states ------------------------------------------------------- */
+
+.gd-empty { display: grid; justify-items: start; gap: var(--space-xs); padding: var(--space-2xl) var(--space-lg); border: 1px dashed var(--border-subtle); border-radius: var(--radius-md); }
+.gd-empty--inline { padding: var(--space-lg); }
+.gd-empty h2 { margin: 0; color: var(--text-primary); font-size: 17px; }
+.gd-empty p { margin: 0; max-width: 52ch; color: var(--text-secondary); }
+.gd-empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
+
+/* --- menus -------------------------------------------------------------- */
+
+.gd-menu { position: relative; }
+.gd-menu-trigger { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; color: var(--text-secondary); cursor: pointer; }
+.gd-menu-trigger:hover { border-color: var(--border-subtle); background: var(--bg-surface-soft); }
+.gd-menu-list { position: absolute; right: 0; z-index: 20; display: grid; min-width: 190px; padding: var(--space-2xs); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); }
+.gd-menu-item { padding: 9px var(--space-sm); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-primary); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.gd-menu-item:hover { background: var(--bg-surface-soft); }
+.gd-menu-item--danger { color: var(--status-danger); }
+
+/* --- dialogs ------------------------------------------------------------ */
+
+.gd-scrim { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--space-md); background: color-mix(in srgb, var(--bg-app) 72%, transparent); }
+.gd-dialog { display: grid; gap: var(--space-md); width: min(460px, 100%); padding: var(--space-lg); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); }
+.gd-dialog h2 { margin: 0; color: var(--text-primary); font-size: 17px; }
+.gd-dialog-body { display: grid; gap: var(--space-sm); color: var(--text-secondary); }
+.gd-dialog-body p { margin: 0; }
+.gd-dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-sm); }
+.gd-dialog-field { display: grid; gap: var(--space-2xs); color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+.gd-dialog-field input, .gd-dialog-field select, .gd-dialog-field textarea { padding: 9px var(--space-sm); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface-soft); color: var(--text-primary); font: inherit; }
+.gd-consequences { display: grid; gap: var(--space-2xs); margin: 0; padding-left: var(--space-md); }
+.gd-move-progress { margin: 0; color: var(--text-secondary); font-size: 13px; }
+
+/* --- shared ------------------------------------------------------------- */
+
+.gd-rename { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.gd-rename input { flex: 1; min-width: 140px; padding: 7px var(--space-sm); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface-soft); color: var(--text-primary); font: inherit; }
+.gd-inline-error, .gd-page-error { flex-basis: 100%; margin: 0; color: var(--status-danger); font-size: 12px; }
+.gd-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.gd-page :focus-visible:not(:where([data-ngds] *)) { outline: var(--focus-ring-width) solid var(--focus-color); outline-offset: var(--focus-ring-offset); }
+
+@media (max-width: 680px) {
+  .gd-grid { grid-template-columns: 1fr; }
+  .gd-header-main { flex-direction: column; }
+  .gd-header-axes { width: 100%; justify-content: space-between; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-page *, .gd-scrim * { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,192 @@
+{
+  "--brand-garden-strong": {
+    "src/components/Switch.css": 2,
+    "src/features/nodes/NodeDetailPage.css": 2,
+    "src/features/nodes/ReadingsTab.css": 2,
+    "src/features/onboarding/Onboarding.css": 6,
+    "src/index.css": 1
+  },
+  "--color-bg": {
+    "src/features/onboarding/Onboarding.css": 1,
+    "src/index.css": 3
+  },
+  "--color-bg-soft": {
+    "src/features/onboarding/Onboarding.css": 14,
+    "src/index.css": 1
+  },
+  "--color-border": {
+    "src/features/onboarding/Onboarding.css": 3,
+    "src/index.css": 3
+  },
+  "--color-border-soft": {
+    "src/app/layout/AppShell.css": 3,
+    "src/features/onboarding/Onboarding.css": 24,
+    "src/index.css": 9
+  },
+  "--color-danger": {
+    "src/features/onboarding/Onboarding.css": 1
+  },
+  "--color-error": {
+    "src/components/ConnectionBanner.css": 2,
+    "src/components/StatusBadge.tsx": 2,
+    "src/features/firmware/OtaUpdates.css": 1,
+    "src/features/nodes/CameraTab.css": 11,
+    "src/features/nodes/NodeInfoTab.css": 7,
+    "src/features/onboarding/Onboarding.css": 5,
+    "src/index.css": 8
+  },
+  "--color-muted": {
+    "src/app/layout/AppShell.css": 2,
+    "src/features/onboarding/Onboarding.css": 47,
+    "src/index.css": 4
+  },
+  "--color-muted-2": {
+    "src/index.css": 1
+  },
+  "--color-offline": {
+    "src/components/StatusBadge.tsx": 1,
+    "src/features/nodes/NodeInfoTab.css": 1
+  },
+  "--color-ok": {
+    "src/app/layout/AppShell.css": 1,
+    "src/components/StatusBadge.tsx": 3,
+    "src/features/firmware/OtaUpdates.css": 1,
+    "src/features/nodes/CameraTab.css": 2,
+    "src/features/nodes/NodeInfoTab.css": 4
+  },
+  "--color-primary": {
+    "src/features/nodes/CameraTab.css": 1,
+    "src/features/nodes/NodeInfoTab.css": 1,
+    "src/features/onboarding/Onboarding.css": 22,
+    "src/index.css": 1
+  },
+  "--color-surface": {
+    "src/app/layout/AppShell.css": 2,
+    "src/components/ConnectionBanner.css": 2,
+    "src/components/StatusBadge.css": 1,
+    "src/features/onboarding/Onboarding.css": 25,
+    "src/index.css": 11
+  },
+  "--color-surface-muted": {
+    "src/features/onboarding/Onboarding.css": 7
+  },
+  "--color-text": {
+    "src/app/layout/AppShell.css": 3,
+    "src/features/onboarding/Onboarding.css": 13,
+    "src/index.css": 11
+  },
+  "--color-warning": {
+    "src/components/ConnectionBanner.css": 2,
+    "src/components/StatusBadge.tsx": 4,
+    "src/features/firmware/OtaUpdates.css": 1,
+    "src/features/nodes/CameraTab.css": 3,
+    "src/features/nodes/NodeInfoTab.css": 3,
+    "src/features/onboarding/Onboarding.css": 13
+  },
+  "--dark-border-strong": {
+    "src/index.css": 1
+  },
+  "--dark-text-primary": {
+    "src/index.css": 1
+  },
+  "--ease-calm": {
+    "src/components/Switch.css": 3
+  },
+  "--elevation-sm": {
+    "src/components/Switch.css": 1,
+    "src/features/firmware/FirmwarePage.css": 2
+  },
+  "--shadow-card": {
+    "src/components/ModalDialog.css": 1,
+    "src/features/nodes/CalibrationWizard.css": 1,
+    "src/features/onboarding/Onboarding.css": 3,
+    "src/index.css": 4
+  },
+  "--shadow-soft": {
+    "src/index.css": 1
+  },
+  "--status-": {
+    "src/features/nodes/ReadingsTab.tsx": 1
+  },
+  "--status-danger": {
+    "src/app/layout/Sidebar.css": 1,
+    "src/components/BandStrip.css": 1,
+    "src/components/Chip.css": 3,
+    "src/components/DataRow.css": 2,
+    "src/features/alerts/RuleScopeDialog.css": 5,
+    "src/features/dashboard/DashboardPage.css": 2,
+    "src/features/dashboard/FirstRunPage.css": 1,
+    "src/features/dashboard/GardenCard.css": 1,
+    "src/features/dashboard/Steward.css": 3,
+    "src/features/firmware/FirmwarePage.css": 3,
+    "src/features/firmware/FlashProgress.css": 5,
+    "src/features/firmware/OtaUpdates.css": 3,
+    "src/features/gardens/GardenDetailPage.css": 4,
+    "src/features/journal/Journal.css": 7,
+    "src/features/nodes/CalibrationWizard.css": 6,
+    "src/features/nodes/ConfigTab.css": 13,
+    "src/features/nodes/NodeDetailPage.css": 12,
+    "src/features/nodes/NodeHeaderActions.css": 7,
+    "src/features/nodes/NodeInventoryPage.css": 6,
+    "src/features/nodes/ReadingsTab.css": 8,
+    "src/features/settings/SettingsPage.css": 2,
+    "src/index.css": 5
+  },
+  "--status-info": {
+    "src/features/alerts/RuleScopeDialog.css": 1,
+    "src/features/firmware/FlashProgress.css": 2,
+    "src/features/journal/Journal.css": 3,
+    "src/features/nodes/CalibrationWizard.css": 2,
+    "src/features/nodes/ConfigTab.css": 3,
+    "src/features/nodes/NodeInventoryPage.css": 1,
+    "src/features/nodes/ReadingsTab.css": 4
+  },
+  "--status-offline": {
+    "src/components/Chip.css": 3,
+    "src/components/DataRow.css": 2,
+    "src/features/dashboard/DashboardPage.css": 2,
+    "src/features/dashboard/GardenCard.css": 3,
+    "src/features/dashboard/Steward.css": 3,
+    "src/features/gardens/GardenDetailPage.css": 1,
+    "src/features/nodes/NodeDetailPage.css": 2,
+    "src/features/nodes/ReadingsTab.css": 1
+  },
+  "--status-ok": {
+    "src/app/layout/AppShell.css": 1,
+    "src/app/layout/Sidebar.css": 1,
+    "src/components/BandStrip.css": 1,
+    "src/components/Chip.css": 3,
+    "src/components/DataRow.css": 1,
+    "src/features/dashboard/DashboardPage.css": 2,
+    "src/features/dashboard/GardenCard.css": 2,
+    "src/features/firmware/FirmwarePage.css": 3,
+    "src/features/firmware/FlashProgress.css": 2,
+    "src/features/nodes/CalibrationWizard.css": 13,
+    "src/features/nodes/ConfigTab.css": 2,
+    "src/features/nodes/NodeDetailPage.css": 3,
+    "src/features/nodes/NodeHeaderActions.css": 1,
+    "src/features/nodes/ReadingsTab.css": 1,
+    "src/features/onboarding/Onboarding.css": 3,
+    "src/features/settings/SettingsPage.css": 1
+  },
+  "--status-warning": {
+    "src/app/layout/Sidebar.css": 1,
+    "src/components/BandStrip.css": 1,
+    "src/components/Chip.css": 3,
+    "src/components/DataRow.css": 2,
+    "src/features/alerts/RuleScopeDialog.css": 4,
+    "src/features/dashboard/DashboardPage.css": 2,
+    "src/features/dashboard/GardenCard.css": 1,
+    "src/features/dashboard/Steward.css": 3,
+    "src/features/firmware/FlashProgress.css": 3,
+    "src/features/gardens/GardenDetailPage.css": 2,
+    "src/features/journal/Journal.css": 5,
+    "src/features/nodes/CalibrationWizard.css": 8,
+    "src/features/nodes/ConfigTab.css": 6,
+    "src/features/nodes/NodeDetailPage.css": 5,
+    "src/features/nodes/NodeHeaderActions.css": 2,
+    "src/features/nodes/NodeInventoryPage.css": 1,
+    "src/features/nodes/ReadingsTab.css": 8,
+    "src/features/settings/SettingsPage.css": 3
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "artifact_sha256": "a20a1ef778eeac0aabab9b61a5323d5b7a4ddf566f43fda17e73f732eec1b49d",
+  "ota_support": {
+    "enabled": true,
+    "reason_code": null
+  },
+  "results": [
+    {
+      "node_id": "3c71bf",
+      "operation": {
+        "artifact_sha256": "a20a1ef778eeac0aabab9b61a5323d5b7a4ddf566f43fda17e73f732eec1b49d",
+        "command_id": "cmd_cdf716948686013f",
+        "created_at": "2026-11-25T10:58:53Z",
+        "delivery_status": "pending",
+        "explanation": "Waiting for its first dispatch. Nothing was sent to the node.",
+        "installation_outcome": "pending",
+        "node_generation": "gen_40d50ddc0e8b34c06ffab1ed4a8a64c9",
+        "operation_id": "ota_33181aaf1f400ef6a37380d036ef0705",
+        "outcome_class": null,
+        "outcome_reason": null,
+        "phase_deadline_at": "2026-11-26T10:58:53Z",
+        "protocol_v": 1,
+        "state": "queued",
+        "state_class": "active",
+        "target_build_hash": "fe1b2c3",
+        "target_version": "0.5.0-qual.1",
+        "terminal_at": null,
+        "unknown_reason": null
+      },
+      "operation_id": "ota_33181aaf1f400ef6a37380d036ef0705",
+      "reason": null,
+      "reason_code": null,
+      "status": "replayed"
+    },
+    {
+      "node_id": "n1",
+      "operation": null,
+      "operation_id": "ota_4d6a224a6b3d12599a8ad6aa6fe3273f",
+      "reason": "This node already has an unresolved OTA operation.",
+      "reason_code": "ota_in_progress",
+      "status": "rejected"
+    },
+    {
+      "node_id": "n3",
+      "operation": null,
+      "operation_id": null,
+      "reason": "This node does not report OTA support.",
+      "reason_code": "node_ota_unsupported",
+      "status": "rejected"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Start NodeGarden Appliance convergence after boot begins
+
+[Timer]
+OnBootSec=15s
+AccuracySec=1s
+Unit=nodegarden-appliance-converge.service
+
+[Install]
+WantedBy=timers.target

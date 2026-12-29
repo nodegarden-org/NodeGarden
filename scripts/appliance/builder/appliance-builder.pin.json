@@ -1,0 +1,33 @@
+{
+  "schema": "nodegarden/appliance-builder/v1",
+  "identity": {
+    "architecture": "amd64",
+    "os": "linux",
+    "config_digest": "sha256:8d0ab17cb22194fe127b38fcfdb01414a2153e1822004515d58e190e04a1cec5",
+    "diff_ids": [
+      "sha256:411a86676185cb54d695a805b238194a64e9b77e0c723f3802fbb87d333ea0b3",
+      "sha256:0e38f0ee2699f49f4413beb6aaf6ae979ad66743d0ef65899e10188f41feff0c"
+    ]
+  },
+  "evidence": {
+    "historical_tag": "nodegarden/appliance-builder:1",
+    "observed_index_digest": "sha256:6e4d8d4583345123cfd277893ae6394ac9508ccf4f6d0684d8208775c88b58f1",
+    "content_bytes": 148943873,
+    "dockerfile_path": "scripts/appliance/runner/Dockerfile",
+    "dockerfile_provenance_commit": "520fa81",
+    "base_image": "debian:trixie-slim@sha256:d7e12182ce18b85b93007c1dedf31f2d29e01ccf3182cc4017c709b6259bc132",
+    "distribution": "Debian GNU/Linux 13 (trixie)",
+    "package_count": 124,
+    "tool_versions": {
+      "bash": "5.2.37-2+b9",
+      "coreutils": "9.7-3",
+      "curl": "8.14.1-2+deb13u4",
+      "dosfstools": "4.2-1.2",
+      "e2fsprogs": "1.47.2-3+b11",
+      "python3": "3.13.5",
+      "tar": "1.35+dfsg-3.1",
+      "util-linux": "2.41.5-0+deb13u1",
+      "xz-utils": "5.8.1-1+deb13u1"
+    }
+  }
+}

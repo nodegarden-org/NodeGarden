@@ -1,0 +1,73 @@
+# D4.1a service, D4.1b integration. Installed to /usr/lib/systemd/system and
+# enabled under multi-user.target by stage_install_firstboot, for the D3.4
+# first-boot and D3.5 hygiene image profiles only.
+# See docs/distribution/APPLIANCE_BOOTSTRAP_CONTRACT.md §11.
+
+[Unit]
+Description=NodeGarden Appliance bootstrap status service (read-only)
+# The product hostname first, so nodegarden.local names this device by the
+# time the page answers. Wanted, never required: if the identity unit fails,
+# this service still starts and answers on the device's IPv4 address.
+Wants=nodegarden-appliance-identity.service
+# network.target only for a clean shutdown. Deliberately NOT after
+# docker.service, NOT after or bound to nodegarden-appliance-converge.service
+# or its timer, NOT after network-online.target, and with no condition on the
+# payload: this service must answer precisely when those are absent, waiting
+# or failed.
+After=network.target nodegarden-appliance-identity.service systemd-sysusers.service
+# Ordering only. Before= pulls nothing in and requires nothing: when Docker
+# and convergence are started anyway, the status surface is up first. Neither
+# one failing, or never starting, can stop or fail this unit.
+Before=docker.service nodegarden-appliance-converge.service
+# Never rate-limit restarts into a permanently stopped surface.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+# -I: isolated (no environment, user site or script directory on sys.path).
+# -B: never write bytecode under the read-only root.
+ExecStart=/usr/bin/python3 -I -B /usr/lib/nodegarden-appliance/bootstrap/service.py
+StandardInput=null
+Restart=always
+RestartSec=5s
+
+# A files-backed system identity is required for stock system-bus identity
+# resolution. The account is materialized into the image at build time from
+# the canonical sysusers.d entry; systemd-sysusers.service is only a backstop.
+User=nodegarden-bootstrap
+Group=nodegarden-bootstrap
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Everything read-only. No ReadWritePaths: the service writes nowhere. No
+# ReadOnlyPaths either: strict already covers the evidence paths, and naming
+# /run/nodegarden-appliance or /var/lib/nodegarden-appliance, which do not
+# exist early in boot, would fail the unit at start.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+# Not ProcSubset=pid: that hides /proc/sys/kernel/random/boot_id.
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# AF_UNIX for the system bus that `systemctl show` reads unit properties over.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

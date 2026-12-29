@@ -1,0 +1,17 @@
+{
+  "artifact_sha256": "a20a1ef778eeac0aabab9b61a5323d5b7a4ddf566f43fda17e73f732eec1b49d",
+  "ota_support": {
+    "enabled": false,
+    "reason_code": "firmware_not_supported"
+  },
+  "results": [
+    {
+      "node_id": "3c71bf",
+      "operation": null,
+      "operation_id": null,
+      "reason": "The current firmware has no OTA apply handler.",
+      "reason_code": "firmware_not_supported",
+      "status": "rejected"
+    }
+  ]
+}

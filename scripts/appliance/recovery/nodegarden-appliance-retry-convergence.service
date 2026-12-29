@@ -1,0 +1,78 @@
+# D4.3.1 local retry-convergence control plane. Installed to
+# /usr/lib/systemd/system by stage_install_firstboot, for the D3.4 first-boot
+# and D3.5 hygiene image profiles only, and deliberately NOT enabled: there is
+# no [Install] section, no wants-link and no timer. It runs only when started
+# explicitly, and does one thing: evaluate the ratified D4.3.0 predicate and,
+# on ALLOW that is not inside the helper's own 60 s per-boot manual-retry
+# cooldown, ask systemd to run the pending convergence retry now.
+# See docs/distribution/APPLIANCE_RETRY_CONVERGENCE.md.
+
+[Unit]
+Description=NodeGarden Appliance retry pending convergence now (local, argument-less)
+# No systemd start limiter on this unit, deliberately. D4.3.0 recommended one
+# (finding 8) and the D4.3.1 source review disqualified it on systemd 257.13:
+# a SUCCESSFUL static oneshot goes inactive, is garbage-collected and loses its
+# start counter, so StartLimitIntervalSec=60 / StartLimitBurst=1 held only when
+# the unit ended failed -- the DENY path, which never reaches convergence --
+# and it would additionally let denied requests delay a later legitimate
+# retry. Manual-action rate limiting is the helper's own explicit per-boot
+# monotonic cooldown instead (RuntimeDirectory= below); 0 makes sure no
+# second, conflicting limiter can refuse a start behind its back.
+# See APPLIANCE_RETRY_CONVERGENCE.md §5.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# Fixed, argument-less. -I: isolated (no environment, user site or script
+# directory on sys.path). -B: never write bytecode under the read-only root.
+ExecStart=/usr/bin/python3 -I -B /usr/lib/nodegarden-appliance/recovery/retry_convergence.py
+StandardInput=null
+# Never a retry loop of its own.
+Restart=no
+# Two bounded systemctl calls of at most 5 s each, plus reading two small files.
+TimeoutStartSec=30s
+
+# The helper's per-boot manual-retry cooldown, and nothing else, lives here:
+# /run/nodegarden-appliance-recovery, root-owned and owner-only. Preserve=yes
+# keeps it when this oneshot succeeds and the unit goes inactive, is garbage
+# collected, or the manager is reloaded; /run is tmpfs, so a reboot clears it,
+# which is exactly the per-boot lifetime the cooldown contract requires.
+# This is also the one path ProtectSystem=strict leaves writable.
+RuntimeDirectory=nodegarden-appliance-recovery
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+
+# Root, because asking PID1 to start a system unit is root's privilege. No
+# capability is needed for that over systemd's private socket, so none is kept.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Everything read-only except the RuntimeDirectory= above. No ReadWritePaths:
+# the helper writes nothing else anywhere, and in particular never the status
+# record, its history or any marker.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+# No network of any kind; AF_UNIX only, for the systemd manager socket.
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+# Not ProcSubset=pid: that hides /proc/sys/kernel/random/boot_id.
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+KeyringMode=private
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0077
+TasksMax=16

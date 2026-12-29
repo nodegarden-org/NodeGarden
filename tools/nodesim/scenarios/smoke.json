@@ -1,0 +1,21 @@
+{
+  "broker": {"host": "127.0.0.1", "port": 1883},
+  "seed": 10,
+  "nodes": [
+    {
+      "node_id": "a10b01",
+      "provisioned": true,
+      "board_profile": "esp32-devkit-v1",
+      "power_policy": "wired",
+      "devices": {
+        "water_temp_1": {"type": "ds18b20", "pin": 4},
+        "bme280_1": {"type": "bme280", "bus": "i2c"}
+      },
+      "intervals": {"water_temp_1": 5, "bme280_1": 5},
+      "values": {
+        "water_temp_1": {"start": 21.4},
+        "air_temp_1": {"start": 23.2}
+      }
+    }
+  ]
+}

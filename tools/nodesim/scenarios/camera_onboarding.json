@@ -1,0 +1,38 @@
+{
+  "_comment": [
+    "A freshly flashed ESP32-CAM, waiting to be onboarded.",
+    "",
+    "Deliberately camera-ONLY and deliberately without a `camera_module`",
+    "hardware flag: the real firmware publishes neither sensors nor that flag.",
+    "It announces its board and its camera runtime state, and nothing else.",
+    "A simulator that added the flag would make the camera-only onboarding path",
+    "pass here while still failing on real hardware.",
+    "",
+    "The camera block below is the configuration this node ends up with, as",
+    "every scenario declares. It is not applied at start-up: the node comes up",
+    "unprovisioned and applies whatever config the hub actually sends it."
+  ],
+  "broker": {"host": "127.0.0.1", "port": 1883},
+  "seed": 13,
+  "nodes": [
+    {
+      "node_id": "ca4e77",
+      "provisioned": false,
+      "board_profile": "bp_esp32cam",
+      "ip": "192.168.8.44",
+      "power_policy": "wired",
+      "devices": {},
+      "intervals": {},
+      "camera": {
+        "snapshot_interval": 900,
+        "snapshot_resolution": "svga",
+        "stream_resolution": "vga",
+        "storage_mode": "hub"
+      },
+      "camera_state": "ready",
+      "hardware": {
+        "psram_size": 4194304
+      }
+    }
+  ]
+}

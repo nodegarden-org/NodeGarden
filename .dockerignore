@@ -1,0 +1,50 @@
+# NodeGarden — Docker build context.
+#
+# Both release images are built from the REPOSITORY ROOT with
+# `-f hub/Dockerfile` / `-f frontend/Dockerfile`, not from the service
+# directory. That is what lets each image carry the root LICENSE without the
+# project keeping a second, hand-maintained copy of it — a distributable
+# artifact should state its license, and there should be exactly one place
+# that text lives.
+#
+# The trade is that the context is now the whole repository, so this file
+# names what may enter it. Deny by default, then admit what a build needs:
+# an addition to the tree cannot silently start being uploaded to the daemon.
+#
+# What actually lands *in* an image is still decided by the COPY lines in the
+# Dockerfiles. This file governs what is transferred and hashed.
+
+# Deny everything.
+*
+
+# ── Hub image ─────────────────────────────────────────────────
+!hub/
+hub/tests/
+hub/Dockerfile
+hub/**/__pycache__/
+hub/**/*.py[cod]
+
+# ── Frontend image ────────────────────────────────────────────
+!frontend/
+frontend/node_modules/
+frontend/dist/
+frontend/Dockerfile
+frontend/prototypes/
+frontend/scripts/
+frontend/.vite/
+
+# ── Carried by both ───────────────────────────────────────────
+!LICENSE
+
+# ── Never, under any pattern above ────────────────────────────
+# Restated rather than assumed: these are the files whose accidental
+# inclusion would matter most, and the deny-by-default rule above is one
+# edit away from being loosened.
+**/.env
+**/.env.*
+**/dev_secrets.h
+**/password_file
+**/*.db
+**/*.sqlite
+**/*.pem
+**/*.key

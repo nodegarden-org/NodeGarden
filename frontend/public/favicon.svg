@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.25 -1.125 31.75 31.75" width="32" height="32" role="img" aria-label="NodeGarden">
+  <title>NodeGarden</title>
+  <style>@media (prefers-color-scheme: dark) { path { fill: #83B77A; } }</style>
+  <path fill="#6BA46B" d="M15 27C3 23 3 12 4 5c10 2 15 7 11 22M17 25C16 9 23 4 30 3c0 12-4 20-13 22"/>
+</svg>

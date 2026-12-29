@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "firmware_target": "esp32",
+  "version": "0.2.2",
+  "build_hash": "036539f",
+  "sha256": "3429f36f0173beb9a7b240e756898d5e07079965cade3f56a7623285e4785dfd",
+  "file_size": 1192784,
+  "git_dirty": false,
+  "pio_environment": "esp32-node-release",
+  "secret_source": "example",
+  "file": "firmware.bin"
+}

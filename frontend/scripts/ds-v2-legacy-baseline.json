@@ -1,0 +1,13 @@
+{
+  "metric": "raw hex colour literals in src/ outside src/design-system",
+  "recorded": "2026-12-08",
+  "base": "d781d33",
+  "policy": "report-only in P1; enforcement (no increase) is an A6 foundations decision",
+  "total": 43,
+  "files": 3,
+  "perFile": {
+    "src/styles/tokens.css": 41,
+    "src/features/onboarding/Onboarding.css": 1,
+    "src/index.css": 1
+  }
+}

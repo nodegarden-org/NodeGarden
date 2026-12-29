@@ -1,0 +1,95 @@
+.steward {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.steward__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--brand-garden-on-surface);
+}
+
+.steward__text {
+  min-width: 0;
+}
+
+.steward__headline-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.steward__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 650;
+}
+
+.steward__support {
+  margin: var(--space-2xs) 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.steward--warning {
+  border-left: 4px solid var(--assessment-attention);
+  background: color-mix(in srgb, var(--assessment-attention) 5%, var(--bg-surface));
+}
+
+.steward--warning .steward__icon {
+  color: var(--assessment-attention);
+}
+
+.steward--critical {
+  padding: var(--space-lg);
+  border-left: 4px solid var(--assessment-critical);
+  background: color-mix(in srgb, var(--assessment-critical) 6%, var(--bg-surface));
+}
+
+.steward--critical .steward__icon {
+  color: var(--assessment-critical);
+}
+
+.steward--critical .steward__title {
+  font-size: 19px;
+  line-height: 27px;
+}
+
+.steward--readings-unavailable,
+.steward--waiting,
+.steward--dormant {
+  border-left: 4px solid var(--assessment-not-assessed);
+  background: color-mix(in srgb, var(--assessment-not-assessed) 5%, var(--bg-surface));
+}
+
+.steward--readings-unavailable .steward__icon,
+.steward--waiting .steward__icon,
+.steward--dormant .steward__icon {
+  color: var(--assessment-not-assessed);
+}
+
+.steward--welcome,
+.steward--steady {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-garden) 5%, var(--bg-surface)),
+    var(--bg-surface)
+  );
+}
+
+@media (max-width: 760px) {
+  .steward {
+    align-items: flex-start;
+  }
+}

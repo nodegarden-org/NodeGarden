@@ -1,0 +1,39 @@
+.ng-band-strip {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  overflow: visible;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--status-ok) 24%, var(--bg-surface-soft));
+}
+
+.ng-band-strip--empty {
+  background: var(--bg-surface-soft);
+}
+
+.ng-band-strip__zone {
+  position: absolute;
+  inset-block: 0;
+  left: var(--band-start);
+  width: var(--band-size);
+}
+
+.ng-band-strip__zone--warning {
+  background: color-mix(in srgb, var(--status-warning) 58%, var(--bg-surface-soft));
+}
+
+.ng-band-strip__zone--danger {
+  background: color-mix(in srgb, var(--status-danger) 64%, var(--bg-surface-soft));
+}
+
+.ng-band-strip__marker {
+  position: absolute;
+  top: 50%;
+  left: var(--band-marker);
+  width: 3px;
+  height: 16px;
+  border: 2px solid var(--bg-surface);
+  border-radius: var(--radius-full);
+  background: var(--text-primary);
+  transform: translate(-50%, -50%);
+}

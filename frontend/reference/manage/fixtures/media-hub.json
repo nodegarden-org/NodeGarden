@@ -1,0 +1,41 @@
+{
+  "custom": {
+    "snapshot_retention_days": 45,
+    "timelapse_fps": 7,
+    "timelapse_resolution": "1920x1080",
+    "timelapse_retention_days": 400
+  },
+  "defaults": {
+    "snapshot_retention_days": 90,
+    "timelapse_fps": 24,
+    "timelapse_resolution": "1280x720",
+    "timelapse_retention_days": 365
+  },
+  "empty": {
+    "calculated_at": "2026-12-17T12:00:00Z",
+    "snapshot_count": 0,
+    "snapshot_storage_bytes": 0,
+    "timelapse_count": 0,
+    "timelapse_storage_bytes": 0,
+    "total_media_bytes": 0
+  },
+  "legacy": {
+    "description": "Output resolution for timelapse rendering",
+    "setting_key": "timelapse_resolution",
+    "unsupported_value": true,
+    "updated_at": "2026-12-17T12:00:00Z",
+    "value": "3840x2160"
+  },
+  "typical": {
+    "calculated_at": "2026-12-17T12:00:00Z",
+    "snapshot_count": 7000,
+    "snapshot_storage_bytes": 1400000000,
+    "timelapse_count": 8,
+    "timelapse_storage_bytes": 80000000,
+    "total_media_bytes": 1480000000
+  },
+  "warnings": {
+    "snapshot_retention_days": "Snapshot retention was reduced from {old} to {new} days. Stored snapshots older than {new} days become eligible for deletion and may be removed during the next cleanup cycle (the hub prunes media about once a day). Deleted snapshots cannot be recovered.",
+    "timelapse_retention_days": "Timelapse retention was reduced from {old} to {new} days. Stored timelapses older than {new} days become eligible for deletion and may be removed during the next cleanup cycle (the hub prunes media about once a day). Deleted timelapses cannot be recovered."
+  }
+}

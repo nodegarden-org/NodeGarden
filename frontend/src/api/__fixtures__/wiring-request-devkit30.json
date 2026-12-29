@@ -1,0 +1,53 @@
+{
+  "devices": [
+    {
+      "instance_key": "air_bme280_compatible#1",
+      "recipe_id": "air_bme280_compatible",
+      "recipe_version": 1,
+      "match_provenance": {
+        "match_method": "auto_detected"
+      },
+      "operational_settings": {
+        "interval_seconds": 30
+      }
+    },
+    {
+      "instance_key": "ec_budget_tds_analog_compatible#1",
+      "recipe_id": "ec_budget_tds_analog_compatible",
+      "recipe_version": 1,
+      "match_provenance": {
+        "match_method": "visual_match",
+        "visual_profile": "small_analog_conductivity_board"
+      },
+      "operational_settings": {
+        "interval_seconds": 30
+      }
+    },
+    {
+      "instance_key": "soil_capacitive_v12_compatible#1",
+      "recipe_id": "soil_capacitive_v12_compatible",
+      "recipe_version": 1,
+      "match_provenance": {
+        "match_method": "visual_match",
+        "visual_profile": "capacitive_soil_pcb_v12"
+      },
+      "operational_settings": {
+        "interval_seconds": 30
+      }
+    },
+    {
+      "instance_key": "water_temp_ds18b20_3wire#1",
+      "recipe_id": "water_temp_ds18b20_3wire",
+      "recipe_version": 1,
+      "match_provenance": {
+        "match_method": "visual_match",
+        "visual_profile": "stainless_probe_3wire"
+      },
+      "operational_settings": {
+        "interval_seconds": 30
+      }
+    }
+  ],
+  "power_policy": "wired",
+  "preserve_existing": true
+}

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nodegarden-nodesim"
+version = "0.1.0"
+description = "MQTT node simulator for NodeGarden"
+license = "AGPL-3.0-only"
+requires-python = ">=3.11"
+dependencies = ["paho-mqtt>=1.6,<3"]
+
+[project.urls]
+Homepage = "https://nodegarden.org"
+Repository = "https://github.com/nodegarden-org/NodeGarden"
+
+[project.scripts]
+nodesim = "nodesim.cli:main"
+nodesim-control = "nodesim.control:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nodesim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["e2e: requires a running NodeGarden hub stack"]

@@ -1,0 +1,8 @@
+[data-ngds] .example-mode { display: grid; gap: var(--space-xs); }
+[data-ngds] .example-mode > p { margin: 0; }
+[data-ngds] .example-return {
+  display: grid;
+  gap: var(--space-md);
+  margin: auto;
+  max-width: 36rem;
+}

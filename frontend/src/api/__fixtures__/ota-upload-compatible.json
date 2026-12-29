@@ -1,0 +1,31 @@
+{
+  "artifact_url": "/api/ota/artifacts/a20a1ef778eeac0aabab9b61a5323d5b7a4ddf566f43fda17e73f732eec1b49d.bin",
+  "build_hash": "fe1b2c3",
+  "file_size": 5600,
+  "nodes_outdated": 1,
+  "ota_v1": {
+    "compatible": true,
+    "identity": {
+      "build_hash": "fe1b2c3",
+      "dv": 1,
+      "jr": [
+        1
+      ],
+      "jw": [
+        1
+      ],
+      "ota": [
+        1
+      ],
+      "session": [
+        1
+      ],
+      "target": "esp32",
+      "version": "0.5.0-qual.1"
+    },
+    "reason_code": null
+  },
+  "previous_version": null,
+  "sha256": "a20a1ef778eeac0aabab9b61a5323d5b7a4ddf566f43fda17e73f732eec1b49d",
+  "version": "0.5.0-qual.1"
+}

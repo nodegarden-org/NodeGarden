@@ -1,0 +1,495 @@
+{
+  "board_profile_id": "bp_devkit30",
+  "profile_key": "esp32_devkit_30pin",
+  "display_name": "ESP32 DevKit 30-pin",
+  "reference_layout": "DOIT ESP32 DEVKIT V1 (30-pin)",
+  "has_camera": false,
+  "i2c_sda_pin": 21,
+  "i2c_scl_pin": 22,
+  "deep_sleep_current_ua": 10,
+  "pin_map": {
+    "1": {
+      "gpio": 1,
+      "label": "TX0",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [
+        {
+          "code": "uart0_console",
+          "severity": "standard_exclusion",
+          "reason": "UART0 \u2014 the USB serial console used for flashing and logs",
+          "condition": null
+        }
+      ],
+      "types": []
+    },
+    "2": {
+      "gpio": 2,
+      "label": "D2",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH2",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": true,
+      "note": "Drives the on-board blue LED on most DOIT V1 boards",
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "3": {
+      "gpio": 3,
+      "label": "RX0",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [
+        {
+          "code": "uart0_console",
+          "severity": "standard_exclusion",
+          "reason": "UART0 \u2014 the USB serial console used for flashing and logs",
+          "condition": null
+        }
+      ],
+      "types": []
+    },
+    "4": {
+      "gpio": 4,
+      "label": "D4",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH0",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "5": {
+      "gpio": 5,
+      "label": "D5",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": true,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "12": {
+      "gpio": 12,
+      "label": "D12",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH5",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": true,
+      "note": null,
+      "restrictions": [
+        {
+          "code": "strapping_pin",
+          "severity": "standard_exclusion",
+          "reason": "Sampled at reset to select flash voltage; an attached sensor can stop the board booting",
+          "condition": null
+        }
+      ],
+      "types": []
+    },
+    "13": {
+      "gpio": 13,
+      "label": "D13",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH4",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "14": {
+      "gpio": 14,
+      "label": "D14",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH6",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "15": {
+      "gpio": 15,
+      "label": "D15",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH3",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": true,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "16": {
+      "gpio": 16,
+      "label": "RX2",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "17": {
+      "gpio": 17,
+      "label": "TX2",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "18": {
+      "gpio": 18,
+      "label": "D18",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "19": {
+      "gpio": 19,
+      "label": "D19",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "21": {
+      "gpio": 21,
+      "label": "D21",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [
+        {
+          "code": "i2c_bus",
+          "severity": "standard_exclusion",
+          "reason": "Reserved for the board's shared I2C bus (SDA)",
+          "condition": null
+        }
+      ],
+      "types": []
+    },
+    "22": {
+      "gpio": 22,
+      "label": "D22",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [
+        {
+          "code": "i2c_bus",
+          "severity": "standard_exclusion",
+          "reason": "Reserved for the board's shared I2C bus (SCL)",
+          "condition": null
+        }
+      ],
+      "types": []
+    },
+    "23": {
+      "gpio": 23,
+      "label": "D23",
+      "adc": null,
+      "adc_channel": null,
+      "analog_in": false,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "25": {
+      "gpio": 25,
+      "label": "D25",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH8",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "26": {
+      "gpio": 26,
+      "label": "D26",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH9",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "27": {
+      "gpio": 27,
+      "label": "D27",
+      "adc": "adc2",
+      "adc_channel": "ADC2_CH7",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital"
+      ]
+    },
+    "32": {
+      "gpio": 32,
+      "label": "D32",
+      "adc": "adc1",
+      "adc_channel": "ADC1_CH4",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital",
+        "analog"
+      ]
+    },
+    "33": {
+      "gpio": 33,
+      "label": "D33",
+      "adc": "adc1",
+      "adc_channel": "ADC1_CH5",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": true,
+      "internal_pull": true,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "digital",
+        "analog"
+      ]
+    },
+    "34": {
+      "gpio": 34,
+      "label": "D34",
+      "adc": "adc1",
+      "adc_channel": "ADC1_CH6",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": false,
+      "internal_pull": false,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "analog_input_only"
+      ]
+    },
+    "35": {
+      "gpio": 35,
+      "label": "D35",
+      "adc": "adc1",
+      "adc_channel": "ADC1_CH7",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": false,
+      "internal_pull": false,
+      "strapping": false,
+      "note": null,
+      "restrictions": [],
+      "types": [
+        "analog_input_only"
+      ]
+    },
+    "36": {
+      "gpio": 36,
+      "label": "VP",
+      "adc": "adc1",
+      "adc_channel": "ADC1_CH0",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": false,
+      "internal_pull": false,
+      "strapping": false,
+      "note": "SENSOR_VP/VN: briefly pulled low when RTC/ADC peripherals power on (~80 ns). Fine for slow probes, but prefer D34/D35 when free.",
+      "restrictions": [],
+      "types": [
+        "analog_input_only"
+      ]
+    },
+    "39": {
+      "gpio": 39,
+      "label": "VN",
+      "adc": "adc1",
+      "adc_channel": "ADC1_CH3",
+      "analog_in": true,
+      "digital_in": true,
+      "digital_out": false,
+      "internal_pull": false,
+      "strapping": false,
+      "note": "SENSOR_VP/VN: briefly pulled low when RTC/ADC peripherals power on (~80 ns). Fine for slow probes, but prefer D34/D35 when free.",
+      "restrictions": [],
+      "types": [
+        "analog_input_only"
+      ]
+    }
+  },
+  "power_rails": [
+    {
+      "rail": "3v3",
+      "labels": [
+        "3V3"
+      ],
+      "nominal_v": 3.3,
+      "pin_count": 1
+    },
+    {
+      "rail": "5v",
+      "labels": [
+        "VIN"
+      ],
+      "nominal_v": 5.0,
+      "pin_count": 1,
+      "note": "USB input rail; some DOIT V1 clones silkscreen this as 5V"
+    },
+    {
+      "rail": "gnd",
+      "labels": [
+        "GND"
+      ],
+      "nominal_v": 0.0,
+      "pin_count": 2,
+      "note": "One per header; electrically identical, use whichever is nearer"
+    }
+  ],
+  "preferred_resources": {
+    "analog": [
+      34,
+      35,
+      32,
+      33,
+      36,
+      39
+    ],
+    "onewire": [
+      4
+    ],
+    "digital": [
+      13,
+      14,
+      15
+    ]
+  },
+  "standard_planning": {
+    "enabled": true,
+    "reason": null,
+    "note": null
+  },
+  "power_defaults": {
+    "battery_adc_pin": null,
+    "battery_voltage_divider": null,
+    "usb_detect_pin": null
+  }
+}

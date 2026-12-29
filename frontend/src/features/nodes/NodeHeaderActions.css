@@ -1,0 +1,51 @@
+.nha-root { position: relative; display: flex; align-items: center; gap: var(--space-xs); }
+.nha-menu-wrap { position: relative; }
+.nha-menu-trigger, .nha-icon-button { display: inline-grid; place-items: center; width: var(--touch-target-min); height: var(--touch-target-min); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); cursor: pointer; }
+.nha-menu-trigger:hover, .nha-menu-trigger--open, .nha-icon-button:hover { border-color: var(--border-strong); background: var(--bg-surface-soft); color: var(--text-primary); }
+.nha-menu { position: absolute; top: calc(100% + var(--space-xs)); right: 0; z-index: 500; min-width: 210px; padding: var(--space-xs); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); box-shadow: var(--elevation-lg); }
+.nha-menu button { display: flex; align-items: flex-start; gap: var(--space-xs); width: 100%; min-height: var(--touch-target-min); padding: var(--space-xs) var(--space-sm); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); cursor: pointer; font-weight: 650; text-align: left; }
+.nha-menu button > span { display: grid; gap: var(--space-2xs); }
+.nha-menu button strong { font: inherit; }
+.nha-menu button small { max-width: 230px; color: var(--text-muted); font-size: 11px; font-weight: 500; line-height: 1.4; }
+.nha-menu button:hover { background: var(--bg-surface-soft); }
+.nha-menu button[aria-disabled="true"] { cursor: not-allowed; color: var(--text-muted); }
+.nha-menu .nha-danger { color: var(--status-danger); }
+.nha-menu-separator { height: 1px; margin: var(--space-2xs) 0; background: var(--border-subtle); }
+.nha-rename { display: flex; align-items: center; gap: var(--space-2xs); }
+.nha-rename label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.nha-rename input, .nha-field select { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-app); color: var(--text-primary); padding: 10px 12px; }
+.nha-rename input { width: min(230px, 28vw); }
+.nha-confirm { color: var(--brand-garden-on-surface); }
+.nha-toast, .nha-error { position: fixed; right: var(--space-lg); bottom: var(--space-lg); z-index: 120; display: flex; align-items: center; gap: var(--space-xs); max-width: 380px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--status-ok) 35%, var(--border-subtle)); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--elevation-lg); }
+.nha-error { border-color: color-mix(in srgb, var(--status-danger) 42%, var(--border-subtle)); }
+.nha-scrim { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--space-lg); background: color-mix(in srgb, var(--brand-node) 55%, transparent); }
+.nha-dialog { width: min(560px, 100%); overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); box-shadow: var(--elevation-lg); }
+.nha-dialog--narrow { width: min(500px, 100%); }
+.nha-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg); border-bottom: 1px solid var(--border-subtle); }
+.nha-dialog-head h2 { margin: 0; color: var(--text-primary); font-size: 20px; line-height: 1.3; }
+.nha-dialog-head p { margin: var(--space-2xs) 0 0; color: var(--text-secondary); font-size: 13px; }
+.nha-dialog-body { display: grid; gap: var(--space-md); padding: var(--space-lg); }
+.nha-field { display: grid; gap: 7px; }
+.nha-field > span { color: var(--text-primary); font-size: 13px; font-weight: 700; }
+.nha-field em { color: var(--text-muted); font-size: 12px; font-style: normal; font-weight: 500; }
+.nha-field select { width: 100%; }
+.nha-field small { color: var(--text-secondary); line-height: 1.45; }
+.nha-info, .nha-consequence, .nha-note { display: flex; align-items: flex-start; gap: var(--space-xs); padding: var(--space-sm); border-radius: var(--radius-md); color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+.nha-info { background: var(--bg-surface-soft); }
+.nha-consequence { border: 1px solid color-mix(in srgb, var(--status-warning) 30%, var(--border-subtle)); background: color-mix(in srgb, var(--status-warning) 9%, var(--bg-surface)); color: var(--text-primary); }
+.nha-info svg, .nha-consequence svg, .nha-note svg { flex: 0 0 auto; margin-top: 2px; }
+.nha-note { padding: 0; }
+.nha-dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--border-subtle); background: var(--bg-surface-soft); }
+.nha-remove-consequences { display: grid; gap: var(--space-md); list-style: none; }
+.nha-remove-consequences li { display: grid; gap: var(--space-2xs); padding-left: var(--space-md); border-left: 3px solid var(--status-danger); }
+.nha-remove-consequences strong { color: var(--text-primary); }
+.nha-remove-consequences span { color: var(--text-secondary); }
+/* The irreversible consequence reads first and loudest. Same danger token as
+   the confirm button, tinted against the surface so both themes follow. */
+.nha-remove-consequences li.nha-remove-consequence--danger { padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md); border-left-width: 4px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--status-danger) 10%, var(--bg-surface)); }
+.nha-remove-consequences li.nha-remove-consequence--danger strong { color: var(--status-danger); }
+.nha-dialog-foot .ng-btn,
+.nha-remove-button { min-height: var(--touch-target-min); }
+.nha-remove-button { display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border: 1px solid var(--status-danger); border-radius: var(--radius-md); background: var(--status-danger); color: var(--text-inverse); cursor: pointer; font-weight: 750; }
+.nha-remove-button:disabled { cursor: not-allowed; opacity: .55; }
+@media (max-width: 720px) { .nha-root { flex-wrap: wrap; } .nha-rename { order: 2; width: 100%; } .nha-rename input { flex: 1; width: auto; min-width: 0; } .nha-scrim { padding: var(--space-sm); } .nha-dialog-head, .nha-dialog-body { padding: var(--space-md); } }

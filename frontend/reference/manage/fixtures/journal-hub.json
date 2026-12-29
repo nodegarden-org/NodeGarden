@@ -1,0 +1,1492 @@
+{
+  "instant": "2026-12-16T22:55:00Z",
+  "first": {
+    "state": {
+      "timezone": "Europe/Berlin",
+      "today": "2026-12-16",
+      "has_any_items": false,
+      "sources": {
+        "manual": "available",
+        "alerts": "available"
+      }
+    },
+    "windows": {
+      "2026-11": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-10-26",
+          "date_to": "2026-12-06"
+        },
+        "items": [],
+        "counts_by_date": {},
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      },
+      "2026-12": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-11-30",
+          "date_to": "2027-01-10"
+        },
+        "items": [],
+        "counts_by_date": {},
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      },
+      "2027-01": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-12-28",
+          "date_to": "2027-02-07"
+        },
+        "items": [],
+        "counts_by_date": {},
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      }
+    },
+    "options": {
+      "2026-11": {
+        "gardens": [],
+        "systems": [],
+        "nodes": [],
+        "subtypes": [],
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      },
+      "2026-12": {
+        "gardens": [],
+        "systems": [],
+        "nodes": [],
+        "subtypes": [],
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      },
+      "2027-01": {
+        "gardens": [],
+        "systems": [],
+        "nodes": [],
+        "subtypes": [],
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      }
+    }
+  },
+  "history": {
+    "state": {
+      "timezone": "Europe/Berlin",
+      "today": "2026-12-16",
+      "has_any_items": true,
+      "sources": {
+        "manual": "available",
+        "alerts": "available"
+      }
+    },
+    "windows": {
+      "2026-11": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-10-26",
+          "date_to": "2026-12-06"
+        },
+        "items": [
+          {
+            "item_id": "je_0000000000000001",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "planting",
+            "title": "Planted strawberries",
+            "body_preview": "Six young plants in the top pockets.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-11-17",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Trial Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000002",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "note",
+            "title": "Moved the seedlings",
+            "body_preview": "Transferred the last tray to the tower.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-04",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Trial Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": {
+                "entity_type": "node",
+                "entity_id": "retired",
+                "snapshot_name": "Propagation Node",
+                "current_name": null,
+                "availability": "deleted"
+              },
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          }
+        ],
+        "counts_by_date": {
+          "2026-11-17": 1,
+          "2026-12-04": 1
+        },
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      },
+      "2026-12": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-11-30",
+          "date_to": "2027-01-10"
+        },
+        "items": [
+          {
+            "item_id": "je_0000000000000002",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "note",
+            "title": "Moved the seedlings",
+            "body_preview": "Transferred the last tray to the tower.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-04",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Trial Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": {
+                "entity_type": "node",
+                "entity_id": "retired",
+                "snapshot_name": "Propagation Node",
+                "current_name": null,
+                "availability": "deleted"
+              },
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000003",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "care",
+            "title": "Watered the beds",
+            "body_preview": "Watered after sunset.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-08",
+              "effective_at": "2026-12-08T17:40+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "backyard",
+                "snapshot_name": "Backyard Garden",
+                "current_name": "Backyard Garden",
+                "availability": "available"
+              },
+              "system": null,
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000004",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "observation",
+            "title": "First flower buds",
+            "body_preview": "Two small buds near the top.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": "2026-12-13T08:05+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000005",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "care",
+            "title": "Checked the roots",
+            "body_preview": "White tips on the new roots.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": "2026-12-13T08:40+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "alert:ph-13",
+            "item_type": "alert",
+            "category": "alert",
+            "subtype": "alert_episode",
+            "title": "Previous pH limit",
+            "body_preview": null,
+            "revision": null,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": "2026-12-13T10:25:00+01:00",
+              "end_at": "2026-12-13T11:42:00+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-13T09:25:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": null,
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": null,
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": {
+                "entity_type": "node",
+                "entity_id": "90723C",
+                "snapshot_name": "Reservoir Node",
+                "current_name": "Reservoir Node",
+                "availability": "available"
+              },
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "alert_episode": {
+              "alert_event_id": "ph-13",
+              "alert_rule_id": null,
+              "rule_name": "pH A upper limit",
+              "measurement_id": "ph_a",
+              "severity": "warning",
+              "trigger_value": null,
+              "threshold_context": null,
+              "lifecycle_status": "resolved",
+              "resolution_source": "auto",
+              "closure_reason": "rule_disabled",
+              "triggered_at": "2026-12-13T09:25:00Z",
+              "last_triggered_at": "2026-12-13T09:25:00Z",
+              "resolved_at": "2026-12-13T10:42:00Z"
+            },
+            "allowed_actions": [
+              "open"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000006",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "note",
+            "title": "Winter light",
+            "body_preview": "The terrace gets the most sun before noon.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": null,
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000007",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "expectation",
+            "title": "First buds expected",
+            "body_preview": "Look for buds near the crown.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000008",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "nutrient_change",
+            "title": "Nutrient change",
+            "body_preview": "Replaced the reservoir solution.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-16",
+              "effective_at": "2026-12-16T09:10+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "alert:ph-16",
+            "item_type": "alert",
+            "category": "alert",
+            "subtype": "alert_episode",
+            "title": "pH above limit",
+            "body_preview": null,
+            "revision": null,
+            "time": {
+              "effective_date": "2026-12-16",
+              "effective_at": "2026-12-16T10:25:00+01:00",
+              "end_at": "2026-12-16T11:42:00+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T09:25:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": null,
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": null,
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": {
+                "entity_type": "node",
+                "entity_id": "90723C",
+                "snapshot_name": "Reservoir Node",
+                "current_name": "Reservoir Node",
+                "availability": "available"
+              },
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "alert_episode": {
+              "alert_event_id": "ph-16",
+              "alert_rule_id": null,
+              "rule_name": "pH A upper limit",
+              "measurement_id": "ph_a",
+              "severity": "warning",
+              "trigger_value": null,
+              "threshold_context": null,
+              "lifecycle_status": "resolved",
+              "resolution_source": "auto",
+              "closure_reason": "measurement_recovered",
+              "triggered_at": "2026-12-16T09:25:00Z",
+              "last_triggered_at": "2026-12-16T09:25:00Z",
+              "resolved_at": "2026-12-16T10:42:00Z"
+            },
+            "allowed_actions": [
+              "open"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000009",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "expectation",
+            "title": "First flowers",
+            "body_preview": "The first buds should open this weekend.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-19",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_000000000000000a",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "expectation",
+            "title": "First fruit",
+            "body_preview": "Look for tiny green berries.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-24",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          }
+        ],
+        "counts_by_date": {
+          "2026-12-04": 1,
+          "2026-12-08": 1,
+          "2026-12-13": 5,
+          "2026-12-16": 2,
+          "2026-12-19": 1,
+          "2026-12-24": 1
+        },
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      },
+      "2027-01": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-12-28",
+          "date_to": "2027-02-07"
+        },
+        "items": [],
+        "counts_by_date": {},
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      }
+    },
+    "options": {
+      "2026-11": {
+        "gardens": [
+          {
+            "entity_id": "terrace",
+            "snapshot_name": "Terrace Garden",
+            "current_name": "Terrace Garden",
+            "availability": "available"
+          }
+        ],
+        "systems": [
+          {
+            "entity_id": "strawberry-tower",
+            "snapshot_name": "Trial Tower",
+            "current_name": "Strawberry Tower",
+            "availability": "available"
+          }
+        ],
+        "nodes": [
+          {
+            "entity_id": "retired",
+            "snapshot_name": "Propagation Node",
+            "current_name": null,
+            "availability": "deleted"
+          }
+        ],
+        "subtypes": [
+          "note",
+          "planting"
+        ],
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      },
+      "2026-12": {
+        "gardens": [
+          {
+            "entity_id": "backyard",
+            "snapshot_name": "Backyard Garden",
+            "current_name": "Backyard Garden",
+            "availability": "available"
+          },
+          {
+            "entity_id": "terrace",
+            "snapshot_name": "Terrace Garden",
+            "current_name": "Terrace Garden",
+            "availability": "available"
+          }
+        ],
+        "systems": [
+          {
+            "entity_id": "strawberry-tower",
+            "snapshot_name": "Strawberry Tower",
+            "current_name": "Strawberry Tower",
+            "availability": "available"
+          }
+        ],
+        "nodes": [
+          {
+            "entity_id": "retired",
+            "snapshot_name": "Propagation Node",
+            "current_name": null,
+            "availability": "deleted"
+          },
+          {
+            "entity_id": "90723C",
+            "snapshot_name": "Reservoir Node",
+            "current_name": "Reservoir Node",
+            "availability": "available"
+          }
+        ],
+        "subtypes": [
+          "care",
+          "expectation",
+          "note",
+          "nutrient_change",
+          "observation"
+        ],
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      },
+      "2027-01": {
+        "gardens": [],
+        "systems": [],
+        "nodes": [],
+        "subtypes": [],
+        "sources": {
+          "manual": "available",
+          "alerts": "available"
+        }
+      }
+    }
+  },
+  "partial": {
+    "state": {
+      "timezone": "Europe/Berlin",
+      "today": "2026-12-16",
+      "has_any_items": true,
+      "sources": {
+        "manual": "available",
+        "alerts": "unavailable"
+      }
+    },
+    "windows": {
+      "2026-11": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-10-26",
+          "date_to": "2026-12-06"
+        },
+        "items": [
+          {
+            "item_id": "je_0000000000000001",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "planting",
+            "title": "Planted strawberries",
+            "body_preview": "Six young plants in the top pockets.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-11-17",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Trial Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000002",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "note",
+            "title": "Moved the seedlings",
+            "body_preview": "Transferred the last tray to the tower.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-04",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Trial Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": {
+                "entity_type": "node",
+                "entity_id": "retired",
+                "snapshot_name": "Propagation Node",
+                "current_name": null,
+                "availability": "deleted"
+              },
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          }
+        ],
+        "counts_by_date": {
+          "2026-11-17": 1,
+          "2026-12-04": 1
+        },
+        "sources": {
+          "manual": "available",
+          "alerts": "unavailable"
+        }
+      },
+      "2026-12": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-11-30",
+          "date_to": "2027-01-10"
+        },
+        "items": [
+          {
+            "item_id": "je_0000000000000002",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "note",
+            "title": "Moved the seedlings",
+            "body_preview": "Transferred the last tray to the tower.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-04",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Trial Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": {
+                "entity_type": "node",
+                "entity_id": "retired",
+                "snapshot_name": "Propagation Node",
+                "current_name": null,
+                "availability": "deleted"
+              },
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000003",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "care",
+            "title": "Watered the beds",
+            "body_preview": "Watered after sunset.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-08",
+              "effective_at": "2026-12-08T17:40+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "backyard",
+                "snapshot_name": "Backyard Garden",
+                "current_name": "Backyard Garden",
+                "availability": "available"
+              },
+              "system": null,
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000004",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "observation",
+            "title": "First flower buds",
+            "body_preview": "Two small buds near the top.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": "2026-12-13T08:05+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000005",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "care",
+            "title": "Checked the roots",
+            "body_preview": "White tips on the new roots.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": "2026-12-13T08:40+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000006",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "note",
+            "title": "Winter light",
+            "body_preview": "The terrace gets the most sun before noon.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": null,
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000007",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "expectation",
+            "title": "First buds expected",
+            "body_preview": "Look for buds near the crown.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-13",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000008",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "nutrient_change",
+            "title": "Nutrient change",
+            "body_preview": "Replaced the reservoir solution.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-16",
+              "effective_at": "2026-12-16T09:10+01:00",
+              "precision": "datetime",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_0000000000000009",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "expectation",
+            "title": "First flowers",
+            "body_preview": "The first buds should open this weekend.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-19",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          },
+          {
+            "item_id": "je_000000000000000a",
+            "item_type": "entry",
+            "category": "activity",
+            "subtype": "expectation",
+            "title": "First fruit",
+            "body_preview": "Look for tiny green berries.",
+            "revision": 1,
+            "time": {
+              "effective_date": "2026-12-24",
+              "effective_at": null,
+              "precision": "date",
+              "recorded_at": "2026-12-16T22:55:00Z",
+              "timezone": "Europe/Berlin"
+            },
+            "context": {
+              "garden": {
+                "entity_type": "garden",
+                "entity_id": "terrace",
+                "snapshot_name": "Terrace Garden",
+                "current_name": "Terrace Garden",
+                "availability": "available"
+              },
+              "system": {
+                "entity_type": "system",
+                "entity_id": "strawberry-tower",
+                "snapshot_name": "Strawberry Tower",
+                "current_name": "Strawberry Tower",
+                "availability": "available"
+              },
+              "node": null,
+              "related": []
+            },
+            "grow": null,
+            "media": [],
+            "allowed_actions": [
+              "open",
+              "edit",
+              "delete"
+            ]
+          }
+        ],
+        "counts_by_date": {
+          "2026-12-04": 1,
+          "2026-12-08": 1,
+          "2026-12-13": 4,
+          "2026-12-16": 1,
+          "2026-12-19": 1,
+          "2026-12-24": 1
+        },
+        "sources": {
+          "manual": "available",
+          "alerts": "unavailable"
+        }
+      },
+      "2027-01": {
+        "timezone": "Europe/Berlin",
+        "range": {
+          "date_from": "2026-12-28",
+          "date_to": "2027-02-07"
+        },
+        "items": [],
+        "counts_by_date": {},
+        "sources": {
+          "manual": "available",
+          "alerts": "unavailable"
+        }
+      }
+    },
+    "options": {
+      "2026-11": {
+        "gardens": [
+          {
+            "entity_id": "terrace",
+            "snapshot_name": "Terrace Garden",
+            "current_name": "Terrace Garden",
+            "availability": "available"
+          }
+        ],
+        "systems": [
+          {
+            "entity_id": "strawberry-tower",
+            "snapshot_name": "Trial Tower",
+            "current_name": "Strawberry Tower",
+            "availability": "available"
+          }
+        ],
+        "nodes": [
+          {
+            "entity_id": "retired",
+            "snapshot_name": "Propagation Node",
+            "current_name": null,
+            "availability": "deleted"
+          }
+        ],
+        "subtypes": [
+          "note",
+          "planting"
+        ],
+        "sources": {
+          "manual": "available",
+          "alerts": "unavailable"
+        }
+      },
+      "2026-12": {
+        "gardens": [
+          {
+            "entity_id": "backyard",
+            "snapshot_name": "Backyard Garden",
+            "current_name": "Backyard Garden",
+            "availability": "available"
+          },
+          {
+            "entity_id": "terrace",
+            "snapshot_name": "Terrace Garden",
+            "current_name": "Terrace Garden",
+            "availability": "available"
+          }
+        ],
+        "systems": [
+          {
+            "entity_id": "strawberry-tower",
+            "snapshot_name": "Strawberry Tower",
+            "current_name": "Strawberry Tower",
+            "availability": "available"
+          }
+        ],
+        "nodes": [
+          {
+            "entity_id": "retired",
+            "snapshot_name": "Propagation Node",
+            "current_name": null,
+            "availability": "deleted"
+          }
+        ],
+        "subtypes": [
+          "care",
+          "expectation",
+          "note",
+          "nutrient_change",
+          "observation"
+        ],
+        "sources": {
+          "manual": "available",
+          "alerts": "unavailable"
+        }
+      },
+      "2027-01": {
+        "gardens": [],
+        "systems": [],
+        "nodes": [],
+        "subtypes": [],
+        "sources": {
+          "manual": "available",
+          "alerts": "unavailable"
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "filters": {
+        "event_type": "manual"
+      },
+      "ids": [
+        "je_0000000000000002",
+        "je_0000000000000003",
+        "je_0000000000000004",
+        "je_0000000000000005",
+        "je_0000000000000006",
+        "je_0000000000000007",
+        "je_0000000000000008",
+        "je_0000000000000009",
+        "je_000000000000000a"
+      ]
+    },
+    {
+      "filters": {
+        "event_type": "alerts"
+      },
+      "ids": [
+        "alert:ph-13",
+        "alert:ph-16"
+      ]
+    },
+    {
+      "filters": {
+        "subtype": "expectation"
+      },
+      "ids": [
+        "je_0000000000000007",
+        "je_0000000000000009",
+        "je_000000000000000a"
+      ]
+    },
+    {
+      "filters": {
+        "node_id": "retired"
+      },
+      "ids": [
+        "je_0000000000000002"
+      ]
+    },
+    {
+      "filters": {
+        "system_id": "strawberry-tower"
+      },
+      "ids": [
+        "je_0000000000000002",
+        "je_0000000000000004",
+        "je_0000000000000005",
+        "alert:ph-13",
+        "je_0000000000000007",
+        "je_0000000000000008",
+        "alert:ph-16",
+        "je_0000000000000009",
+        "je_000000000000000a"
+      ]
+    },
+    {
+      "filters": {
+        "garden_id": "backyard"
+      },
+      "ids": [
+        "je_0000000000000003"
+      ]
+    }
+  ]
+}

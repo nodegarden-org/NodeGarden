@@ -1,0 +1,64 @@
+{
+  "broker": {"host": "127.0.0.1", "port": 1883},
+  "seed": 42,
+  "nodes": [
+    {
+      "node_id": "a10b11",
+      "garden": "Greenhouse",
+      "system": "NFT North",
+      "board_profile": "esp32-devkit-v1",
+      "power_policy": "wired",
+      "devices": {
+        "water_temp_1": {"type": "ds18b20", "pin": 4},
+        "bme280_1": {"type": "bme280", "bus": "i2c"}
+      },
+      "intervals": {"water_temp_1": 10, "bme280_1": 15}
+    },
+    {
+      "node_id": "a10b12",
+      "garden": "Greenhouse",
+      "system": "NFT South",
+      "board_profile": "esp32-devkit-v1",
+      "power_policy": "battery",
+      "power_io": {"battery_adc_pin": 36, "battery_voltage_divider": 2.0},
+      "battery_curve": [[4.2, 100], [3.7, 50], [3.2, 0]],
+      "devices": {
+        "soil_moisture_1": {
+          "type": "analog_soil",
+          "pin": 35,
+          "params": {"v_min": 900, "v_max": 3200, "out_min": 100, "out_max": 0, "unit": "%"}
+        }
+      },
+      "intervals": {"soil_moisture_1": 300},
+      "values": {"soil_moisture_1": {"start": 64}}
+    },
+    {
+      "node_id": "a10b13",
+      "garden": "Propagation",
+      "system": "Reservoir",
+      "board_profile": "esp32-devkit-v1",
+      "power_policy": "wired",
+      "devices": {
+        "ph_1": {"type": "analog_ph", "pin": 35},
+        "ec_1": {"type": "analog_ec", "pin": 32}
+      },
+      "intervals": {"ph_1": 10, "ec_1": 10},
+      "values": {"ph_1": {"start": 6.15}, "ec_1": {"start": 1.7}}
+    },
+    {
+      "node_id": "a10b14",
+      "garden": "Propagation",
+      "system": "Seedling Rack",
+      "board_profile": "esp32-devkit-v1",
+      "power_policy": "backup",
+      "power_io": {"battery_adc_pin": 36, "battery_voltage_divider": 2.0, "usb_detect_pin": 33},
+      "battery_curve": [[4.2, 100], [3.7, 50], [3.2, 0]],
+      "devices": {
+        "rack_air_1": {"type": "bme280", "bus": "i2c"},
+        "float_1": {"type": "float_switch", "pin": 4}
+      },
+      "intervals": {"rack_air_1": 300, "float_1": 300}
+    }
+  ]
+}
+
