@@ -24,8 +24,10 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import io
 import json
 import subprocess
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -66,6 +68,30 @@ def _generate(state: str, **kwargs) -> dict:
         kwargs.get("tag"),
         kwargs.get("released_at"),
     )
+
+
+@pytest.mark.parametrize("kind", ["missing", "duplicate", "symlink", "hardlink", "corrupt"])
+def test_bundle_requires_one_regular_manifest(tmp_path, kind):
+    bundle = tmp_path / "bundle.tar.gz"
+    raw = b'{"product": "NodeGarden"}\n'
+    target = f"nodegarden-{VERSION}/RELEASE.json"
+    with tarfile.open(bundle, "w:gz") as archive:
+        other = tarfile.TarInfo("other.json")
+        other.size = len(raw)
+        archive.addfile(other, io.BytesIO(raw))
+        if kind == "duplicate":
+            for _ in range(2):
+                entry = tarfile.TarInfo(target)
+                entry.size = len(raw)
+                archive.addfile(entry, io.BytesIO(raw))
+        if kind in ("symlink", "hardlink"):
+            entry = tarfile.TarInfo(target)
+            entry.type = tarfile.SYMTYPE if kind == "symlink" else tarfile.LNKTYPE
+            entry.linkname = other.name
+            archive.addfile(entry)
+    if kind == "corrupt":
+        bundle.write_bytes(b"unreadable")
+    assert validator.check_bundle(bundle, VERSION, raw)
 
 
 # ── The version contract ───────────────────────────────────────
@@ -208,6 +234,27 @@ def test_a_published_manifest_with_everything_is_accepted(clean_tree):
     assert manifest["state"] == "published"
     assert manifest["git_tag"] == f"v{VERSION}"
     assert validator.validate(manifest, "published") == []
+
+
+@pytest.mark.parametrize("identical", [True, False])
+def test_published_bundle_preserves_exact_manifest_bytes(clean_tree, tmp_path, identical):
+    both = {name: _digests(**BOTH_PLATFORMS) for name in ("hub", "frontend")}
+    manifest = _generate("published", images=both, tag=f"v{VERSION}")
+    path = tmp_path / "RELEASE.json"
+    path.write_bytes(json.dumps(manifest).encode() + b"\n")
+    bundle = tmp_path / "bundle.tar.gz"
+    raw = path.read_bytes() if identical else path.read_bytes().rstrip()
+    with tarfile.open(bundle, "w:gz") as archive:
+        entry = tarfile.TarInfo(f"nodegarden-{VERSION}/RELEASE.json")
+        entry.size = len(raw)
+        archive.addfile(entry, io.BytesIO(raw))
+    result = subprocess.run(
+        ["python3", str(RELEASE_DIR / "validate-release-manifest.py"),
+         "--state", "published", "--manifest", str(path), "--bundle", str(bundle)],
+        capture_output=True, text=True, timeout=15)
+    assert (result.returncode == 0) == identical, result.stderr
+    if not identical:
+        assert "bundled RELEASE.json differs from dist/RELEASE.json" in result.stderr
 
 
 def test_manifest_records_the_canonical_identity():
