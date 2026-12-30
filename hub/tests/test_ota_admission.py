@@ -956,7 +956,7 @@ def test_migration_020_upgrades_a_populated_019_database(tmp_path, monkeypatch):
     monkeypatch.setattr(migrate, "_discover_migrations", discover)
     migrate.run_migrations(str(tmp_path / "ota.db"))
     assert snapshot() == before
-    assert conn.execute("SELECT max(version) FROM schema_version").fetchone()[0] == 26
+    assert conn.execute("SELECT max(version) FROM schema_version").fetchone()[0] == 27
     assert list(conn.execute("PRAGMA foreign_key_check")) == []
     assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     assert count(db, "ota_reanchors") == 0

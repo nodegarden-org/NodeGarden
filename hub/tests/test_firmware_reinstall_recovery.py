@@ -348,6 +348,107 @@ def test_reboot_while_waiting_for_setup_cannot_reopen_it_later(db, monkeypatch):
     ).fetchone()[0] == 1
 
 
+@pytest.mark.parametrize("separate_registration", [False, True])
+@pytest.mark.parametrize("remove", [False, True])
+def test_intermediate_discovery_survives_restart_and_registration_changes(
+        db, monkeypatch, separate_registration, remove):
+    def announce(database, boot, ws=None):
+        monkeypatch.setitem(HARDWARE_INFO, "discovery_id", boot)
+        _reflash_announcement(database, ws)
+
+    def forget():
+        delete_node(NODE, SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace())), db)
+
+    announce(db, BOOT_A)
+    announce(db, BOOT_B)
+    if separate_registration:
+        forget()
+    boot_c = "c0de1234abcd4321"
+    announce(db, boot_c)
+    if remove:
+        forget()
+    else:
+        _provisioned_node(db)
+
+    conn = db.get_connection()
+    path = conn.execute("PRAGMA database_list").fetchone()["file"]
+    before = conn.execute("SELECT registration_generation FROM nodes").fetchone()[0]
+    assert list_discovered(db)["items"] == []
+    db.close()
+
+    restarted = SQLiteManager(path)
+    try:
+        conn = restarted.get_connection()
+        ws = RecordingWS()
+        for boot in (BOOT_B, BOOT_A, boot_c):
+            announce(restarted, boot, ws)
+        assert conn.execute("SELECT registration_generation FROM nodes").fetchone()[0] == before
+        assert list_discovered(restarted)["items"] == []
+        assert conn.execute("SELECT COUNT(*) FROM node_commands").fetchone()[0] == 0
+        assert not ws.calls
+
+        # A previously unseen boot still starts the legitimate next lifecycle.
+        announce(restarted, "0011223344556677")
+        item, = list_discovered(restarted)["items"]
+        assert item["name"] == (None if remove else "Basil")
+        assert conn.execute("SELECT COUNT(*) FROM node_commands").fetchone()[0] == int(not remove)
+    finally:
+        restarted.close()
+
+
+def test_discovery_upgrade_only_imports_valid_boot_ids(tmp_path, monkeypatch):
+    path = str(tmp_path / "before-discovery.db")
+    previous = [entry for entry in migrate._discover_migrations() if entry[0] <= 26]
+    with monkeypatch.context() as old:
+        old.setattr(migrate, "_discover_migrations", lambda: previous)
+        migrate.run_migrations(path)
+    db = SQLiteManager(path)
+    conn = db.get_connection()
+    for index, report in enumerate((
+        json.dumps({"discovery_id": BOOT_A}), None, "{", "{}",
+        '{"discovery_id":1234567890123456}', '{"discovery_id":"not-a-boot"}',
+    )):
+        conn.execute(
+            """INSERT INTO nodes (node_id, discovered_hardware_json,
+               discovered_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?)""",
+            (f"node{index}", report, NOW, NOW, NOW),
+        )
+    conn.execute("UPDATE nodes SET discovered_hardware_json=? WHERE node_id='node0'",
+                 (json.dumps({"discovery_id": BOOT_B}),))
+    migrate.run_migrations(path)
+    migrate.run_migrations(path)
+    assert [tuple(row) for row in conn.execute("SELECT * FROM node_discovery_boots")] == [
+        ("node0", BOOT_A)
+    ]
+    conn.execute("UPDATE nodes SET discovered_hardware_json = NULL")
+    assert {row[0] for row in conn.execute("SELECT discovery_id FROM node_discovery_boots")} == {
+        BOOT_A, BOOT_B
+    }
+    assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+    db.close()
+
+
+def test_discovery_history_tracks_only_committed_changes_per_node(db):
+    def announce(topic, boot):
+        DiscoveryHandler(db)._process(topic, json.dumps({"discovery_id": boot}).encode())
+
+    announce(DISCOVERY_TOPIC, BOOT_A)
+    conn = db.get_connection()
+    with pytest.raises(RuntimeError, match="cancel"):
+        with db.transaction():
+            announce(DISCOVERY_TOPIC, BOOT_B)
+            assert conn.execute("SELECT discovery_id FROM node_discovery_boots").fetchone()[0] == BOOT_A
+            raise RuntimeError("cancel")
+    assert not conn.execute("SELECT * FROM node_discovery_boots").fetchall()
+    announce(DISCOVERY_TOPIC, BOOT_B)
+    other_topic = DISCOVERY_TOPIC.replace(NODE, "abcd12")
+    announce(other_topic, BOOT_B)
+    announce(other_topic, BOOT_A)
+    announce(DISCOVERY_TOPIC, BOOT_A)
+    assert {item["node_id"]: item["hardware_info"]["discovery_id"]
+            for item in list_discovered(db)["items"]} == {NODE: BOOT_B, "abcd12": BOOT_A}
+
+
 @pytest.mark.parametrize("invalid", [None, "", "abc", 123])
 def test_malformed_discovery_id_is_not_evidence_for_a_reinstall(db, invalid):
     original = _provisioned_node(db)

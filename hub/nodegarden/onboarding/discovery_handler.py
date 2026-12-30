@@ -123,13 +123,10 @@ class DiscoveryHandler:
                 # same scan needs neither a metadata rewrite nor a UI event.
                 unchanged = previous == p
             elif conn.execute(
-                """SELECT 1 FROM node_lifecycle_history
-                   WHERE node_id = ? AND CASE WHEN json_valid(hardware_json)
-                   THEN json_extract(hardware_json, '$.discovery_id') END = ?
-                   LIMIT 1""", (node_id, discovery_id),
+                "SELECT 1 FROM node_discovery_boots WHERE node_id = ? AND discovery_id = ?",
+                (node_id, discovery_id),
             ).fetchone():
-                # Also reject a replay from an earlier registration. Consult
-                # the history only on a boot change, never on every refresh.
+                # The report was superseded, possibly within this registration.
                 return
         board_id, board_source = resolve_reported_board_identity(conn, node_id, p)
         generation_id = (

@@ -90,15 +90,22 @@ retained announcement every 60 seconds while still unprovisioned. Refreshes
 reuse the scan for that connection. This lets a late Hub receive the broker's
 copy immediately and gives it another chance after a missed database write.
 
-Current firmware includes `discovery_id`, 16 lowercase hexadecimal characters
-chosen once per boot. The Hub compares it with the last hardware report and
-ignores earlier boots already recorded in registration history. A repeat
-can update a pending node's IP, but cannot undo removal
-or start reinstall recovery after provisioning. A new unprovisioned boot may
-start a new registration or recovery as before. This marker has no authority
-over commands, registrations or OTA sessions. The Hub stores each registration's
-initial report and the current report. Intermediate boots during a long setup
-are not recorded individually, so a replay from such a boot cannot be ruled out.
+The node keeps at most two unacknowledged discovery reports in the MQTT
+outbox, including across reconnects. A full pair delays the next attempt
+by 5 seconds. The empty retained message that clears discovery after setup
+is exempt from this limit.
+
+Current firmware chooses a `discovery_id` of 16 lowercase hexadecimal
+characters once per boot. A repeat from the current boot can update a
+pending node's IP. After setup or removal the Hub ignores it. The Hub also
+ignores previously accepted IDs for that node, even across registrations,
+reinstalls and Hub restarts. A previously unseen boot can still start a
+new registration or recovery. This marker grants no authority over commands,
+registrations or OTA sessions.
+
+The [Hub database](sqlite_files.md#discovery-boot-history) must have seen
+and retained the ID to recognize a delayed report. IDs missing from an old
+database or a restored backup cannot be reconstructed.
 
 Upgrade the Hub first. It still accepts older firmware without the field,
 which cannot distinguish replays and sends only on connection. Older Hubs

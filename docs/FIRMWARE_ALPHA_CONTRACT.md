@@ -287,13 +287,13 @@ recovery from creating the config that repairs the node.
 Recovery triggers on protocol evidence only:
 
 > a node the hub records as **provisioned**, announcing a **non-empty**
-> `hardware_info` on the **unprovisioned** namespace, with a different
-> `discovery_id` when the firmware supplies one.
+> `hardware_info` on the **unprovisioned** namespace, with a
+> `discovery_id` unseen for that node when the firmware supplies one.
 
 The firmware clears the retained topic on successful provisioning. A repeat
-from the last known discovery boot cannot trigger recovery or reverse a
-removal, even if the broker delivers it later. Firmware without a marker keeps
-its existing recovery behavior. See the [MQTT contract](MQTT_CONTRACT.md).
+from any boot ID the Hub still knows for this node cannot trigger recovery
+or reverse removal, even if the broker delivers it later. Firmware without a
+marker keeps its existing recovery behavior. See the [MQTT contract](MQTT_CONTRACT.md).
 
 The Hub attempts to set `nodes.reinstall_expected_at` only after the
 worker receives the erase event for a verified reinstall. The marker is

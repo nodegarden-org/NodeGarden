@@ -136,8 +136,8 @@ def count(db, table) -> int:
 
 def test_fresh_database_is_at_019_with_every_table(db):
     conn = db.get_connection()
-    # 020 through 026 preserve the 019 tables.
-    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 26
+    # 020 through 027 preserve the 019 tables.
+    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 27
     names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
     assert {"node_sessions", "ota_node_authority", "ota_protocol_conflicts", "ota_baselines",
             "ota_admissions", "ota_event_receipts", "idx_node_sessions_one_live",
@@ -193,7 +193,7 @@ def test_upgrade_from_018_keeps_every_row_and_backfills_authority(tmp_path, monk
     migrate.run_migrations(path)
 
     conn = sqlite3.connect(path)
-    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 26  # 019 + 020 + 021 + 022 + 023 + 024 + 025 + 026
+    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 27  # through 027
     after = _table_hashes(conn, {"ota_operations": old_op_cols})
     for name, digest in before.items():
         assert after[name] == digest, name
