@@ -226,9 +226,14 @@ def test_wrong_registration_delete_does_not_purge_media_or_end_current_node(db):
 
 def test_removal_rechecks_generation_after_purge(db):
     expected = _detail(db)["registration_id"]
-    def change_registration(*_args):
+    purge = nodes.purge_node_camera_media
+
+    def change_registration(*args):
+        staged = purge(*args)
         db.get_connection().execute(
             "UPDATE nodes SET registration_generation='new-test' WHERE node_id=?", (TANK,))
+        return staged
+
     with patch.object(nodes, "purge_node_camera_media", side_effect=change_registration):
         with pytest.raises(HTTPException) as exc:
             nodes.delete_node(TANK, _request(), db, expected)

@@ -190,19 +190,10 @@
 
 [data-ngds] .nc-nc__local { display: flex; gap: var(--space-xs); align-items: center; color: var(--text-secondary); }
 
-/* The same anchor across all three management tabs. At 150% zoom
-   a 320px phone has less than 200 CSS pixels inside the gutters. */
-[data-ngds] .ngds-spatial__anchor:has(.nc-node-anchor[data-managed]) {
-  container-type: inline-size;
-  overflow-wrap: anywhere;
-}
+/* DetailViews owns the shared node illustration and its phone zoom safeguard. */
 [data-ngds] .nc-nc__head .nc-sectionaction { flex: none; white-space: nowrap; }
 [data-ngds] .nc-nc { container-type: inline-size; }
 @container (max-width: 310px) {
-  [data-ngds] .nc-node-anchor[data-managed] .ngds-anchor .ngds-anchor__art {
-    max-width: 38cqi;
-    max-height: 35cqi;
-  }
   [data-ngds] .nc-nc__card .nc-nc__head { flex-wrap: wrap; gap: 0; }
   [data-ngds] .nc-nc__head .nc-sectionaction { margin-inline-start: auto; }
   [data-ngds] .nc-nc h2 { gap: var(--space-xs); }

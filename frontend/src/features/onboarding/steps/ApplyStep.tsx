@@ -19,7 +19,11 @@ import { armFirstData, readFirstData, type FirstData } from "../firstData";
 import "../first.css";
 
 type Actions = { onReviewSetup: () => void; onReviewWiring: () => void };
-type Props = Actions & {node: NodeSnapshot; attempt: ApplyAttempt};
+type Props = {
+  node: NodeSnapshot; attempt: ApplyAttempt;
+  onReviewSetup: (retryOf?: string) => void;
+  onReviewWiring: () => void;
+};
 
 export function SetupOutcome({node,attempt,onReviewSetup,onReviewWiring}: Props) {
   const id = node.node_id;
@@ -81,7 +85,8 @@ export function SetupOutcome({node,attempt,onReviewSetup,onReviewWiring}: Props)
   return <SetupStage node={current} phase={phase} read={read} name={current.name}
     garden={garden ? gardenLabel(garden,gardens) : current.garden_name} system={current.system_name}
     first={success && first.isFetchedAfterMount && !first.isError ? first.data : undefined}
-    canReview={absent} onReviewSetup={() => leave(onReviewSetup)} onReviewWiring={() => leave(onReviewWiring)} />;
+    canReview={absent} onReviewWiring={() => leave(onReviewWiring)}
+    onReviewSetup={() => leave(() => onReviewSetup(phase.kind === "expired" ? occasion : undefined))} />;
 }
 
 const shown = new Set<string>();

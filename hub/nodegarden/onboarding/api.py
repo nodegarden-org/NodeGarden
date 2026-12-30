@@ -412,16 +412,28 @@ def push_config(
             node, normalized, plan, errors, setup = _prepare_config(conn, node_id, body, request)
             if errors:
                 raise HTTPException(422, detail={"errors": errors, "normalized": None})
-            updates, unchanged = setup
+            updates, unchanged, retry = setup
             now = _now()
+            created_id = None
             if not unchanged:
-                _record_config(conn, node, normalized, plan, now)
+                created_id = _record_config(conn, node, normalized, plan, now)["command"]["command_id"]
+            elif retry:
+                # Validation above holds the same writer lock. Keep both the
+                # expired history and the reviewed revision immutable.
+                created_id = create_command(
+                    conn, node_id, "config", config_version=retry["config_version"],
+                    retry_of_command_id=retry["command_id"], created_at=datetime.fromisoformat(now),
+                )["command_id"]
+                conn.execute(
+                    "UPDATE node_commands SET retry_count = ? WHERE command_id = ?",
+                    (retry["retry_count"] + 1, created_id),
+                )
             closures = write_node_updates(conn, node, updates, now)
-            promoted = unchanged and try_finalize_onboarding(conn, node_id, now)
-            result = bind_attempt(conn, node_id, body)
+            promoted = not created_id and try_finalize_onboarding(conn, node_id, now)
+            result = bind_attempt(conn, node_id, body, created_id=created_id)
         if request is not None and (updates or promoted):
             publish_node_updates(db, request, node_id, list(updates), closures, promoted, now)
-        return JSONResponse(status_code=200 if unchanged else 201, content=result)
+        return JSONResponse(status_code=201 if created_id else 200, content=result)
     except wiring_errors.PlannerRefusal as refusal:
         return refusal_response(refusal)
     except WiringPlanChanged as changed:

@@ -30,6 +30,12 @@ After an uncertain HTTP response, read the node configuration with detail=true a
 
 Success requires this registration, target, applied revision and provisioned placement. A matching applied ACK or qualified observation can establish that result. Preserve a historical failure, expiry or superseded status when observation later establishes application. A replaced target cannot succeed. The existing delivery engine owns automatic retries.
 
+### Expiry before first delivery
+
+When the Hub reports `can_retry_setup` for the current expired setup, **Set up again** opens review. Only the final confirmation supplies a fresh request ID and the expired command ID. A reload can recover a receipt but cannot trigger a write. The Hub rechecks the complete setup under its writer lock. Identical settings keep the existing revision and create one linked command. The old command stays expired. A changed configuration follows the usual new-revision path.
+
+For a command created and bound by first setup, the delivery engine records the first attempt durably before calling MQTT. Even a crash during publish leaves evidence that delivery was possible. The `v2:` prefix on a new binding's target digest records that this accounting applied from creation. Earlier bindings remain readable. A new request for an old command cannot upgrade its evidence. Missing proof, any attempted publish or a changed target prevents a blind retry. A sent revision can still be confirmed by the existing qualified observation path.
+
 ## Arrival
 
 The assigned garden opens immediately on request. A one-use in-memory handoff observes the new node even in a populated garden. A matching event triggers an inventory read for that channel or a registration-scoped stored snapshot query and image GET. Check the node again before notifying. Measurement events carry the public registration ID and can supply precise reading_time. Snapshot metadata can be filtered by registration_id. Raw signals retain their qualification. An error, an old value or an unavailable file cannot earn the notification. Reload and browser history cannot replay the handoff. Loss of the event or insufficient evidence can suppress this optional notice.

@@ -1,6 +1,7 @@
 // After npm run build, run with Playwright (PW_MODULE) and optional CHROMIUM_PATH.
 // Every request stays in this browser harness, including the WebSocket.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 const { chromium } = await import(process.env.PW_MODULE || "playwright");
@@ -11,7 +12,17 @@ const gardens = Array.from({ length: 15 }, (_, i) => ({
   unassigned_node_count: 0, display_order: i,
 }));
 const detail = "/gardens/g-8";
+// Select a ready node locally. The harness rejects all requests that could
+// actually start an update. Use the same legacy fixture as test-ota-product.
+const ota = JSON.parse(await readFile(new URL("../src/api/__fixtures__/ota-status-enabled.json", import.meta.url), "utf8"));
+ota.library = {
+  entries: [{ ...ota.current_firmware, verdict: ota.current_firmware_ota_v1, current: true }],
+  listable: true, selected_sha256: ota.current_firmware.sha256,
+  ready_node_ids: ["3c71bf"], current_node_ids: ota.nodes.filter(n => n.is_current).map(n => n.node_id),
+  blocked_reason: null, config_unconfirmed_node_ids: [],
+};
 const api = {
+  "/api/ota": ota,
   "/api/gardens": { items: gardens },
   ["/api" + detail]: { ...gardens[8], nodes: [] },
   "/api/nodes": { items: [] },
@@ -98,10 +109,41 @@ try {
     assert(Math.abs(top - result.top) < 2, JSON.stringify({touch, top, result}));
     await activate(page.locator('.ngds-dock a[href="/nodes"]'));
     await page.waitForFunction(() => !document.querySelector("details.garden-management").open);
+
+    await page.goto(origin + "/firmware");
+    await page.locator('[data-return-id="firmware-select:3c71bf"]').click();
+    await page.locator(".hw-fwbar").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of touch ? [[320, 568], [390, 844], [740, 360]] : [[850, 480], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.locator("main").focus();
+      const visited = new Set();
+      for (let i = 0; i < 50; i++) {
+        await page.keyboard.press("Tab");
+        const target = await page.evaluate(async () => {
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const el = document.activeElement;
+          if (!el?.closest("main")) return null;
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return {
+            id: el.getAttribute("data-return-id"), label: el.ariaLabel || el.innerText,
+            clear: el.contains(hit) || hit?.closest("label")?.control === el,
+            covering: hit?.className,
+          };
+        });
+        if (!target) break;
+        assert(target.clear, JSON.stringify({ width, height, target }));
+        visited.add(target.id);
+        if (target.id === "firmware-review") break;
+      }
+      assert(visited.has("firmware-usb") && visited.has("firmware-review"), "Missing firmware actions at " + width);
+    }
     assert.deepEqual(errors, []);
     await page.close();
   }
-  console.log("Workshop Garden return passed with touch, keyboard, quota and delayed reads.");
+  console.log("Workshop Garden return and firmware keyboard clearance passed.");
 } finally {
   await browser.close();
 }

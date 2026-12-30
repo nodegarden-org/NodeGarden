@@ -237,6 +237,14 @@ export type MeasurementInventoryItem = {
   last_reported_at: string | null;
   order: number;
   latest: MeasurementLatest | null;
+  /** Hub-confirmed breach when the technical latest sample is missing or conflicts. */
+  threshold_evidence?: {
+    value: number;
+    timestamp: string;
+    unit: string | null;
+    receipt_time: boolean;
+    current: boolean;
+  } | null;
   error: MeasurementError | null;
   active_calibration: ActiveCalibration | null;
   calibration_workflow: CalibrationWorkflow | null;

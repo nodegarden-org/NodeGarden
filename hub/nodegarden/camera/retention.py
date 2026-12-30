@@ -38,6 +38,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 
 from ..db.sqlite import SQLiteManager
+from .ownership import pending_generations, reconcile_removals, serialized_media
 
 log = logging.getLogger(__name__)
 
@@ -105,8 +106,10 @@ class RetentionPruner:
         except (ValueError, TypeError):
             return default
 
+    @serialized_media()
     def prune_once(self) -> dict:
         """Run one prune pass. Returns counts. Safe to call directly (tests)."""
+        reconcile_removals(self._db)
         conn = self._db.get_connection()
         snap_days = self._get_setting_int(
             conn, "snapshot_retention_days", DEFAULT_SNAPSHOT_RETENTION_DAYS
@@ -118,8 +121,9 @@ class RetentionPruner:
         snap_cutoff = _iso(now - timedelta(days=snap_days))
         tl_cutoff = _iso(now - timedelta(days=tl_days))
 
-        pruned_snaps = self._prune_snapshots(conn, snap_cutoff)
-        pruned_tls = self._prune_timelapses(conn, tl_cutoff)
+        reserved = pending_generations(conn)
+        pruned_snaps = self._prune_snapshots(conn, snap_cutoff, reserved)
+        pruned_tls = self._prune_timelapses(conn, tl_cutoff, reserved)
 
         if pruned_snaps or pruned_tls:
             log.info(
@@ -128,10 +132,10 @@ class RetentionPruner:
             )
         return {"snapshots": pruned_snaps, "timelapses": pruned_tls}
 
-    def _prune_snapshots(self, conn, cutoff: str) -> int:
+    def _prune_snapshots(self, conn, cutoff: str, reserved) -> int:
         rows = conn.execute(
             """
-            SELECT snapshot_id, file_path FROM camera_snapshots
+            SELECT snapshot_id, file_path, generation_id FROM camera_snapshots
             WHERE fetch_status = 'stored' AND captured_at < ?
               AND NOT EXISTS (
                   SELECT 1 FROM timelapse_snapshot_leases l
@@ -142,6 +146,8 @@ class RetentionPruner:
         ).fetchall()
         count = 0
         for row in rows:
+            if row["generation_id"] in reserved:
+                continue
             # Claim the prune under a write transaction. Admission either
             # leased first (this update changes nothing), or observes pruned
             # and cannot select the frame. File I/O happens after the claim.
@@ -177,16 +183,18 @@ class RetentionPruner:
             count += 1
         return count
 
-    def _prune_timelapses(self, conn, cutoff: str) -> int:
+    def _prune_timelapses(self, conn, cutoff: str, reserved) -> int:
         rows = conn.execute(
             """
-            SELECT timelapse_id, file_path FROM timelapse_assets
+            SELECT timelapse_id, file_path, generation_id FROM timelapse_assets
             WHERE render_status = 'completed' AND created_at < ?
             """,
             (cutoff,),
         ).fetchall()
         count = 0
         for row in rows:
+            if row["generation_id"] in reserved:
+                continue
             if row["file_path"]:
                 try:
                     os.unlink(row["file_path"])

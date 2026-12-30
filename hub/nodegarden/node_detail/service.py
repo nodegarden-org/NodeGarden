@@ -7,7 +7,9 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Mapping
 
+from ..alerts.evidence import unresolved_by_node
 from ..alerts.lifecycle import event_to_dict
+from ..db.sqlite import read_snapshot
 from ..assessment import assess_node, check_context, enabled_limits, open_episodes, reading_state
 from ..liveness.inventory import TelemetryUnavailableError, build_expected_measurement_inventory
 from ..analog.interpretation import SCALED_TYPES
@@ -435,26 +437,28 @@ def build_measurement_inventory(
     config_loaded = bool(context and context.get("applied_config_loaded"))
     coverage_known = identity.status == "known" and config_loaded
 
-    episodes = open_episodes(conn, node_id)
-    limits = enabled_limits(conn)
-    node = conn.execute(
-        """SELECT n.node_id, n.garden_id, n.system_id, n.registration_generation,
-                  n.name, n.provisioning_state, r.connectivity_status, r.runtime_mode,
-                  c.last_applied_config_version
-           FROM nodes n LEFT JOIN node_runtime_state r
-             ON r.node_id = n.node_id AND r.generation_id = n.registration_generation
-           LEFT JOIN node_config_state c
-             ON c.node_id = n.node_id AND c.generation_id = n.registration_generation
-           WHERE n.node_id = ? AND n.removed_at IS NULL""", (node_id,)
-    ).fetchone()
-    if node is None:
-        raise LookupError(node_id)
-    generation = node["registration_generation"]
-    if context or node["provisioning_state"] == "provisioned":
-        check_context(node, context)
-    living, readings, by_measurement = assess_node(
-        node, internal["items"], coverage_known, episodes[node_id], limits,
-    )
+    with read_snapshot(conn):
+        episodes = open_episodes(conn, node_id)
+        limits = enabled_limits(conn)
+        node = conn.execute(
+            """SELECT n.node_id, n.garden_id, n.system_id, n.registration_generation,
+                      n.name, n.provisioning_state, r.connectivity_status, r.runtime_mode,
+                      c.last_applied_config_version
+               FROM nodes n LEFT JOIN node_runtime_state r
+                 ON r.node_id = n.node_id AND r.generation_id = n.registration_generation
+               LEFT JOIN node_config_state c
+                 ON c.node_id = n.node_id AND c.generation_id = n.registration_generation
+               WHERE n.node_id = ? AND n.removed_at IS NULL""", (node_id,)
+        ).fetchone()
+        if node is None:
+            raise LookupError(node_id)
+        generation = node["registration_generation"]
+        if context or node["provisioning_state"] == "provisioned":
+            check_context(node, context)
+        living, readings, by_measurement, evidence = assess_node(
+            node, internal["items"], coverage_known, episodes[node_id], limits,
+            unresolved_by_node(conn, node_id)[node_id],
+        )
     active_rows = conn.execute(
         """
         SELECT c.calibration_id, c.device_id, c.calibrated_at
@@ -521,6 +525,7 @@ def build_measurement_inventory(
         current_error = internal_item.get("latest_error")
         items.append(MeasurementInventoryItem(
             living=readings[measurement_id],
+            threshold_evidence=evidence.get(measurement_id),
             open_episodes=[event_to_dict(e) for e in by_measurement[measurement_id]],
             device_id=internal_item["device_id"],
             measurement_id=measurement_id,

@@ -25,8 +25,9 @@ Cloud Slate and Midnight Slate replace the legacy canvases. Inter stays
 local. Apply `--bg-app`, `--bg-surface` and `--bg-surface-soft` according
 to elevation. Separate structural borders from interactive boundaries.
 Pair `--action-bg` and `--action-hover` with `--action-text`. The destructive
-pair uses `--danger-fill` and `--danger-on`. Selection and focus use the
-information accent. Never infer a health assessment from a display colour.
+pair uses `--danger-fill` and `--danger-on`. Focus and default selection
+use the information accent. The application dock uses the action pair to
+mark the current section. Never infer a health assessment from a display colour.
 
 Set the theme synchronously before the stylesheet link in the built HTML.
 Once the stylesheet loads, read the canvas and set the browser bar colour.
@@ -85,26 +86,26 @@ in-between value ever invented.
 
 ## Radii — the Node↔Garden balance in pixels
 
-Sharp (0–2px) reads corporate/cold; round (20px+) reads childish — both on the
-brand's "avoid" list. The middle *is* the brand: **Node** (precise) pulls
-sharper, **Garden** (warm) pulls rounder. Card radius **12px** (`--radius-md`)
-is that middle.
+The standard card radius is **12px** (`--radius-md`). Home and the detail
+views use a larger enclosing surface. Its radius is `--radius-spatial`
+(28px) on desktop and `--radius-spatial-compact` (22px) below 850px.
+Object and measurement cards inside use `--radius-lg` and `--bg-inset`.
 
 **Nested-radius rule (load-bearing):** an element *inside* a container takes a
 **smaller** radius than the container. A badge (`sm` 8px) inside a card (`md`
 12px) looks right; the same radius at an edge creates an ugly concentric
 offset. Inner element = one step down from its container.
 
-## Elevation — borders for structure, shadows for transience
+## Elevation and surface separation
 
-The locked `--border-subtle`/`--border-strong` tokens are a statement:
-NodeGarden separates surfaces with **borders**, not drop-shadows. Border-driven
-separation is calm, flat, precise; shadow-driven is "floating," more generic
-SaaS.
+Use `--border-subtle` for structural dividers and `--border-strong` for
+interactive boundaries. Inset cards use a change of fill to group content.
 
-**Rule:** a shadow means "this genuinely floats above the page" — true only for
-*temporary* layers (dropdowns, popovers, modals, toasts). A resting card does
-not float; it sits in the plane, bounded by its border → `--elevation-none`.
+Resting cards use `--elevation-none`. In Cloud Slate, a small shadow
+separates the outer surface and shell controls from the canvas
+(`--elevation-spatial`). Active tabs and time ranges use `--bg-surface`
+on an app-coloured track with `--elevation-segment`. Both shadow tokens
+resolve to `none` in Midnight Slate. Preserve status outlines on readings.
 
 Use the theme's `--elevation-overlay` for temporary layers. During migration
 legacy `--shadow-card`, `--elevation-sm` and `--elevation-lg` keep existing
@@ -148,12 +149,95 @@ Not "responsive for all sizes" but two real situations from the IA:
 - **Phone-in-greenhouse** — Mode A under constraint. On-site, one hand, wants a
   *current value* not a table. Sidebar collapsed, one column, value-first.
 
-The existing shell switches at **860 px** in `AppShell.css` and
-`Sidebar.css`. At that width and below, navigation runs horizontally
-above the content. The desktop top bar is hidden. At 861 px the sidebar
-and top bar return. The legacy `--bp-md` value (960 px) is unused by
-this switch. Preserve the shell until its own migration. The 850 px
-starting point in §8.70 belongs to the new navigation.
+### Home and detail views
+
+The Hub and Explore share the shell and spatial layout. The desktop
+header uses `--measure-shell` (1320px). Home pairs the garden illustration
+with the current assessment within `--measure-welcome` (1100px). Garden,
+System and Node details use `--measure-detail` (1260px). The reference
+gallery keeps its own layout.
+
+At 850px and above, centre the illustration and its text together when
+they fit. Allow the object and the details to scroll independently when
+space is tight. Keep the link to a critical reading reachable by keyboard.
+Below 850px use document scrolling and let the controls wrap while
+preserving the minimum touch target.
+
+### Journal
+
+The calendar and selected day share a single `--bg-surface` with the same
+width and corner radii as a detail view. Use `--bg-inset` for the month,
+each entry and the filter fields. Keep the date number on the action
+colour pair when selected. The underline identifies today independently
+of selection. Keep the distinct event shapes and colours below the number.
+
+The journal scrolls as one document. Below 850px place entries after the
+calendar. At 320px the seven day buttons need 308px, so let the calendar
+use the full panel width. The entry editor keeps its actions visible
+while the fields scroll. Its type picker uses a check mark and the
+action colour to identify the selected type.
+
+### Hardware
+
+Nodes and Firmware share a scrolling surface at `--measure-detail`. The
+route links sit beside the heading from 850px and below it on narrower
+screens. Keep each link at least 44px high. Use the same segmented control
+for the gallery and list. The board, state symbol and label stay together
+in both layouts. Preserve the distinct treatment of last-known data.
+
+Use `--bg-inset` for board cards and the firmware summary. From 960px,
+put the version next to the installation method and expandable details.
+Keep the full file identity readable in the review. A selected target
+retains its check mark and border independently of keyboard focus.
+
+For existing nodes, keep the sensor editor and range steps at form
+width. Give the saved wiring diagram room to expand. The scrollable
+diagram and its controls must fit inside the page on narrow screens.
+
+### Settings
+
+Centre the overview at `--measure-welcome`. Its six links use two columns
+when the available content width reaches 42rem. Keep the advanced link
+visually separate. In a category, show navigation alongside the form
+from 58rem and use the back link on smaller screens.
+
+Use `--bg-inset` for related fields and the media summary. Give selections
+a full row in narrow fields. The light and dark samples retain their own
+colours in both themes. Keep the check mark on the chosen theme, including
+when it follows the system.
+
+Show both retention periods and the cleanup consequence before a shorter
+period can be applied. Keep the destructive action distinct from Cancel.
+The rules dialog only adopts the Settings layout when opened from
+Notifications.
+
+### Mobile navigation and focus
+
+The four destinations sit on a continuous app-coloured surface below
+850px. Keep the document as the scroll container. The measured navigation
+bounds reserve room for keyboard focus and the attention panel. In the
+firmware list, let the action bar scroll with the page on short screens
+and while keyboard focus is on another control in the list.
+
+### Onboarding
+
+Welcome and connection selection use the same canvas as Home. Keep the
+two Welcome choices side by side from 48rem, with compact rows on phones.
+Use the local strawberry tower and herb pot. Until the board is identified,
+show the generic board. The suggested connection has an accent icon and a
+text label. Its requirements remain independently accessible.
+
+Centre a single task on a surface up to 44rem wide. Allow more room for
+the measurement catalogue and wiring diagrams. Keep the current step
+readable in the compact progress label. Board tiles show the whole board.
+Garden and system choices wrap at their natural width alongside Create.
+Keep the optional system easy to clear. In compact mode offer a Back link
+when the previous step has a destination. Keep the wizard header in the
+page flow so the utility buttons cannot cover the progress links.
+
+Keep selection, keyboard focus and device status visually distinct. The
+board match, the erase warning and the explicit install action remain
+separate. Wiring retains its endpoint colours and line patterns.
 
 ### Filling width without the "content island"
 
@@ -170,9 +254,9 @@ skill is knowing which:
    last value, uptime) appear on wide screens that were collapsed on narrow.
    Width buys density, not emptiness. Fits Mode B.
 
-**Principle: max-width is for readability, not layout.** Cap prose; let
-dashboards fill width via reflow + adapt. Dashboards intentionally have *no*
-hard max-width for now — add a brake only if ultrawide testing demands it.
+Use the enclosing widths above for the spatial views. Within them, adapt
+the column count to the available space. Other dashboards can reflow
+across the full available width.
 
 ### Touch targets
 

@@ -569,3 +569,245 @@ def test_stale_generation_cannot_promote_during_ack_observation_or_startup(hub, 
     reopen(hub, tmp_path)
     state = read(hub, key=None)
     assert state["provisioning_state"] == "onboarding" and not state["confirmed"]
+
+
+def expire_setup(hub, node, monkeypatch):
+    """Pass the real seven-day TTL without sleeping or publishing."""
+    from datetime import datetime
+    from nodegarden.commands import ack_handler, delivery
+    db = hub.state.db
+    expires = read(hub, node, None)["command"]["expires_at"]
+    monkeypatch.setattr(delivery, "utc_now", lambda: datetime.fromisoformat(expires))
+    monkeypatch.setattr(ack_handler, "_now", lambda: expires)
+    monkeypatch.setattr(delivery, "_now", lambda: expires)
+    monkeypatch.setattr(api, "_now", lambda: expires)
+    DeliveryEngine(db, Mock())._reconcile_timeouts(db.get_connection())
+    return read(hub, node, None)
+
+
+def reviewed_retry(hub, node=SENSOR, key="b" * 32):
+    body = request(hub, node, key)
+    body["onboarding"]["retry_of_command_id"] = read(hub, node, None)["command"]["command_id"]
+    return body
+
+
+@pytest.mark.parametrize("node", [SENSOR, CAMERA])
+def test_expired_before_first_publish_retry_preserves_revision_until_matching_ack(hub, node, tmp_path, monkeypatch):
+    original = request(hub, node)
+    first = post(hub, original, node)
+    expired = expire_setup(hub, node, monkeypatch)
+    assert expired["can_retry_setup"] and not expired["confirmed"]
+    assert expired["command"]["delivery_status"] == "expired"
+    assert expired["command"]["retry"]["availability"] == "blocked"
+    assert post(hub, original, node, status=200) == expired
+    # Even a new key without an explicit retry must not send anything.
+    plain = post(hub, request(hub, node, key="a"*32), node, status=200)
+    assert plain["command"] == expired["command"] and plain["can_retry_setup"]
+    reopen(hub, tmp_path)
+    db = hub.state.db
+    before = rows(db)
+    body = reviewed_retry(hub, node)
+    assert post(hub, body, node, validate=True, status=200)["valid"]
+    assert before == rows(db)
+    pending = post(hub, body, node)
+    cmd = pending["command"]
+    assert not pending["can_retry_setup"] and not pending["confirmed"]
+    assert pending["desired_version"] == first["desired_version"] == cmd["config_version"]
+    assert pending["desired_config"] == first["desired_config"]
+    assert cmd["command_id"] != cmd["retry_of_command_id"] == first["command"]["command_id"]
+    assert cmd["delivery_status"] == "pending" and cmd["delivery_attempts"] == 0
+    assert cmd["retry_count"] == 1 and cmd["expires_at"] > expired["command"]["expires_at"]
+    assert read(hub, node, key="b"*32) == pending == post(hub, body, node, status=200)
+    read(hub, node, status=409)
+    assert rows(db)["node_config_revisions"] == before["node_config_revisions"]
+    assert rows(db)["node_commands"][0] == before["node_commands"][0]
+    packet = deliver(db, node)
+    assert "retry_of_command_id" not in packet
+    for wrong in ({"command_id": cmd["retry_of_command_id"]}, {"node_generation": "retired"},
+                  {"config_version": cmd["config_version"] + 1}):
+        ack(db, node, packet, **wrong)
+        assert not read(hub, node, key="b"*32)["confirmed"]
+    ack(db, node, packet)
+    reopen(hub, tmp_path)
+    confirmed = read(hub, node, key="b"*32)
+    assert confirmed["confirmed"] and confirmed["confirmation_source"] == "cmd_ack"
+    assert confirmed["command"]["delivery_attempts"] == 1
+    assert post(hub, body, node, status=200) == confirmed
+    assert len(rows(hub.state.db)["node_commands"]) == 2
+
+
+@pytest.mark.parametrize("case", ["pending", "sent", "expired_sent", "publish_failed", "crash",
+                                  "legacy", "superseded", "registration", "revision", "plan", "contact", "replaced"])
+def test_setup_retry_preflight_and_submit_refuse_unsafe_or_replaced_commands(hub, monkeypatch, tmp_path, case):
+    db = hub.state.db
+    conn = db.get_connection()
+    original = request(hub)
+    post(hub, original)
+    if case in ("sent", "expired_sent"):
+        deliver(db, SENSOR)
+    elif case in ("publish_failed", "crash"):
+        transport = Mock()
+        def interrupt_publish(*args, **kwargs):
+            # A process crash would discard uncommitted changes.
+            with sqlite3.connect(tmp_path / "setup.db") as observer:
+                assert observer.execute("SELECT delivery_attempts FROM node_commands").fetchone()[0] == 1
+            if case == "crash":
+                raise SystemExit()
+            raise RuntimeError()
+        transport.publish.side_effect = interrupt_publish
+        engine = DeliveryEngine(db, transport)
+        if case == "crash":
+            with pytest.raises(SystemExit):
+                engine._deliver_pending()
+        else:
+            engine._deliver_pending()
+        assert transport.publish.call_count == 1
+        cmd = read(hub)["command"]
+        assert cmd["delivery_attempts"] == 1 and not cmd["last_sent_at"]
+    elif case == "legacy":
+        conn.execute("UPDATE onboarding_requests SET target_digest=substr(target_digest,4)")
+    if case not in ("pending", "sent"):
+        expire_setup(hub, SENSOR, monkeypatch)
+    body = reviewed_retry(hub)
+    if case == "legacy":
+        assert post(hub, original, status=200) == read(hub)
+        assert not post(hub, request(hub, key="c"*32), status=200)["can_retry_setup"]
+    elif case == "superseded":
+        conn.execute("UPDATE node_commands SET delivery_status='superseded'")
+    elif case == "registration":
+        body["onboarding"]["registration_id"] = "another"
+    elif case == "revision":
+        body["onboarding"]["desired_version"] += 1
+    elif case == "plan":
+        body["expected_plan_fingerprint"] = "0" * 64
+    elif case == "contact":
+        conn.execute("UPDATE node_runtime_state SET connectivity_status='offline', offline_since=?", (NOW,))
+    elif case == "replaced":
+        body["onboarding"]["retry_of_command_id"] = "other"
+    else:
+        assert not read(hub)["can_retry_setup"]
+    before = rows(db)
+    for validate in (True, False):
+        post(hub, body, status=409, validate=validate)
+    assert rows(db) == before
+
+
+def test_expired_setup_implicit_rename_cannot_discard_retry_evidence(hub, monkeypatch):
+    post(hub, request(hub))
+    expire_setup(hub, SENSOR, monkeypatch)
+    body = request(hub, key="c" * 32)
+    body["onboarding"]["name"] = "Renamed"
+    before = rows(hub.state.db)
+    for validate in (True, False):
+        post(hub, body, status=409, validate=validate)
+    assert rows(hub.state.db) == before
+    assert read(hub)["can_retry_setup"]
+    body["onboarding"]["retry_of_command_id"] = read(hub)["command"]["command_id"]
+    assert post(hub, body)["name"] == "Renamed"
+
+
+def test_changing_camera_interval_cannot_bypass_possible_delivery(hub, monkeypatch):
+    post(hub, request(hub, CAMERA), CAMERA)
+    deliver(hub.state.db, CAMERA)
+    expire_setup(hub, CAMERA, monkeypatch)
+    body = request(hub, CAMERA, key="c" * 32)
+    body["camera"]["snapshot_interval"] = 600
+    before = rows(hub.state.db)
+    for validate in (True, False):
+        post(hub, body, CAMERA, status=409, validate=validate)
+    assert rows(hub.state.db) == before
+
+
+def test_retry_double_submit_concurrency_and_stale_source(hub, monkeypatch):
+    db = hub.state.db
+    post(hub, request(hub))
+    expire_setup(hub, SENSOR, monkeypatch)
+    body = reviewed_retry(hub)
+    start = Barrier(4)
+
+    def submit(_):
+        start.wait(timeout=10)
+        try:
+            result = api.push_config(SENSOR, api.ConfigBody(**body), db)
+            detail = result if isinstance(result, dict) else json.loads(result.body)
+            return detail["command"]["command_id"]
+        finally:
+            db.get_connection().close()
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert len(set(pool.map(submit, range(4)))) == 1
+    body["onboarding"]["request_id"] = "c"*32
+    assert post(hub, body, status=409)["detail"]["error"] == "config_pending"
+    expire_setup(hub, SENSOR, monkeypatch)
+    assert post(hub, body, status=409)["detail"]["error"] == "config_changed"
+    assert len(rows(db)["node_commands"]) == 2
+    next_try = post(hub, reviewed_retry(hub, key="d"*32))
+    assert next_try["command"]["retry_count"] == 2
+    assert len(rows(db)["node_config_revisions"]) == 1
+
+
+@pytest.mark.parametrize("node", [SENSOR, CAMERA])
+@pytest.mark.parametrize("result", ["applied", "rejected"])
+def test_setup_retry_fast_ack_survives_delivery_and_restart(hub, monkeypatch, tmp_path, node, result):
+    db = hub.state.db
+    conn = db.get_connection()
+    post(hub, request(hub, node), node)
+    expire_setup(hub, node, monkeypatch)
+    retry = post(hub, reviewed_retry(hub, node), node)
+    transport = Mock()
+    replies = []
+
+    def on_mqtt_thread(packet):
+        other = db.get_connection()
+        try:
+            assert other is not conn
+            ack(db, node, packet, status=result, reason="bad_args" if result == "rejected" else None)
+        finally:
+            other.close()
+
+    # Schedule the reply at the second write. With separate autocommits
+    # the ACK can finish first. Never wait while holding the writer lock.
+    def at_sync_update(sql):
+        if not replies and "UPDATE node_config_state" in sql and "pending_ack" in sql:
+            packet = json.loads(transport.publish.call_args.args[1])
+            replies.append(pool.submit(on_mqtt_thread, packet))
+            if not conn.in_transaction:
+                replies[0].result(timeout=5)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        conn.set_trace_callback(at_sync_update)
+        try:
+            DeliveryEngine(db, transport)._deliver_pending()
+        finally:
+            conn.set_trace_callback(None)
+        assert len(replies) == 1
+        replies[0].result(timeout=5)
+
+    transport.publish.assert_called_once()
+    reopen(hub, tmp_path)
+    state = read(hub, node, None)
+    assert state["command"]["command_id"] == retry["command"]["command_id"]
+    assert state["command"]["ack_status"] == result
+    assert state["sync_status"] == ("in_sync" if result == "applied" else "rejected")
+    assert state["confirmed"] == (result == "applied")
+
+
+def test_setup_sync_write_failure_keeps_dispatch_evidence(hub, monkeypatch):
+    db = hub.state.db
+    conn = db.get_connection()
+    post(hub, request(hub))
+    conn.execute("""CREATE TEMP TRIGGER fail_sync BEFORE UPDATE OF sync_status ON node_config_state
+                    WHEN NEW.sync_status = 'pending_ack'
+                    BEGIN SELECT RAISE(ABORT, 'sync failed'); END""")
+    transport = Mock()
+    during_publish = []
+    transport.publish.side_effect = lambda *args, **kwargs: during_publish.append(conn.in_transaction)
+    with pytest.raises(sqlite3.IntegrityError, match="sync failed"):
+        DeliveryEngine(db, transport)._deliver_pending()
+    assert during_publish == [False]
+    assert not conn.in_transaction
+    detail = read(hub)
+    assert detail["sync_status"] == "pending_delivery"
+    assert detail["command"]["delivery_status"] == "pending"
+    assert detail["command"]["delivery_attempts"] == 1
+    assert not expire_setup(hub, SENSOR, monkeypatch)["can_retry_setup"]

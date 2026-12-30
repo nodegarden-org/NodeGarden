@@ -7,7 +7,6 @@ import type { DiscoveredNodeItem } from "../../api/types";
 import { Button } from "../../design-system/primitives/Button";
 import { StateNotice } from "../../design-system/primitives/StateNotice";
 import { TextField } from "../../design-system/primitives/Field";
-import { SchematicArt } from "../../design-system/product/SchematicArt";
 import { nodeKeys, useDiscoveredNodes } from "../../hooks/useNodes";
 import { useDraftGuard } from "../../hooks/useDraftGuard";
 import { useFlashContext } from "../../hooks/useFirmware";
@@ -70,7 +69,7 @@ function Start({ origin }: { origin: URLSearchParams }) {
     <div className="fe-workspace fe-hwentry">
       <div className="fe-hwentry__hero">
         <div className="fe-hwentry__art" aria-hidden="true">
-          <span className="fe-hwentry__float"><SchematicArt art="node" decorative /></span>
+          <BoardIllustration large />
         </div>
         <Title lead="How would you like to get started?">
           {firstRun ? "Let's connect your first node." : "Let's connect a node."}

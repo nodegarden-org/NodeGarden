@@ -181,6 +181,11 @@ def emit_alert_triggered(ws: ConnectionManager, payload: dict) -> None:
     _broadcast(ws, "alerts", "alert_triggered", payload)
 
 
+def emit_threshold_evidence_changed(ws: ConnectionManager, payload: dict) -> None:
+    """Refresh the assessment after commit, without announcing an episode."""
+    _broadcast(ws, "alerts", "threshold_evidence_changed", payload)
+
+
 def emit_alert_retriggered(ws: ConnectionManager, payload: dict) -> None:
     """Invalidate retained evidence without announcing a new episode."""
     _broadcast(ws, "alerts", "alert_retriggered", payload)

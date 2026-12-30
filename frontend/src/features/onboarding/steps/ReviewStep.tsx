@@ -75,7 +75,7 @@ export function ReviewStep({node,data,sensor,setSensor,onUpdate,onEdit,onApplySt
         devices, power_policy:"wired", preserve_existing:false,
       } : null, plan?.plan_fingerprint);
       const attempt = await submitSetup({
-        node, payload, placement:{power_marker:sensor?.review?.powerMarker ?? null, name:data.name.trim(), garden_id:garden.id, system_id:data.systemId},
+        node, payload, retryOf:data.retryOf, placement:{power_marker:sensor?.review?.powerMarker ?? null, name:data.name.trim(), garden_id:garden.id, system_id:data.systemId},
         current:fresh => token === epoch.current && (!sensor || catalog?.sensors.revalidate(
           sensor.resolution, fresh.discovered_hardware ?? {i2c:[],onewire:{}},
         ) === sensor.resolution),

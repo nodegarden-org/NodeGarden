@@ -288,6 +288,17 @@ export const WS_EVENT_MAP: Record<
 
   // --- alerts channel ---
 
+  // Cooldown evidence changes the assessment without creating an episode.
+  threshold_evidence_changed: (p) => ({
+    queryKeys: [
+      nodeDetailKeys.inventory(p.node_id as string),
+      nodeDetailKeys.assessment(p.node_id as string),
+      alertKeys.attention(),
+      gardenHealthKeys.detail(),
+    ],
+    debounceMs: WS_SENSOR_DEBOUNCE_MS,
+  }),
+
   alert_triggered: (p) => ({
     queryKeys: [
       alertKeys.events(),

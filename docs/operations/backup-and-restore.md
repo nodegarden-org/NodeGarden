@@ -138,6 +138,8 @@ Re-registering the node cannot bring those files back.
    `PRAGMA foreign_key_check` to return no rows. Record all versions from
    `schema_version` in order.
 5. **Finish the set.** Copy the other stopped stores and records above.
+   Preserve any staged camera files ending in `.ngrm_` plus an ID together
+   with the matching database. The Hub needs both for [removal recovery](../api_endpoints.md#registration-removal).
    Do not count `.partial` or `.tmp` media as completed. Never repair a
    firmware pointer by hand. Compare file counts, checksums, ownership and
    permissions after transfer. Preserve one untouched set. If the source

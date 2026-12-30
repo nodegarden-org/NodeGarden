@@ -22,8 +22,8 @@ mostly to keep it that way.
 
 ## VERSION
 
-Read [`VERSION`](../../VERSION) at the approved commit. The current
-`0.1.0-alpha.2` also identifies historical registry objects and a draft (private record).
+Read [`VERSION`](../../VERSION) at the approved Core commit. The version
+`0.1.0-alpha.2` remains reserved for the existing registry objects and private draft.
 A matching version string alone cannot identify the source commit or prove
 that a particular Hub/frontend pair is available to testers.
 
@@ -136,6 +136,13 @@ It has two states:
   image and both platforms. The script writes and validates this manifest
   **before** promotion. Check both live registry references and the
   workflow outcome separately. A manifest can survive a partial failure.
+
+For both states, `scripts/release/validate-release.sh` requires exactly one
+regular file at `nodegarden-<version>/RELEASE.json` in the install bundle.
+Its bytes must match `dist/RELEASE.json`, including line endings. Recomputing
+`SHA256SUMS` after editing just one copy still fails this check. To check the
+pair separately, pass the archive to `validate-release-manifest.py` with
+`--bundle` alongside `--manifest` and `--state`.
 
 ## Firmware in a release
 

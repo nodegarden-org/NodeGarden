@@ -127,6 +127,10 @@ export function IdentifyStep({node, data, onUpdate, onNext, onConfirm, onPick, g
     : profile ? "Chosen earlier on your hub" : "Not reported by your node";
   return (
     <div ref={rootRef} className="fe-workspace fe-wizard fe-meet">
+      <div className="fe-meet__intro">
+        <Steps current="identify" cameraPath={camera}/>
+        <Title lead="Give it a name and a place to grow.">Meet your node.</Title>
+      </div>
       <NodeAnchor
         art={tile?.art ?? "node_generic"}
         artwork={<BoardIllustration node={shown && {board_profile_id:shown.board_profile_id, board_identity_source:"manual"}} large/>}
@@ -193,10 +197,6 @@ export function IdentifyStep({node, data, onUpdate, onNext, onConfirm, onPick, g
           </section>
         )}
       </NodeAnchor>
-      <div className="fe-meet__intro">
-        <Steps current="identify"/>
-        <Title lead="Give it a name and a place to grow.">Meet your node.</Title>
-      </div>
       <TextField label="Name" value={data.name} maxLength={100} onChange={e => onUpdate({name:e.target.value})}/>
       <AssignStep {...{data, gardens, onUpdate, addingSystem, chooseNewSystem, connected}}/>
       <div className="fe-wizard__next fe-wizard__next--block">

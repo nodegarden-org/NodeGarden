@@ -1,7 +1,7 @@
 #pragma once
 // ============================================================================
 //  hardware_info — the reduced discovery payload published on each fresh
-//  MQTT connection while the node is unprovisioned.
+//  MQTT connection and refreshed while the node is unprovisioned.
 //
 //  Topic:  nodegarden/unprovisioned/{node_id}/hardware_info   (retained)
 //  Signals the hub that a new node is present and ready for onboarding.

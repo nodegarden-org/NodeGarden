@@ -889,9 +889,7 @@ if [ "$CONTRACT" != "prepared" ]; then
   q_expect "bundle VERSION matches source" \
     "$(tr -d '[:space:]' < "${IMAGE_PAYLOAD_ROOT}/${PAYLOAD_BUNDLE_DIR}/VERSION")" "$EXPECT_VERSION"
 
-  # Identity. VERSION reads 0.1.0-alpha.2 and that is fine — it has not been
-  # bumped. What must never be true is the image CLAIMING to be the immutable
-  # official release.
+  # Changing the source version leaves the internal candidate classification intact.
   q_expect "payload classification"  "${MF_CLASSIFICATION}"   "internal-development"
   q_expect "payload official_release" "${MF_OFFICIAL_RELEASE}" "false"
   q_expect "payload stage"           "${MF_STAGE}"            "D3.3"
