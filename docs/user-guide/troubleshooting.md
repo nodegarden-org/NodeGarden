@@ -28,8 +28,9 @@ the message. Ask for help before restarting or changing network settings.
 
 - **Nothing has announced itself** — check that the prepared node has
   power and uses the agreed 2.4 GHz network. Look in **Hardware** in case
-  it is already registered. If discovery is unavailable, use **Check
-  again** once the Hub responds.
+  it is already registered. With current firmware, a new node waiting
+  for setup repeats its announcement every minute. Leave it powered,
+  wait a minute once the Hub responds, then use **Check again**.
 - **Offline** — open **Node info and diagnostics** from the node’s
   **Overview** and check **Last contact**. If several nodes stopped
   together, check the Hub connection first.

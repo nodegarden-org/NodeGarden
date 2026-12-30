@@ -83,9 +83,27 @@ replayed stale event would be a lie about the present.
 
 **Exactly one retained topic:** `nodegarden/unprovisioned/{node_id}/hardware_info`.
 
-Discovery is retained because a node announces its hardware once on connect,
-and a hub that starts afterwards must still find it — otherwise onboarding
-would depend on the two processes racing.
+An unprovisioned node subscribes to its setup commands and announces on
+each new connection. It retries after 5 seconds if it cannot queue the
+subscription or announcement. After a successful enqueue it refreshes the
+retained announcement every 60 seconds while still unprovisioned. Refreshes
+reuse the scan for that connection. This lets a late Hub receive the broker's
+copy immediately and gives it another chance after a missed database write.
+
+Current firmware includes `discovery_id`, 16 lowercase hexadecimal characters
+chosen once per boot. The Hub compares it with the last hardware report and
+ignores earlier boots already recorded in registration history. A repeat
+can update a pending node's IP, but cannot undo removal
+or start reinstall recovery after provisioning. A new unprovisioned boot may
+start a new registration or recovery as before. This marker has no authority
+over commands, registrations or OTA sessions. The Hub stores each registration's
+initial report and the current report. Intermediate boots during a long setup
+are not recorded individually, so a replay from such a boot cannot be ruled out.
+
+Upgrade the Hub first. It still accepts older firmware without the field,
+which cannot distinguish replays and sends only on connection. Older Hubs
+can read the new payload but may treat a refresh as a new registration after
+removal or as a reinstall after setup.
 
 That retention is cleared explicitly. On provisioning, the firmware publishes
 an **empty retained payload** to the same topic

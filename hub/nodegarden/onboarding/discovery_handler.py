@@ -1,6 +1,6 @@
 """Discovery handler — MQTT hardware_info → upsert node + runtime state."""
 
-import json, logging
+import json, logging, re
 from datetime import datetime, timezone
 from ..db.sqlite import SQLiteManager
 from ..alerts.lifecycle import (
@@ -93,6 +93,12 @@ class DiscoveryHandler:
         if not isinstance(p, dict):
             return
 
+        discovery_id = p.get("discovery_id")
+        if "discovery_id" in p and (
+            not isinstance(discovery_id, str) or not re.fullmatch(r"[0-9a-f]{16}", discovery_id)
+        ):
+            return
+
         node_id = parts[2]
         now = _now()
         # camera_module / microsd describe attached hardware, not board
@@ -101,8 +107,31 @@ class DiscoveryHandler:
         has_microsd = p.get("microsd") not in (None, False, 0)
 
         conn = self._db.get_connection()
-        board_id, board_source = resolve_reported_board_identity(conn, node_id, p)
         existing = conn.execute("SELECT * FROM nodes WHERE node_id = ?", (node_id,)).fetchone()
+        unchanged = False
+        if existing and discovery_id:
+            try:
+                previous = json.loads(existing["discovered_hardware_json"] or "{}")
+            except ValueError:
+                previous = None
+            if isinstance(previous, dict) and previous.get("discovery_id") == discovery_id:
+                # A delayed refresh, including one retained by the broker,
+                # cannot undo removal or start a reinstall after setup.
+                if existing["removed_at"] is not None or is_recovery_announcement(existing):
+                    return
+                # Preserve runtime updates, e.g. a new IP on reconnect. The
+                # same scan needs neither a metadata rewrite nor a UI event.
+                unchanged = previous == p
+            elif conn.execute(
+                """SELECT 1 FROM node_lifecycle_history
+                   WHERE node_id = ? AND CASE WHEN json_valid(hardware_json)
+                   THEN json_extract(hardware_json, '$.discovery_id') END = ?
+                   LIMIT 1""", (node_id, discovery_id),
+            ).fetchone():
+                # Also reject a replay from an earlier registration. Consult
+                # the history only on a boot change, never on every refresh.
+                return
+        board_id, board_source = resolve_reported_board_identity(conn, node_id, p)
         generation_id = (
             existing["registration_generation"]
             if existing and existing["removed_at"] is None
@@ -164,7 +193,7 @@ class DiscoveryHandler:
                     self._ws,
                     {"node_id": node_id, "event": "firmware_reinstalled"},
                 )
-        elif existing and not reassociated:
+        elif existing and not reassociated and not unchanged:
             # Re-announcement within the same generation. A valid reported id
             # upgrades identity (legacy firmware -> reflashed firmware), but a
             # payload that omits it must not demote what the node already told
@@ -202,7 +231,7 @@ class DiscoveryHandler:
             if self._ws:
                 emit_node_discovered(self._ws, {"node_id": node_id, "has_camera": has_camera})
             log.info("Node %s discovered", node_id)
-        else:
+        elif reassociated:
             # A hardware_info message on the explicitly unprovisioned channel
             # is the only reassociation boundary. Historical rows retain G1;
             # all active state starts empty under G2.
