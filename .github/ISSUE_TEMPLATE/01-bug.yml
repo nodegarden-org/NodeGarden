@@ -1,0 +1,76 @@
+name: "Bug report"
+description: "Something went wrong. Tell us what you saw, even if it happened only once."
+labels:
+  - "type: bug"
+  - "status: needs-triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Write in English or German.** Deutsch ist willkommen.
+        Treat everything here as public, including the title. Remove identifying details. Keep the observation accurate.
+        **Keine Sicherheitsdetails, Zugangsdaten, Fotos oder Rohprotokolle posten.**
+
+        For a possible security issue, keep details private and [check the reporting status](https://github.com/nodegarden-org/NodeGarden/blob/main/SECURITY.md#report-a-security-concern).
+        For setup help or a question, see [Support](https://github.com/nodegarden-org/NodeGarden/blob/main/SUPPORT.md).
+
+        A useful title might be *The chart stays empty after switching gardens*.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did this happen?
+      description: Pick the closest match if you know it.
+      options:
+        - Installation or first start
+        - Adding a node or connecting to Wi-Fi
+        - Gardens, readings or charts
+        - Cameras or journal
+        - Alerts or notifications
+        - Firmware or updates
+        - A guide or instruction
+        - Something else or unsure
+  - type: textarea
+    id: steps
+    attributes:
+      label: "What did you do just before it happened?"
+      description: "A short sequence is enough. Describe what already happened. No need to repeat an update, reset or removal."
+      placeholder: "I opened a garden, chose the last 24 hours and switched to a second garden."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What did you expect?"
+      description: "Describe what should have happened."
+      placeholder: "I expected to see the second garden’s readings."
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: "What happened instead?"
+      description: "Include how often it happened and whether you could continue. Paraphrase any message."
+      placeholder: "The chart was blank. I could still see the most recent reading. It happened once."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NodeGarden version
+      description: Release name or version, if visible. Skip this if you are unsure.
+      placeholder: "For example, the release name on your download"
+  - type: input
+    id: setup
+    attributes:
+      label: "Relevant setup"
+      description: "Only what matters. A device model, browser or installation method is enough. Leave out names, addresses and serial numbers."
+      placeholder: "Raspberry Pi 4, ESP32, Firefox on Linux"
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before posting
+      options:
+        - label: "I left out security details, passwords, codes, network and device identifiers, personal data, private images and raw logs."
+          required: true
