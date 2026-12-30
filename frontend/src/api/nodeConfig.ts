@@ -30,6 +30,7 @@ export type ConfigurationEdit = {
 );
 
 export type SetupRequest = {
+  retry_of_command_id?: string;
   power_marker: number | null;
   request_id: string;
   registration_id: string;
@@ -44,6 +45,7 @@ export type SetupRequest = {
 };
 
 export type SetupDetail = ConfigurationDetail & {
+  can_retry_setup?: boolean;
   origin: string | null;
   request_id: string | null;
   provisioning_state: string;

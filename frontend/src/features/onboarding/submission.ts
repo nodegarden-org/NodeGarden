@@ -11,10 +11,11 @@ type Input = {
   node: NodeSnapshot;
   placement: Pick<SetupRequest, "name" | "garden_id" | "system_id" | "power_marker">;
   payload: ConfigPayload;
+  retryOf?: string;
   current: (fresh: NodeSnapshot) => boolean;
 };
 
-export async function submitSetup({node, placement, payload, current}: Input): Promise<ApplyAttempt> {
+export async function submitSetup({node, placement, payload, current, retryOf}: Input): Promise<ApplyAttempt> {
   const {node_id: id, registration_id: registration, board_identity_source: source} = node;
   const prior = getReceipt(id, registration);
   if (prior) return prior;
@@ -24,6 +25,7 @@ export async function submitSetup({node, placement, payload, current}: Input): P
   const requestId = newRequestId();
   const config = {...payload, onboarding: {
     request_id: requestId, registration_id: registration, expected_identity: identityOf(node),
+    ...(retryOf && {retry_of_command_id: retryOf}),
     applied_version: node.config?.applied_version ?? null, desired_version: node.config?.desired_version ?? null,
     board_profile_id: node.board_profile_id, board_identity_source: source, ...placement,
   }};
