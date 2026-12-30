@@ -106,10 +106,7 @@ rel_step "Version consistency"
 bundle_version="$(tar -xzOf "$BUNDLE" "${PREFIX}/VERSION" | tr -d '[:space:]')"
 check "bundle VERSION is ${VERSION}" test "$bundle_version" = "$VERSION"
 
-bundle_manifest_version="$(tar -xzOf "$BUNDLE" "${PREFIX}/RELEASE.json" \
-  | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
-check "bundle RELEASE.json is ${VERSION}" test "$bundle_manifest_version" = "$VERSION"
-
+# The manifest check below compares the entire bundled copy with this file.
 dist_manifest_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$RELEASE_JSON")"
 check "dist RELEASE.json is ${VERSION}" test "$dist_manifest_version" = "$VERSION"
 
@@ -130,8 +127,8 @@ check "source archive carries the third-party notices" bash -c \
 # ── Manifest shape ────────────────────────────────────────────
 rel_step "RELEASE.json"
 if python3 "${RELEASE_LIB_DIR}/validate-release-manifest.py" \
-     --manifest "$RELEASE_JSON" --state "$STATE"; then
-  rel_ok "RELEASE.json is a valid ${STATE} manifest"
+     --manifest "$RELEASE_JSON" --state "$STATE" --bundle "$BUNDLE"; then
+  rel_ok "RELEASE.json is a valid ${STATE} manifest and matches the bundle byte for byte"
 else
   failures=$((failures + 1))
 fi
