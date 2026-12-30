@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Security concern · Sicherheit"
+    url: "https://github.com/nodegarden-org/NodeGarden/blob/main/SECURITY.md#report-a-security-concern"
+    about: "Check availability first. Keine Details posten oder per E-Mail senden."
+  - name: "Help and questions · Hilfe und Fragen"
+    url: "https://github.com/nodegarden-org/NodeGarden/blob/main/SUPPORT.md"
+    about: "Find setup help or contact us by email. Hilfe zur Einrichtung und Kontakt per E-Mail."

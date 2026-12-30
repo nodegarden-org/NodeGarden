@@ -29,6 +29,7 @@ the displayed state. Ask the test coordinator before retrying or erasing a
 board. Share a redacted description. Database copies, device images and
 diagnostic files can contain credentials.
 
+For help, bug reports or Alpha feedback, see [Support](../SUPPORT.md).
 For security concerns, read the [security policy](../SECURITY.md)
 before sharing any details.
 
