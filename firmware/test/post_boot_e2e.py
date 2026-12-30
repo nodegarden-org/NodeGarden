@@ -29,10 +29,13 @@ Exit status: 0 all checks passed, 1 a check failed.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import struct
 import sys
 import tempfile
+import zlib
 from datetime import timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,7 +77,7 @@ class Node(X.Node):
     def budget(self) -> dict:
         """PB-7: storage restarts counted in the RTC cell; OTA held without a restart."""
         self.cmd("budget")
-        return dict(zip(("used", "hold", "image"), (int(v) for v in self.info["BUDGET"])))
+        return dict(zip(("used", "hold"), (int(v) for v in self.info["BUDGET"])))
 
     def boot_info(self) -> dict:
         self.cmd("boot")
@@ -156,20 +159,20 @@ class Run:
 
 
 # PB-7's RTC cell (ota/restart_budget.h) as the node keeps it in <store>.rtc:
-# the image tag is the first four bytes of the running H(R), big-endian.
-SOURCE_TAG = 0xA0A1A2A3  # the node's stand-in source image H(R) = A0 A1 ...
+# slot, length, and the complete H(R) for the stand-in source.
+SOURCE_IMAGE = (0, 1055952, bytes(range(0xA0, 0xC0)))
 
 
-def candidate_tag(r) -> int:
-    import hashlib
+def candidate_image(r) -> tuple:
     with open(r.art, "rb") as f:
-        return int.from_bytes(hashlib.sha256(f.read()).digest()[:4], "big")
+        data = f.read()
+    return (1, len(data), hashlib.sha256(data).digest())
 
 
-def write_cell(r, used: int, image: int, check_xor: int = 0) -> None:
-    magic = 0x4E475242
-    with open(r.store + ".rtc", "w") as f:
-        f.write(f"{magic} {used} {image} {(~(magic ^ used ^ image) ^ check_xor) & 0xFFFFFFFF}\n")
+def write_cell(r, used: int, image: tuple, check_xor: int = 0) -> None:
+    payload = struct.pack("=IIII32s", 0x4E475232, used, *image)
+    with open(r.store + ".rtc", "wb") as f:
+        f.write(payload + struct.pack("=I", zlib.crc32(payload) ^ check_xor))
 
 
 def events(seen, kind: str) -> list[dict]:
@@ -624,7 +627,7 @@ def storage_storm(binary: str) -> None:
         # (the bootloader aborts the entry), even with the budget spent.
         r = Run(binary, wd)
         r.install()
-        write_cell(r, 3, candidate_tag(r))
+        write_cell(r, 3, candidate_image(r))
         r.reboot(establish=False)
         check(r.node.budget()["used"] == 3, "PS-9a", "the budget is spent before the candidate boot")
         r.node.cmd("fault torn")
@@ -648,7 +651,7 @@ def pb7_boundary(binary: str) -> None:
         # NOT_FOUND, every journal write is UNCERTAIN.
         r = Run(binary, wd)
         r.install()
-        write_cell(r, 3, candidate_tag(r))
+        write_cell(r, 3, candidate_image(r))
         os.environ["NG_E2E_BLANK_EVIDENCE"] = "1"
         os.environ["NG_E2E_STORE_UNCERTAIN"] = "1"
         try:
@@ -667,7 +670,7 @@ def pb7_boundary(binary: str) -> None:
             # The reviewer's post-switch.log: set_boot succeeds, the T06
             # write is not durable, on a VALID source with a spent budget.
             r = Run(binary, wd)
-            write_cell(r, 3, SOURCE_TAG)
+            write_cell(r, 3, SOURCE_IMAGE)
             r.reboot()
             check(r.node.budget()["used"] == 3, f"PE-2{fault}-0", "the source boot honours its spent budget")
             r.op_id, _ = X.dispatch(r.node, r.hub)
@@ -695,7 +698,7 @@ def pb7_boundary(binary: str) -> None:
         r = Run(binary, wd)
         r.install()
         r.reboot(drop=no_grants)
-        write_cell(r, 3, SOURCE_TAG)
+        write_cell(r, 3, SOURCE_IMAGE)
         os.environ["NG_E2E_STORE_UNCERTAIN"] = "1"
         try:
             # Control: the witnessed valid source's R-P4 is UNCERTAIN: held.
@@ -727,13 +730,34 @@ def pb7_boundary(binary: str) -> None:
             r.reboot()  # R-P4 UNCERTAIN: the journal is degraded from here on
             got = []
             for late in (False, True):
-                write_cell(r, 3, SOURCE_TAG)
+                write_cell(r, 3, SOURCE_IMAGE)
                 r.reboot(establish=False)  # R-D1 UNCERTAIN in begin(), decided at the first loop pass
                 if late:
                     r.node.cmd("shim otadata_read_fail 1")
                 r.node.cmd("one")
                 x, u = r.node.exec(), r.node.budget()
                 got.append((x["halted"], x["activation"], u["hold"]))
+            for mode in ("invalid", "duplicate", "different", "unknown"):
+                for count in (1, 3):
+                    write_cell(r, count, SOURCE_IMAGE)
+                    r.reboot(establish=False)
+                    r.node.cmd(f"budget_evidence {mode}")
+                    r.node.cmd("one")
+                    x, u = r.node.exec(), r.node.budget()
+                    check((x["halted"], x["activation"], u["hold"], u["used"]) == (1, 1, 0, count),
+                          f"PE-7-{mode}-{count}", f"restart without charging or holding ({x}, {u})")
+            # No fixture between boots. Unknown identities must never share a count.
+            os.environ["NG_E2E_UNKNOWN_IMAGE"] = "1"
+            try:
+                missing = []
+                for _ in range(5):
+                    r.reboot(establish=False)
+                    r.node.cmd("one")
+                    x, u = r.node.exec(), r.node.budget()
+                    missing.append((x["activation"], u["hold"], u["used"]))
+                check(missing == [(1, 0, 0)] * 5, "PE-8", f"unknown image on each boot: restart ({missing})")
+            finally:
+                del os.environ["NG_E2E_UNKNOWN_IMAGE"]
         finally:
             del os.environ["NG_E2E_STORE_UNCERTAIN"]
         check(got == [(1, 0, 1), (1, 1, 0)], "PE-6",
@@ -742,8 +766,10 @@ def pb7_boundary(binary: str) -> None:
     with tempfile.TemporaryDirectory(prefix="pb_e2e_") as wd:
         # Stale / foreign / corrupt RTC cells (rtc-control.log).
         r = Run(binary, wd)
-        cases = [("poweron", 3, SOURCE_TAG, 0, 0), ("sw", 3, SOURCE_TAG ^ 1, 0, 0), ("sw", 3, SOURCE_TAG, 1, 0),
-                 ("sw", 4, SOURCE_TAG, 0, 0), ("sw", 3, SOURCE_TAG, 0, 3)]
+        slot, length, digest = SOURCE_IMAGE
+        other = (slot, length, digest[:-1] + b"\x00")
+        cases = [("poweron", 3, SOURCE_IMAGE, 0, 0), ("sw", 3, other, 0, 0), ("sw", 3, SOURCE_IMAGE, 1, 0),
+                 ("sw", 4, SOURCE_IMAGE, 0, 0), ("sw", 3, SOURCE_IMAGE, 0, 3)]
         got = []
         for reset, used, image, xor, _ in cases:
             write_cell(r, used, image, xor)

@@ -325,6 +325,8 @@ class BootControl {
   virtual bool markValid() = 0;
   // esp_ota_check_rollback_is_possible().
   virtual bool rollbackPossible() = 0;
+  // Retire the startup timer before entering a supervised rollback HOLD.
+  virtual void onRollbackHold() = 0;
   // esp_ota_mark_app_invalid_rollback_and_reboot(). On a device it returns
   // only on failure (false). A host model returns true when the device would
   // now restart into the other image.

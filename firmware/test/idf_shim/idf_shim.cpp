@@ -654,6 +654,7 @@ esp_err_t esp_timer_start_once(esp_timer_handle_t timer, uint64_t timeout_us) {
 
 esp_err_t esp_timer_stop(esp_timer_handle_t timer) {
   ++IdfShim::dev().timer_stops;
+  if (g_started == timer && IdfShim::dev().timer_fire_on_stop) IdfShim::fireTimer();
   if (g_started == timer) IdfShim::dev().timer_running = false;
   return ESP_OK;
 }
