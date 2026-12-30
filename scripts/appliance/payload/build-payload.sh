@@ -18,10 +18,8 @@
 #
 # Nothing here installs NodeGarden, generates a credential, or publishes
 # anything. The payload is an immutable INPUT that D3.4 consumes on first
-# boot. VERSION still reads 0.1.0-alpha.2 because VERSION has not been
-# bumped, but the manifest says plainly that this is an internal development
-# candidate built from a source tree newer than v0.1.0-alpha.2 — see
-# CANDIDATE_ID, CLASSIFICATION and OFFICIAL_RELEASE in the manifest.
+# boot. VERSION identifies the source version. CANDIDATE_ID identifies the
+# exact internal build. The manifest records CLASSIFICATION and OFFICIAL_RELEASE.
 #
 # WHY THIS RUNS OUTSIDE THE IMAGE
 #
@@ -476,11 +474,8 @@ write_manifest() {
 # NodeGarden Appliance — embedded payload manifest.
 #
 # WHAT THIS IS
-#   An INTERNAL DEVELOPMENT candidate assembled from source newer than
-#   v0.1.0-alpha.2. It is NOT the official v${SOURCE_VERSION} release and must
-#   never be described as one. VERSION still reads ${SOURCE_VERSION} because
-#   VERSION has not been bumped; CANDIDATE_ID below is this composition's own
-#   identity, and it is deliberately not shaped like a version number.
+#   This internal development candidate uses source version ${SOURCE_VERSION}.
+#   CANDIDATE_ID identifies this build. It is not an official release.
 #
 # WHAT D3.4 DOES WITH IT
 #   Verifies SHA256SUMS, loads every IMAGE_*_ARCHIVE into Docker, checks that
