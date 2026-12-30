@@ -112,6 +112,12 @@ export function AssignStep({data, gardens, onUpdate, addingSystem, chooseNewSyst
           artwork:<Illustration kind="system" imageId={s.imageId}/>})),
           {value:NEW, label:"Create a system", icon:PLUS}]}
       />
+      {(addingSystem || data.systemId) && (
+        <button type="button" className="fe-textbutton fe-place__clear" onClick={event => {
+          event.currentTarget.closest("section")?.querySelector<HTMLInputElement>('input[name="system"]:checked')?.focus();
+          selectSystem("");
+        }}>{addingSystem ? "Cancel" : "Clear selection"}</button>
+      )}
       {addingSystem && <InlineCreate connected={connected} label="New system name" placeholder="Raised Bed"
         value={systemName} onChange={setSystemName} action="Create system" onCreate={saveSystem}
         busy={busy} error={createSystem.error}/>}

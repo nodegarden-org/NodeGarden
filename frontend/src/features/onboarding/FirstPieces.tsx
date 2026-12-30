@@ -11,7 +11,7 @@ export type PickOption = { value: string; label: string; detail?: string; art?: 
  * A single choice as illustrative cards: a native radio group (arrow keys,
  * one tab stop), the radio visually hidden, the card showing the state
  * with its own indicator. An action option (e.g. Create a garden) is a
- * full-width dashed row. Choosing never navigates.
+ * compact inline choice. Choosing never navigates.
  *
  * `clearable` (final polish) makes the choice genuinely optional: nothing
  * is preselected, and choosing the selected card again (click, tap or
@@ -90,7 +90,7 @@ export function NodeAnchor({ art, artwork, name, board, nodeId, status, action, 
       </div>
       {children}
       {details && (
-        <details className="fe-more fe-more--center fe-nodeanchor__more">
+        <details className="fe-more fe-nodeanchor__more">
           <summary><Info aria-hidden="true" className="fe-more__icon" /> Identity details <ChevronDown aria-hidden="true" className="fe-more__chev" /></summary>
           {details}
         </details>

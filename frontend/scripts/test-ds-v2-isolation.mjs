@@ -93,10 +93,10 @@ assert.deepEqual(imports([
 // *every* source module also catches a lazy helper reached through a re-export.
 const boardImports = new Map([
   ["features/explore/exampleBook.ts", ["product/types"]],
-  ["features/dashboard/FirstRunPage.tsx", ["DesignSystemRoot", "layout/Brand", "product/SchematicArt"]],
+  ["features/dashboard/FirstRunPage.tsx", ["DesignSystemRoot", "layout/Brand"]],
   ["features/onboarding/FirstPieces.tsx", ["product/SchematicArt", "product/types"]],
   ["features/onboarding/InstallBoard.tsx", ["primitives/Button", "primitives/Choice"]],
-  ["features/onboarding/OnboardingPage.tsx", ["primitives/Button", "primitives/Field", "primitives/StateNotice", "product/SchematicArt"]],
+  ["features/onboarding/OnboardingPage.tsx", ["primitives/Button", "primitives/Field", "primitives/StateNotice"]],
   ["features/onboarding/OnboardingWizard.tsx", ["primitives/StateNotice"]],
   ["features/onboarding/hardware/SetupSensors.tsx", ["primitives/StateNotice"]],
   ["features/onboarding/steps/ApplyStep.tsx", ["primitives/Button"]],

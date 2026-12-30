@@ -3,22 +3,46 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target-min);
+  scroll-margin-block: var(--space-xs);
   color: var(--info);
   text-decoration: underline;
   text-underline-offset: var(--space-2xs);
 }
 
 /* ---------- Board composition ---------- */
-[data-ngds] .detail-page { display: grid; gap: var(--space-md); align-content: start; padding-bottom: var(--space-2xl); }
-[data-ngds] .detail-board-head { display: grid; gap: var(--space-xs); }
-[data-ngds] .detail-stack { display: grid; gap: var(--space-lg); align-content: start; padding-top: var(--space-md); }
+[data-ngds] .detail-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-content: start;
+  padding-bottom: var(--space-md);
+  overflow-wrap: anywhere;
+}
+[data-ngds] .detail-board-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+}
+[data-ngds] .detail-board-head .ngds-crumbs ol { column-gap: var(--space-xs); }
+[data-ngds] .detail-board-head .ngds-crumbs [aria-current="page"] { font-weight: 600; }
+[data-ngds] .detail-stack { display: grid; gap: 1.75rem; align-content: start; padding-top: var(--space-sm); }
 [data-ngds] .detail-stack > .ngds-facts > .ngds-panel__title {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 [data-ngds] .detail-page .ngds-tabpanel > .ngds-board { padding-top: var(--space-md); }
 [data-ngds] .detail-section { display: grid; gap: var(--space-sm); }
-[data-ngds] .detail-section__title { font: var(--font-section); }
+[data-ngds] .detail-page :is(.detail-section__title, .ngds-facts > .ngds-panel__title, .nd-readings-toolbar h2) {
+  font: var(--font-spatial-title);
+  letter-spacing: var(--tracking-spatial-title);
+}
+[data-ngds] .detail-section > .ngds-helper {
+  font: var(--font-spatial-caption);
+  margin-top: calc(-1 * var(--space-2xs));
+  text-wrap: pretty;
+}
+[data-ngds] .detail-section > .ngds-helper + div { margin-top: var(--space-2xs); }
 [data-ngds] .detail-cards {
   display: grid;
   gap: var(--space-sm);
@@ -26,36 +50,30 @@
 }
 /* Row cards adapt to the board width: one column on phones, two or more
    when the Information Board has room. */
-[data-ngds] .detail-cards[data-layout="row"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+[data-ngds] .detail-cards[data-layout="row"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 [data-ngds] .detail-readings {
   container-type: inline-size;
   display: grid;
   gap: var(--space-sm);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 
 [data-ngds] .detail-page :is(.detail-stack, .detail-section, .detail-cards, .ngds-tabpanel),
 [data-ngds] .detail-page > * { min-width: 0; }
-[data-ngds] .detail-page { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
-[data-ngds] .detail-board-head {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
 [data-ngds] .detail-actions { display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: center; }
-[data-ngds] .detail-page .ngds-tab { overflow-wrap: normal; }
 
-/* Spend the hero offset before scrolling a tall detail column. Keep the
-   object at its natural height and leave room for the link's focus ring. */
+/* Safe centring keeps the top of a long description and its evidence link
+   reachable. The object and the board still scroll independently. */
 @media (min-width: 850px) {
   [data-ngds] .ngds-spatial[data-mode="detail"] .ngds-spatial__anchor {
-    padding-block: 0 var(--space-xs);
-    grid-template-rows: minmax(0, var(--hero-offset)) max-content;
+    align-content: safe center;
+    grid-auto-rows: max-content;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--space-xs);
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  [data-ngds] .ngds-spatial[data-mode="detail"] .ngds-spatial__anchor > * {
-    grid-row: 2;
-  }
+  [data-ngds] .detail-node-anchor { --hero-art-w: 300px; width: 100%; }
 }
 [data-ngds] .detail-node-anchor { overflow-wrap: anywhere; }
 /* The narrow, side-by-side phone layout alone needs a zoom safeguard.
@@ -69,14 +87,108 @@
     }
   }
 }
-[data-ngds] .detail-page .nd-readings-toolbar { flex-wrap: wrap; }
-[data-ngds] .detail-page .nd-readings-ranges { max-width: 100%; flex-wrap: wrap; }
-/* Keep the short targets wide and wrap whole options, including the calendar icon. */
+
+/* Keep complete tab labels, unavailable states and the custom-range control
+   readable when the board is too narrow for a single row. */
+[data-ngds] .detail-page .nd-readings-toolbar { flex-wrap: wrap; align-items: center; }
+[data-ngds] .detail-page :is(.ngds-tablist, .nd-readings-ranges) {
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border: 0;
+  border-radius: var(--radius-spatial);
+  background: var(--bg-app);
+}
+[data-ngds] .detail-page .ngds-tab,
 [data-ngds] .detail-page .nd-readings-ranges button {
   flex: 1 0 auto;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  max-width: 100%;
+  padding: 0 var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--font-body);
+  font-weight: 570;
+  letter-spacing: -0.012em;
+  overflow-wrap: normal;
+}
+[data-ngds] .detail-page .ngds-tab { flex-basis: 0; min-width: min-content; }
+[data-ngds] .detail-page .nd-readings-ranges { display: inline-flex; }
+[data-ngds] .detail-page .nd-readings-ranges svg { flex: none; }
+[data-ngds] .detail-page .nd-readings-ranges button {
   min-width: calc(var(--touch-target-min) + var(--space-sm));
   white-space: nowrap;
 }
+[data-ngds] .detail-page :is(.ngds-tab, .nd-readings-ranges button):hover { background: var(--bg-surface-soft); }
+[data-ngds] .detail-page :is(.ngds-tab[aria-selected="true"], .nd-readings-ranges button.is-active) {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--elevation-segment);
+  font-weight: 650;
+}
+@media (max-width: 849.98px) {
+  [data-ngds] .detail-page .ngds-tab { flex: 1 1 auto; font: var(--font-spatial-pill); padding-inline: var(--space-2xs); }
+}
+@media (max-width: 419.98px) {
+  [data-ngds] .detail-page .ngds-tablist { gap: 0; }
+  [data-ngds] .detail-page .ngds-tab { font: var(--font-helper); letter-spacing: var(--tracking-page); }
+}
+
+/* Inset surfaces keep the full object context and the measurement source.
+   Attention and critical channels retain their existing status outline. */
+[data-ngds] .detail-page :is(.ngds-object-card, .ngds-mc) {
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+  padding: var(--space-md);
+}
+[data-ngds] .detail-page .ngds-object-card,
+[data-ngds] .detail-page .ngds-mc:not([data-state="attention"], [data-state="critical"]) { border-color: transparent; }
+[data-ngds] .detail-page .ngds-object-card:has(.ngds-object-card__link:hover),
+[data-ngds] .detail-page .ngds-mc:has(.ngds-mc__expand:hover) { background: var(--bg-app); }
+[data-ngds] .detail-page .ngds-object-card:has(.ngds-object-card__link:hover),
+[data-ngds] .detail-page .ngds-mc:not([data-state="attention"], [data-state="critical"]):has(.ngds-mc__expand:hover) {
+  border-color: var(--border-subtle);
+}
+[data-ngds] .detail-cards .ngds-object-card { column-gap: var(--space-sm); row-gap: var(--space-2xs); }
+[data-ngds] .detail-cards .ngds-object-card .ngds-object-card__name {
+  font: var(--font-object-title);
+  letter-spacing: var(--tracking-spatial-title);
+}
+[data-ngds] .detail-cards .ngds-eyebrow { font: var(--font-object-kind); }
+[data-ngds] .detail-cards .ngds-object-card__preview {
+  border: 0;
+  justify-content: flex-start;
+  gap: 0 var(--space-xs);
+  padding-top: var(--space-2xs);
+  font: var(--font-helper);
+}
+[data-ngds] .detail-cards .ngds-object-card__preview strong { text-align: left; font-weight: 560; }
+[data-ngds] .detail-cards .ngds-assessment { margin-top: calc(var(--space-sm) / 2); }
+[data-ngds] .detail-cards .ngds-assessment__label { font: var(--font-spatial-state); gap: var(--space-2xs); }
+[data-ngds] .detail-cards .ngds-assessment__label svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+[data-ngds] .detail-page .ngds-focus { padding: 0; border: 0; }
+[data-ngds] .detail-page .ngds-mc { gap: var(--space-sm); }
+[data-ngds] .detail-page .ngds-mc__kind { background: var(--bg-surface); border-radius: var(--radius-full); }
+[data-ngds] .detail-page .ngds-mc[data-density="compact"] .ngds-mc__name { font: var(--font-instrument-title); }
+[data-ngds] .detail-page .ngds-mc[data-density="compact"]:not([data-textual="true"]) .ngds-mc__metric { font: var(--font-metric); }
+[data-ngds] .detail-page .ngds-mc__reading { align-self: start; }
+[data-ngds] .detail-page .ngds-status {
+  border-radius: var(--radius-full);
+  padding: var(--space-2xs) var(--space-xs);
+  font-weight: 570;
+}
+[data-ngds] .detail-page .ngds-facts { border: 0; padding: 0; background: transparent; }
+[data-ngds] .detail-page :is(.ngds-mc__meta, .ngds-facts__row, .ngds-facts__details) {
+  border-color: color-mix(in srgb, var(--border-subtle) 58%, transparent);
+}
+[data-ngds] .detail-page .ngds-facts__row { padding-block: var(--space-xs); }
+[data-ngds] .detail-page .ngds-facts__details summary { font-weight: 550; }
+
 [data-ngds] .detail-page .nd-preconditions { justify-content: start; }
 [data-ngds] .detail-page .nd-preconditions:empty { display: none; }
 [data-ngds] .detail-page .gd-menu-item { min-height: var(--touch-target-min); }
@@ -84,3 +196,32 @@
 [data-ngds] .detail-page .nd-title-edit input { flex: 1; min-width: 0; }
 [data-ngds] .detail-page .nd-title-edit svg { position: static; }
 [data-ngds] .detail-page .gd-rename { grid-column: 1 / -1; }
+
+/* Garden, System and Node actions share a small-screen constraint. A
+   native select sizes itself to the longest name unless both its field
+   and the enclosing grid can shrink. Scroll the dialog, not the scrim. */
+[data-ngds] :is(.gd-scrim, .nha-scrim) { grid-template-columns: minmax(0, 1fr); }
+[data-ngds] :is(.gd-dialog, .nha-dialog) {
+  min-width: 0;
+  max-height: calc(100dvh - 2 * var(--space-lg));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+[data-ngds] .gd-dialog {
+  max-height: calc(100dvh - 2 * var(--space-md));
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-ngds] :is(.gd-dialog, .nha-dialog) :is(.gd-dialog-body, .gd-dialog-field, .nha-field, input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+[data-ngds] :is(.gd-dialog-foot, .nha-dialog-foot) { flex-wrap: wrap; }
+[data-ngds] :is(.gd-dialog-foot, .nha-dialog-foot) .ng-btn { white-space: normal; }
+[data-ngds] .nha-dialog .nha-error { position: static; max-width: 100%; }
+@media (max-width: 849.98px) {
+  [data-ngds] .nha-root > :is(.nha-toast, .nha-error) {
+    bottom: calc(var(--touch-target-min) + var(--space-2xl) + env(safe-area-inset-bottom));
+    max-width: min(24rem, calc(100vw - 2 * var(--space-lg)));
+  }
+}

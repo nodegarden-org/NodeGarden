@@ -237,6 +237,8 @@ assert.match(firstRunMarkup, /Welcome to/);
 assert.match(firstRunMarkup, /Explore NodeGarden/);
 assert.match(firstRunMarkup, /Start growing/);
 assert.match(firstRunMarkup, /Hub connected/);
+assert.match(firstRunMarkup, /illustrations\/768\/system\.grow-tower\.strawberry\.webp/);
+assert.match(firstRunMarkup, /illustrations\/768\/system\.pot\.herbs\.webp/);
 assert.doesNotMatch(firstRunMarkup, /app-shell|ngds-dock|simulated/i);
 assert.equal((firstRunMarkup.match(/class="fe-choice"/g) ?? []).length, 2);
 
