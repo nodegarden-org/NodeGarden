@@ -108,13 +108,18 @@ register the board again.
 ## I want to replace or remove a node
 
 > [!CAUTION]
-> **Remove from Hub** can permanently delete snapshots and time-lapses,
-> even if removal reports an error. Never use it to fix a connection.
+> **Remove from Hub** permanently deletes snapshots and time-lapses
+> once the registration ends. Never use it to fix a connection.
 
-Ask the coordinator to confirm the physical board, check for pending
-operations and preserve any pictures or videos you need **before**
-removal. If you already tried removing it, stop and report what happened.
-Registering a replacement cannot guarantee recovery of the old records.
+Confirm the board and save any pictures or videos you need first. If a
+request times out, refresh Hardware and check the node before trying again.
+
+- **Last removal stopped** means that attempt permanently deleted no
+  camera files. Check storage and your saved copies before trying again.
+- **Camera recovery pending** means files may be temporarily unavailable.
+  Keep storage connected and contact support. Do not repeat removal.
+- **Camera cleanup pending** means the registration ended. The Hub retries
+  cleanup automatically. Registering a replacement cannot recover the media.
 
 ## Ask for help
 

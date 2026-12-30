@@ -908,27 +908,40 @@ PATCH /api/nodes/{node_id}
 ### Registration removal
 
 > [!WARNING]
-> Removal permanently deletes camera media. Even a failed attempt can
-> destroy files. Recheck the registration and remaining media before
-> deciding whether to continue. Do not use removal to troubleshoot a node.
+> Once the registration ends, removal permanently deletes camera media.
+> Save important media first. After an uncertain response, recheck the
+> registration and the media status before deciding whether to continue.
 
 ```text
+GET /api/nodes/removal/media
+  Purpose:    Check removal outcomes after a reload or a lost response.
+  Response:   items [{node_id, registration_id, state}], cleanup_pending
+              and recovery_pending (Hub-wide counts of operations).
+              Each active registration has at most one item, for its
+              latest recorded camera removal attempt. Never show an
+              earlier registration's message for a reused board.
+  States:     media_removal_started     Wait, then check again.
+              media_removal_cancelled   Stopped before permanent deletion.
+              media_restore_pending     Some files may be unavailable.
+                                        Keep storage connected and seek help.
+
 DELETE /api/nodes/{node_id}
   Purpose:    Remove the active registration from the hub
-  Source:     Camera filesystem and metadata, then the registry transaction
+  Source:     Camera media and node_events, then the registry transaction
   Query:      expected_registration_id (optional, supplied by the UI)
-  Response:   204 No Content
-  Notes:      The Hub checks the active registration and any supplied
-              identity before purging its reinstall lineage, stopping at
-              reassociation. It unlinks timelapses and removes their rows
-              and leases, then processes snapshots. These steps commit
-              separately from ending the registration.
-
-              If a file cannot be removed, 500 storage_failed can leave
-              the registration active with only some media remaining.
-              The final transaction checks the registration again.
-              A changed generation returns 409 registration_changed.
-              Neither outcome restores deleted files.
+  Response:   204 No Content after cleanup.
+              202 {"media_state":"media_cleanup_pending"} when the
+              registration ended but the Hub must finish cleanup.
+              409 media_busy during incompatible work. Check before retry.
+              409 registration_changed for a changed registration.
+              500 storage_failed includes detail.media_state with the
+              cancellation or pending restoration state shown above.
+  Notes:      The Hub checks registration and media ownership, stages
+              reversible moves across the reinstall lineage and rechecks
+              both before committing. Reassociation stops the lineage.
+              Before commit, recover by restoring original paths. After
+              commit, only staged names are eligible for disposal. The Hub
+              retries unfinished work on startup and before retention.
 
               The transaction terminalizes pending/sent Commands as failed
               with failure_reason=node_removed, invalidates pending

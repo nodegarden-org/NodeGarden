@@ -1,3 +1,4 @@
+import { MediaRemovalNotice } from "./MediaRemovalNotice";
 import { ContextEntry } from "../journal/JournalComposer";
 import { watchRemoval, confirmRemoval } from "./removalRequests";
 import { identityOf } from "./configurationModel";
@@ -250,6 +251,7 @@ function NodeDetail({ nodeId }: { nodeId: string }) {
               ...(node.config?.applied_revision_status === "known" ? [detail.appliedConfig.refetch()] : [])])} />
         )}
 
+        <MediaRemovalNotice node={node} />
         {node.runtime_mode === "safe_mode" && <SafeModeBlock node={node} assessment={detail.assessment.data} />}
         {detail.reconciliation?.state === "reconciling" && <div className="nd-reconciliation" role="status"><RefreshCw size={17} aria-hidden="true" /><span><strong>Updating node configuration…</strong> Snapshot, Inventory, and Assessment are being reconciled before NodeGarden combines their evidence.</span></div>}
         {findPresentation && <FindStatusBar presentation={findPresentation} onDismiss={() => setFindState(null)} />}

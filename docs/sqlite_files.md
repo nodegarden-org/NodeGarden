@@ -113,9 +113,15 @@ Triggers assign the current generation to legacy/direct inserts. Journal rows
 add the FK-free `node_generation_snapshot`, preventing a later same-ID G2 from
 being presented as the current target of a G1 journal entry.
 
-[Removal](api_endpoints.md#registration-removal) purges camera files
-and their rows before the transaction that ends the registration. A
-failure can leave the registration active with only part of its media.
+[Removal](api_endpoints.md#registration-removal) uses a technical camera
+event (`ngrm_` plus a random ID) as a recovery marker. The Hub keeps media
+rows until cleanup. `media_removal_started` and `media_restore_pending`
+require restoration. The registration transaction switches the event to
+`media_cleanup_pending`. The Hub drops this marker with the last cleanup
+batch. A cancelled attempt remains visible as `media_removal_cancelled`.
+The event details store the number of pre-existing missing files
+(`missing_before`) without filesystem paths. Pending markers must survive
+retention, backup and recovery.
 The final transaction ends active work, rules, runtime and configuration
 ownership. Config revisions, terminal commands, calibration samples and
 event history retain their separate lifetimes. In-memory cleanup and

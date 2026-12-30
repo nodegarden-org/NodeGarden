@@ -115,7 +115,7 @@ def exercise(db):
     app = FastAPI()
     app.state.calibration_sessions = Mock()
     request = Request({"type": "http", "app": app})
-    with patch("nodegarden.api.nodes.purge_node_camera_media", side_effect=MediaPurgeFailed(1, 0)):
+    with patch("nodegarden.api.nodes.purge_node_camera_media", side_effect=MediaPurgeFailed("media_removal_cancelled")):
         with pytest.raises(HTTPException) as error:
             delete_node("C4A012", request, db)
         assert error.value.status_code == 500
