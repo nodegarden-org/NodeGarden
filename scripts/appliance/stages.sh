@@ -1230,7 +1230,7 @@ stage_install_firstboot() {
     nodegarden-appliance-identity.service
     nodegarden-appliance-bootstrap.service
   )
-  for unit in service.py evidence.py network.py retry_action.py "${bootstrap_units[@]}"; do
+  for unit in service.py evidence.py network.py retry_action.py growth.css "${bootstrap_units[@]}"; do
     [ -f "${bootstrap_source}/${unit}" ] && [ -r "${bootstrap_source}/${unit}" ] \
       || app_fail "Missing bootstrap asset: bootstrap/${unit}" "" ""
   done
@@ -1349,14 +1349,15 @@ stage_install_firstboot() {
   ln -s /usr/lib/systemd/system/nodegarden-appliance-converge.timer \
     "${etc_units}/timers.target.wants/nodegarden-appliance-converge.timer"
 
-  # The bootstrap surface (D4.1b). Source modules, not executables: the unit
-  # runs them through the image's own /usr/bin/python3. Enabled the way the
-  # convergence timer is — a fixed wants-link, no live systemd manager.
+  # The bootstrap surface (D4.1b). The image's /usr/bin/python3 runs the
+  # service, which embeds the local growth artwork in the first response.
+  # A fixed wants-link enables the unit without a live systemd manager.
   install -d -o 0 -g 0 -m 0755 "${library_root}/bootstrap" "${library_root}/status"
   install -o 0 -g 0 -m 0644 "${bootstrap_source}/service.py" "${library_root}/bootstrap/service.py"
   install -o 0 -g 0 -m 0644 "${bootstrap_source}/evidence.py" "${library_root}/bootstrap/evidence.py"
   install -o 0 -g 0 -m 0644 "${bootstrap_source}/network.py" "${library_root}/bootstrap/network.py"
   install -o 0 -g 0 -m 0644 "${bootstrap_source}/retry_action.py" "${library_root}/bootstrap/retry_action.py"
+  install -o 0 -g 0 -m 0644 "${bootstrap_source}/growth.css" "${library_root}/bootstrap/growth.css"
   install -o 0 -g 0 -m 0644 "$status_source" "${library_root}/status/status.py"
   install -o 0 -g 0 -m 0644 "$status_writer_source" "${library_root}/status/lib.sh"
   install -d -o 0 -g 0 -m 0755 "${ROOT_MNT}/usr/lib/sysusers.d"
@@ -1688,6 +1689,7 @@ stage_assert_prepared_not_installed() {
     fi
     local bootstrap_missing=0
     for expected in bootstrap/service.py bootstrap/evidence.py bootstrap/network.py bootstrap/retry_action.py \
+                    bootstrap/growth.css \
                     status/status.py status/lib.sh recovery/retry_convergence.py bridge/retry_bridge.py \
                     wifi/wifi_owner.py provisioning/wifi_provision.py; do
       [ -f "${ROOT_MNT}/usr/lib/nodegarden-appliance/${expected}" ] \

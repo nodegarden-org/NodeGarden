@@ -1237,6 +1237,7 @@ D41B_INVENTORY = (
     "usr/lib/nodegarden-appliance/bootstrap/evidence.py",
     "usr/lib/nodegarden-appliance/bootstrap/network.py",
     "usr/lib/nodegarden-appliance/bootstrap/retry_action.py",
+    "usr/lib/nodegarden-appliance/bootstrap/growth.css",
     "usr/lib/nodegarden-appliance/status/status.py",
     "usr/lib/nodegarden-appliance/status/lib.sh",
     "usr/lib/sysusers.d/nodegarden-appliance-bootstrap.conf",
@@ -1606,6 +1607,7 @@ def test_the_qualifier_binds_d41b_content_to_canonical_source_hashes():
         ("${D41B_LIB}/bootstrap/evidence.py", "${SCRIPT_DIR}/bootstrap/evidence.py"),
         ("${D41B_LIB}/bootstrap/network.py", "${SCRIPT_DIR}/bootstrap/network.py"),
         ("${D41B_LIB}/bootstrap/retry_action.py", "${SCRIPT_DIR}/bootstrap/retry_action.py"),
+        ("${D41B_LIB}/bootstrap/growth.css", "${SCRIPT_DIR}/bootstrap/growth.css"),
         ("${D41B_LIB}/status/status.py", "${SCRIPT_DIR}/status/status.py"),
         ("${D41B_LIB}/status/lib.sh", "${SCRIPT_DIR}/status/lib.sh"),
         ("${IDENTITY_UNIT}", "${SCRIPT_DIR}/bootstrap/nodegarden-appliance-identity.service"),
@@ -1617,7 +1619,7 @@ def test_the_qualifier_binds_d41b_content_to_canonical_source_hashes():
     assert 'sha256sum "$d41b_source"' in q
     assert "= 0:0:644 ]" in q
     assert "= 0:0:755 ]" in q
-    assert '"evidence.py network.py retry_action.py service.py"' in q
+    assert '"evidence.py growth.css network.py retry_action.py service.py"' in q
     assert '"lib.sh status.py"' in q
     assert "d42_find_independent_status_writer_units" in q
     assert "no independent appliance status writer service or timer" in q
