@@ -1,13 +1,24 @@
-/* P4.5a uses the setup workspace and selection tiles in the connected shell. */
+/* Settings uses one document. Keep the narrow category form readable
+   until the navigation and the form can sit alongside each other. */
 [data-ngds] .fe-workspace.living-settings {
-  width: min(100%, 40rem);
+  width: min(100%, 44rem);
+  margin-inline: auto;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-md);
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  gap: var(--space-lg);
+  padding: var(--space-lg) clamp(var(--space-lg), 3vw, var(--space-2xl));
+  background: var(--bg-surface);
+  border-radius: var(--radius-spatial);
+  box-shadow: var(--elevation-spatial);
   font: var(--font-body);
   overflow-wrap: anywhere;
+  container: settings / inline-size;
 }
-[data-ngds] .living-settings :is(a, summary, button) { scroll-margin-block: 6rem 8rem; }
+[data-ngds] .living-settings[data-overview] { width: min(100%, var(--measure-welcome)); }
+[data-ngds] .living-settings .sw-title__h { letter-spacing: var(--tracking-welcome); }
+[data-ngds] .living-settings :is(a, summary, button, select, input) { scroll-margin-block: 6rem 8rem; }
+[data-ngds] .living-settings .ngds-button { border-radius: var(--radius-full); }
+[data-ngds] .living-settings .ngds-input { border-radius: var(--radius-md); }
+[data-ngds] .living-settings input::placeholder { color: var(--text-muted); opacity: 1; }
 [data-ngds] .living-settings :is(a, summary) {
   color: var(--info);
   text-decoration: none;
@@ -33,52 +44,120 @@
   align-items: center;
   color: var(--text-primary);
 }
-[data-ngds] .st-category, [data-ngds] .st-garden {
-  border: var(--border-width) solid var(--border-subtle);
+/* The overview shows all six destinations. The advanced link remains
+   secondary and keeps its own expanded state. */
+[data-ngds] .living-settings :is(.st-category, .st-advanced) {
+  padding: var(--space-sm);
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  font: var(--font-object-title);
+  letter-spacing: var(--tracking-spatial-title);
 }
-[data-ngds] .st-category { padding: var(--space-sm); }
-[data-ngds] .st-icon {
+[data-ngds] :is(.st-category, .st-garden) { background: var(--bg-inset); }
+[data-ngds] .living-settings .st-advanced {
+  color: var(--text-secondary);
+  font: var(--font-card);
+  letter-spacing: normal;
+  border-color: var(--border-subtle);
+}
+[data-ngds] .st-icon,
+[data-ngds] .living-settings .st-advanced > svg:first-child {
   display: grid;
   place-items: center;
   width: var(--touch-target-min);
   height: var(--touch-target-min);
-  border-radius: var(--radius-md);
-  color: var(--info);
-  background: var(--selection-bg);
+  border-radius: var(--radius-full);
+  color: var(--action-bg);
+  background: var(--bg-surface);
 }
-[data-ngds] .living-settings strong { font: var(--font-section); }
-[data-ngds] .st-description { display: block; color: var(--text-secondary); font: var(--font-body); }
-[data-ngds] .st-category > svg, [data-ngds] .st-space > svg:last-child { color: var(--text-secondary); }
-[data-ngds] .st-category:hover { border-color: var(--border-strong); }
-[data-ngds] .st-category[aria-current] { border-color: var(--selection-indicator); background: var(--selection-bg); }
-[data-ngds] .st-advanced {
-  border-top: var(--border-width) solid var(--border-subtle);
-  margin-top: var(--space-xs);
-  padding-top: var(--space-xs);
+[data-ngds] .living-settings .st-advanced > svg:first-child {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  padding: var(--space-sm);
 }
-[data-ngds] .living-settings .st-advanced { min-height: calc(var(--touch-target-min) + var(--space-xs)); font: var(--font-card); }
+[data-ngds] .living-settings :is(.st-category, .st-space, .nt-link) strong {
+  font: var(--font-object-title);
+  letter-spacing: var(--tracking-spatial-title);
+}
+[data-ngds] .st-description {
+  display: block;
+  margin-top: var(--space-2xs);
+  color: var(--text-secondary);
+  font: var(--font-spatial-caption);
+  letter-spacing: normal;
+}
+[data-ngds] .st-category > svg, [data-ngds] .st-space > svg:last-child { color: var(--text-muted); }
+[data-ngds] .living-settings :is(.st-category, .st-advanced):hover {
+  background: var(--bg-app);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+[data-ngds] .living-settings :is(.st-category[aria-current="page"], .st-advanced[aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--action-bg) 10%, var(--bg-surface));
+  color: var(--text-primary);
+}
+[data-ngds] .st-category[aria-current="page"] .st-icon,
+[data-ngds] .living-settings .st-advanced[aria-expanded="true"] > svg:first-child {
+  background: var(--action-bg);
+  color: var(--action-text);
+}
 [data-ngds] .st-advanced[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
-[data-ngds] .st-advanced svg:first-child, [data-ngds] .st-space > svg:first-child { color: var(--info); }
 [data-ngds] .st-back, [data-ngds] .st-create, [data-ngds] .st-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
   justify-self: start;
-  font: var(--font-card);
+  font: var(--font-body-strong);
 }
-[data-ngds] .living-settings :is(.st-space, .st-create, .st-back, .st-advanced, summary):hover { color: var(--info); text-decoration: underline; }
-[data-ngds] .st-garden { padding: var(--space-xs) var(--space-md); }
+[data-ngds] .living-settings .st-back { color: var(--text-secondary); }
+[data-ngds] .living-settings :is(.st-space, .st-create, .st-back, summary):hover {
+  color: var(--info);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2xs);
+}
+[data-ngds] .st-garden { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-lg); }
 [data-ngds] .st-space { padding-block: var(--space-xs); }
+[data-ngds] .st-space > svg:first-child { color: var(--info); }
 [data-ngds] .st-space:first-child > svg:first-child { color: var(--assessment-ok); }
 [data-ngds] .st-space:first-child:not(:last-child) {
   border-bottom: var(--border-width) solid var(--border-subtle);
   margin-bottom: var(--space-2xs);
   padding-bottom: var(--space-sm);
 }
-[data-ngds] .st-content h2 { margin: var(--space-xs) 0 var(--space-sm); font: var(--font-section); }
-[data-ngds] .st-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-ngds] .st-content h2 {
+  margin: var(--space-xs) 0 var(--space-sm);
+  font: var(--font-spatial-title);
+  letter-spacing: var(--tracking-spatial-title);
+}
+[data-ngds] .st-content :is(.nc-nc__head, .nt-heading) h2 { margin: 0; }
+[data-ngds] .st-content .nc-nc { gap: var(--space-md); }
+[data-ngds] .st-content .nc-nc__card {
+  padding: var(--space-sm) var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+}
+[data-ngds] .st-content .nc-nc__head h2 { font: var(--font-object-title); }
+[data-ngds] .st-content .nc-nc__card > .nc-nc__head + * { border-top: 0; }
+[data-ngds] .st-content .ngds-helper { font: var(--font-spatial-caption); }
+
+/* Theme samples retain their own light and dark palettes. */
+[data-ngds] .living-settings .st-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+[data-ngds] .st-themes .sw-mtile {
+  background: var(--bg-inset);
+  border-color: transparent;
+}
+[data-ngds] .st-themes .sw-mtile[data-selected] {
+  background: color-mix(in srgb, var(--action-bg) 9%, var(--bg-surface));
+  border-color: var(--action-bg);
+  outline-color: var(--action-bg);
+}
+[data-ngds] .st-themes .sw-mtile[data-selected] .sw-mtile__check {
+  color: var(--action-text);
+  border-color: var(--action-bg);
+  background: var(--action-bg);
+}
+[data-ngds] .st-themes .sw-mtile[data-selected] .sw-mtile__toggle { border-radius: var(--radius-lg); }
 [data-ngds] .st-themes + .st-description { margin: var(--space-sm) 0 0; }
 [data-ngds] .st-themes .sw-mtile:last-child { grid-column: 1 / -1; }
 [data-ngds] .st-themes .sw-mtile__toggle { min-height: 3.5rem; gap: var(--space-sm); align-content: center; }
@@ -88,56 +167,131 @@
 [data-ngds] .st-preview {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-xs);
-  padding: 9%;
-  aspect-ratio: 1.65;
+  grid-template-rows: auto 1fr;
+  gap: 10% 5%;
+  padding: 7%;
+  aspect-ratio: 1.8;
   background: var(--bg-app);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
-[data-ngds] .st-preview::before {
+[data-ngds] .st-preview::before, [data-ngds] .st-preview::after {
   content: "";
-  grid-column: 1 / -1;
-  width: 60%;
-  height: var(--space-xs);
+  grid-row: 1;
+  align-self: center;
   border-radius: var(--radius-full);
-  background: var(--text-secondary);
-  opacity: .6;
+}
+[data-ngds] .st-preview::before {
+  width: 64%;
+  height: clamp(var(--space-2xs), 2.5cqi, var(--space-xs));
+  background: linear-gradient(to right, var(--text-primary) 40%, var(--action-bg) 40%);
+}
+[data-ngds] .st-preview::after {
+  width: 42%;
+  height: clamp(var(--space-xs), 5cqi, var(--space-md));
+  justify-self: end;
+  background: var(--bg-surface);
 }
 [data-ngds] .st-preview span {
+  display: grid;
+  align-content: center;
+  gap: 12%;
+  padding: 10%;
   background: var(--bg-surface);
-  min-height: var(--space-xl);
   border-radius: var(--radius-sm);
 }
+[data-ngds] .st-preview span::before, [data-ngds] .st-preview span::after {
+  content: "";
+  width: 40%;
+  height: clamp(var(--space-2xs), 2.5cqi, var(--space-xs));
+  background: var(--action-bg);
+  border-radius: var(--radius-full);
+}
+[data-ngds] .st-preview span::after { width: 85%; background: var(--border-subtle); }
 [data-ngds] .living-settings:not([data-overview]) .st-categories { display: none; }
+@container settings (min-width: 42rem) {
+  [data-ngds] .living-settings[data-overview] .st-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+  [data-ngds] .living-settings[data-overview] :is(.st-category, .st-advanced) {
+    padding: var(--space-lg);
+    gap: var(--space-md);
+  }
+}
 @media (min-width: 58rem) {
   [data-ngds] .fe-workspace.living-settings:not([data-overview]) {
-    width: min(100%, 66rem);
-    grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
-    gap: var(--space-2xl);
+    width: min(100%, var(--measure-detail));
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr);
+    gap: clamp(var(--space-lg), 4vw, var(--space-3xl));
   }
-  [data-ngds] .living-settings:not([data-overview]) .st-categories { display: grid; }
+  [data-ngds] .living-settings:not([data-overview]) .st-categories {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  [data-ngds] .living-settings:not([data-overview]) .st-category:where(:not([aria-current], :hover)) {
+    background: transparent;
+  }
+  [data-ngds] .living-settings:not([data-overview]) .st-category:not([aria-current]) .st-icon { background: var(--bg-inset); }
 }
-@media (max-width: 849px) {
-  [data-ngds] .fe-workspace.living-settings { padding-inline: 0; padding-bottom: var(--space-xl); }
+@media (max-width: 849.98px) {
+  [data-ngds] .fe-workspace.living-settings {
+    padding: var(--space-md);
+    border-radius: var(--radius-spatial-compact);
+    gap: var(--space-md);
+  }
   [data-ngds] .ngds-shell__frame:has(.living-settings) { min-height: 100dvh; }
+  [data-ngds] .st-content .nc-nc__card { padding-inline: var(--space-md); }
+  [data-ngds] .living-settings .ngds-input { font-size: 1rem; }
 }
 @media (max-width: 22rem) {
-  [data-ngds] .st-category { padding: var(--space-xs); }
-  [data-ngds] .living-settings .st-category { gap: var(--space-xs); }
+  [data-ngds] .living-settings :is(.st-category, .st-advanced) { gap: var(--space-xs); padding: var(--space-xs); }
+  [data-ngds] .living-settings .st-themes { gap: var(--space-xs); }
+  [data-ngds] .st-content .nc-nc__card { padding-inline: var(--space-sm); }
   [data-ngds] .st-themes .sw-mtile__toggle { padding-inline: var(--space-xs); }
   [data-ngds] .st-label { gap: var(--space-2xs); }
 }
 /* Use available space including browser text zoom. Keep the Home mark and
    its full accessible name when the wordmark would sit under the capsule. */
 [data-ngds] .ngds-shell__frame:has(.living-settings) { container: settings-shell / inline-size; }
-[data-ngds] .living-settings { container: settings / inline-size; }
 @container settings-shell (max-width: 19rem) {
   [data-ngds] .ngds-brand__word { display: none; }
 }
 @container settings (max-width: 15rem) {
-  [data-ngds] .st-themes { grid-template-columns: minmax(0, 1fr); }
+  [data-ngds] .living-settings .st-themes { grid-template-columns: minmax(0, 1fr); }
   [data-ngds] .living-settings .st-category { grid-template-columns: minmax(0, 1fr) auto; }
   [data-ngds] .st-icon { display: none; }
   [data-ngds] .living-settings .st-space { gap: var(--space-xs); }
   [data-ngds] .st-garden { padding-inline: var(--space-xs); }
+}
+
+/* Retention, channel deletion and draft discard use the same confirmation
+   controls. Leave destructive actions and focus order to the shared dialog. */
+[data-ngds] .living-settings .ng-modal {
+  max-height: calc(100dvh - var(--space-xl));
+  border: 0;
+  border-radius: var(--radius-spatial);
+}
+[data-ngds] .living-settings .ng-modal-head h2 { margin: 0; font: var(--font-spatial-title); }
+[data-ngds] .living-settings .ng-modal-head > button { border-radius: var(--radius-full); }
+[data-ngds] .living-settings .ng-modal-body:empty { display: none; }
+[data-ngds] .living-settings .ng-modal-head { border: 0; padding-bottom: var(--space-xs); }
+[data-ngds] .living-settings .ng-modal-body { display: grid; gap: var(--space-sm); padding-block: var(--space-sm); }
+[data-ngds] .living-settings .ng-modal-foot {
+  border: 0;
+  padding-bottom: max(var(--space-lg), env(safe-area-inset-bottom));
+}
+@media (max-width: 620px) {
+  [data-ngds] .living-settings .ng-modal {
+    border-radius: var(--radius-spatial-compact) var(--radius-spatial-compact) 0 0;
+    max-height: calc(100dvh - var(--space-md) - env(safe-area-inset-top));
+  }
+  [data-ngds] .living-settings :is(.ng-modal-head, .ng-modal-body, .ng-modal-foot) { padding-inline: var(--space-md); }
+}
+@media (max-height: 24rem) {
+  [data-ngds] .living-settings .ng-modal-head { padding-block: var(--space-md) var(--space-xs); }
+  [data-ngds] .living-settings .ng-modal-body { padding-block: var(--space-2xs); gap: var(--space-xs); }
+  [data-ngds] .living-settings .ng-modal-foot {
+    padding-block: var(--space-xs) max(var(--space-sm), env(safe-area-inset-bottom));
+  }
 }
