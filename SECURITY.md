@@ -2,15 +2,15 @@
 
 ## Report a security concern
 
-**Keep sensitive details out of issues, pull requests and public discussions.**
-There is no confirmed confidential reporting channel yet.
+GitHub’s private reporting form is not available yet. Please keep any
+details private until we confirm the form is ready. Do not send a security
+report by email or post it in an issue, pull request or discussion.
 
-If you are a supervised tester, use your existing contact with the test
-coordinator to ask where to report privately. A message such as “I have a
-security concern about the Hub. How can I share it privately?” is enough.
-If you have no coordinator, ask a maintainer for a private reporting
-method without describing the issue. Wait for confirmation before sharing
-technical details. Keep credentials and raw files private throughout.
+**Deutsch** · Das private Meldeformular auf GitHub ist noch nicht verfügbar.
+Bitte behalte die Einzelheiten für dich, bis wir das Formular hier verlinken.
+Sende keine Sicherheitsmeldungen per E-Mail oder über öffentliche Beiträge.
+
+For ordinary setup questions and non-sensitive bugs, see [Support](SUPPORT.md).
 
 ## Current scope
 

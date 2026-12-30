@@ -209,6 +209,7 @@ NodeGarden Core is licensed under [AGPL-3.0-only](LICENSE). Contributors keep th
 
 <p align="center">
   <a href="https://nodegarden.org">Project website</a> ·
+  <a href="SUPPORT.md">Support</a> ·
   <a href="https://github.com/nodegarden-org/NodeGarden/issues">Issues</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="docs/PLUGIN_POLICY.md">Plugin policy</a> ·

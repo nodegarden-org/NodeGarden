@@ -8,6 +8,8 @@ and ownership ground rules, plus the practical basics for sending a change.
 
 ## Where to start
 
+For help, feedback or a bug report, start with [Support](SUPPORT.md).
+
 - Trace a reading through the [system architecture](docs/development/architecture.md).
 - [Run a focused test](docs/dev/local-stack.md#start-with-a-focused-test)
   or set up an [isolated local stack](docs/dev/local-stack.md).

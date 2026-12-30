@@ -118,7 +118,8 @@ Registering a replacement cannot guarantee recovery of the old records.
 
 ## Ask for help
 
-Give your test coordinator a short description.
+Give your test coordinator a short description. If you have no coordinator,
+see [Support](../../SUPPORT.md) for help and reporting options.
 
 - What you expected, what you saw and approximately when it happened.
 - The board model and software version if visible.
