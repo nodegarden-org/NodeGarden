@@ -13,7 +13,7 @@ import { removeNodeDetailQueries } from "../../providers/nodeDetailInvalidation"
 import { WS_EVENT_MAP } from "../../providers/wsEventMap";
 import { firmwareKeys } from "../../hooks/useFirmware";
 
-type Phase = "pending" | "checking" | "storage" | "refused" | "retained" | "changed" | "unknown" | "removed";
+type Phase = "pending" | "checking" | "storage" | "restored" | "recovery" | "media-busy" | "refused" | "retained" | "changed" | "unknown" | "removed";
 // Keep in-flight and uncertain removals across navigation within this tab.
 // A later registration of the same hardware has an independent identity.
 const operations = new Map<string, Phase>();
@@ -65,10 +65,15 @@ export function RemoveRegistration({node, action, menuClose}: {
       await deleteNode(id,registration);
       await check();
     } catch (e) {
-      if (e instanceof ApiClientError && e.code === "storage_failed") set("storage");
+      if (e instanceof ApiClientError && e.code === "storage_failed") {
+        const state = e.detail?.media_state;
+        set(state === "media_removal_cancelled" ? "restored" : state === "media_restore_pending" ? "recovery" : "storage");
+      } else if (e instanceof ApiClientError && e.code === "media_busy") set("media-busy");
       else if (e instanceof ApiClientError && e.status === 409 && e.code === "registration_changed") { set("changed"); void client.invalidateQueries({queryKey:nodeDetailKeys.node(id)}); }
       else if (e instanceof ApiClientError && e.status && e.status < 500 && e.status !== 404) set("refused");
       else set("unknown");
+    } finally {
+      void client.invalidateQueries({ queryKey: ["media-removals"] });
     }
   }
   const statusId = menuClose ? "menu-registration-status" : "registration-status";
@@ -82,7 +87,10 @@ export function RemoveRegistration({node, action, menuClose}: {
       {phase === "pending" && <p>Removing {name} from the hub…</p>}
       {phase === "checking" && <p>Checking the registration…</p>}
       {phase === "unknown" && <p>Removal outcome unknown. Check the registration before trying again.</p>}
-      {phase === "storage" && <p>Camera media could not be removed from storage. The node was not deleted. Some files may already be permanently deleted.</p>}
+      {phase === "media-busy" && <p>Camera media is busy. Wait for current work to finish and check its status before trying again.</p>}
+      {phase === "restored" && <p>Removal stopped before any camera files were permanently deleted. Check storage and save the media you need before trying again.</p>}
+      {phase === "recovery" && <p>Some camera files still need recovery. Keep storage connected and contact support. Do not retry removal.</p>}
+      {phase === "storage" && <p>Storage failed. Some camera files may already be permanently deleted. Check the registration and contact support before trying again.</p>}
       {phase === "refused" && <p>The hub refused removal. The registration remains active.</p>}
       {phase === "retained" && <p>The hub confirmed this registration is still active. Check stored media before trying again.</p>}
       {phase === "changed" && <p>Registration changed. Review the current node in Hardware.</p>}
@@ -93,6 +101,7 @@ export function RemoveRegistration({node, action, menuClose}: {
       description="All stored camera snapshots and timelapses will be permanently deleted, including media from previous reinstallations."
       error={message} onCancel={()=>{setOpen(false);menuClose?.();}} onConfirm={()=>void remove()}>
       <strong className="nc-life__warning">Deleted camera media cannot be restored.</strong>
+      <p>Save the pictures and videos you need first. Once the registration ends, cleanup continues even if the Hub restarts.</p>
       <p>The hub ends the active registration, cancels active commands, ends sessions and invalidates pending calibrations. Other grow history follows its normal retention.</p>
       <p>The device stays as it is. It won’t be reset or reflashed. Automatic rediscovery is not guaranteed.</p>
     </ConfirmDialog>}

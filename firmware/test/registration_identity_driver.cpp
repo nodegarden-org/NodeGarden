@@ -35,6 +35,7 @@ void xStore(const std::string& json, uint32_t version);
 void xLoop();                        // loop(): the stored-config build block
 bool xHello(OtaHello::Evidence* e);  // main.cpp helloEvidence()
 bool xAppReady();                    // main.cpp appReady()
+bool xCheckDiscovery();
 void xConnected();                   // main.cpp onMqttConnected()
 void xRuntimeStatus();               // main.cpp publishRuntimeStatus()
 int xCameraCommand(const std::string& generation, const std::string& commandId);
@@ -151,6 +152,11 @@ void bootStored(bool cameraBoard) {
 }  // namespace
 
 int main() {
+  if (!xCheckDiscovery()) {
+    std::puts("FAIL unprovisioned discovery retry");
+    return 1;
+  }
+
   // 1. camera:null — initial provisioning without a reset, reconnect, cold boot.
   xReboot(true);
   xProvision(false);

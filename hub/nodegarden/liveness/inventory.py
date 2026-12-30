@@ -419,6 +419,7 @@ def build_expected_measurement_inventory(
             inventory_items.append({
                 **expected,
                 "state": states.get(measurement_id, "unknown"),
+                "evaluated_at": evaluated_at,
                 "has_reported": last_reported_at is not None,
                 "last_reported_at": last_reported_at,
                 "threshold_seconds": thresholds.get(measurement_id),

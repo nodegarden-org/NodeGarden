@@ -67,7 +67,7 @@ class MQTT:
 def test_a_fresh_database_carries_the_operation_model(db):
     conn = db.get_connection()
     assert conn.execute(
-        "SELECT MAX(version) FROM schema_version").fetchone()[0] == 25  # 018 + 019 + 020 + 021 + 022 + 023 + 024 + 025
+        "SELECT MAX(version) FROM schema_version").fetchone()[0] == 27  # through 027
     names = {r[0] for r in conn.execute(
         "SELECT name FROM sqlite_master WHERE type IN ('table', 'index', "
         "'trigger')")}
@@ -128,7 +128,7 @@ def test_upgrade_from_017_closes_historical_active_ota_rows(
 
     manager = SQLiteManager(path)
     conn = manager.get_connection()
-    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 25  # through 025
+    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 27  # through 027
     status = {r["command_id"]: r for r in conn.execute(
         "SELECT * FROM node_commands")}
     for cid in ("cmd_o1", "cmd_o2", "cmd_o3"):

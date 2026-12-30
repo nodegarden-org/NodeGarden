@@ -3830,12 +3830,12 @@ is actively setting up, battery drain is not optimised against.
 
 ##### hardware_info publish fails
 
-The broker connection succeeded but the publish itself fails —
-network hiccup, broker overloaded, unexpected disconnect. This is a
-sub-case of broker unreachable. The node retries the publish at
-short intervals (every 5 seconds, up to 3 attempts). If all retries
-fail, the node falls back to MQTT reconnect and starts the
-connection cycle again.
+If the local MQTT queue rejects a subscription or announcement,
+the unprovisioned node retries after 5 seconds. A new connection
+starts discovery immediately. While waiting for setup, the node
+refreshes a successfully queued announcement every 60 seconds so
+a missed Hub write can recover without a reboot. See the
+[MQTT contract](MQTT_CONTRACT.md) for replay handling.
 
 The `hardware_info` message is published with the retained flag.
 This means even a single successful publish is sufficient — the

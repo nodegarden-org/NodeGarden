@@ -779,6 +779,13 @@ in the public event format. A detected change of registration, placement,
 applied revision or runtime mode during evaluation or incomplete telemetry
 uses the existing unavailable response. A valid empty query remains valid.
 
+Inventory items can carry nullable `threshold_evidence` when a suppressed
+breach needs separate presentation. Its fields are `value` (number), `unit`
+(string or null), `timestamp` (UTC), `receipt_time` and `current` (booleans).
+Display that value with its own time and unit. Use last-known presentation
+for receipt-only, expired or unconfirmed evidence. Keep `latest` and
+technical liveness unchanged. The Hub supplies the action verdict.
+
 ```text
 GET /api/nodes/{node_id}/measurement-inventory
   Purpose:    Public Applied Measurement Inventory for Node Detail
@@ -901,27 +908,40 @@ PATCH /api/nodes/{node_id}
 ### Registration removal
 
 > [!WARNING]
-> Removal permanently deletes camera media. Even a failed attempt can
-> destroy files. Recheck the registration and remaining media before
-> deciding whether to continue. Do not use removal to troubleshoot a node.
+> Once the registration ends, removal permanently deletes camera media.
+> Save important media first. After an uncertain response, recheck the
+> registration and the media status before deciding whether to continue.
 
 ```text
+GET /api/nodes/removal/media
+  Purpose:    Check removal outcomes after a reload or a lost response.
+  Response:   items [{node_id, registration_id, state}], cleanup_pending
+              and recovery_pending (Hub-wide counts of operations).
+              Each active registration has at most one item, for its
+              latest recorded camera removal attempt. Never show an
+              earlier registration's message for a reused board.
+  States:     media_removal_started     Wait, then check again.
+              media_removal_cancelled   Stopped before permanent deletion.
+              media_restore_pending     Some files may be unavailable.
+                                        Keep storage connected and seek help.
+
 DELETE /api/nodes/{node_id}
   Purpose:    Remove the active registration from the hub
-  Source:     Camera filesystem and metadata, then the registry transaction
+  Source:     Camera media and node_events, then the registry transaction
   Query:      expected_registration_id (optional, supplied by the UI)
-  Response:   204 No Content
-  Notes:      The Hub checks the active registration and any supplied
-              identity before purging its reinstall lineage, stopping at
-              reassociation. It unlinks timelapses and removes their rows
-              and leases, then processes snapshots. These steps commit
-              separately from ending the registration.
-
-              If a file cannot be removed, 500 storage_failed can leave
-              the registration active with only some media remaining.
-              The final transaction checks the registration again.
-              A changed generation returns 409 registration_changed.
-              Neither outcome restores deleted files.
+  Response:   204 No Content after cleanup.
+              202 {"media_state":"media_cleanup_pending"} when the
+              registration ended but the Hub must finish cleanup.
+              409 media_busy during incompatible work. Check before retry.
+              409 registration_changed for a changed registration.
+              500 storage_failed includes detail.media_state with the
+              cancellation or pending restoration state shown above.
+  Notes:      The Hub checks registration and media ownership, stages
+              reversible moves across the reinstall lineage and rechecks
+              both before committing. Reassociation stops the lineage.
+              Before commit, recover by restoring original paths. After
+              commit, only staged names are eligible for disposal. The Hub
+              retries unfinished work on startup and before retention.
 
               The transaction terminalizes pending/sent Commands as failed
               with failure_reason=node_removed, invalidates pending
@@ -3096,6 +3116,10 @@ node_id, measurement_id, generation_id)` identity until `cooldown_seconds` have
 elapsed since the most recent `last_triggered_at` of the latest event —
 regardless of whether that event is still open or already resolved. This
 prevents alert storms after manual resolve when the value is still bad.
+A suppressed breach can still change `living` with zero open episodes.
+Its own observation time governs freshness. Only a demonstrably newer
+valid normal reading confirms recovery. Receipt-only points do not.
+The historical case 28 restriction remains pending qualification.
 
 **Closure and reconciliation:**
 A non-violating semantic reading strictly later than the last trigger
@@ -3397,7 +3421,8 @@ Journal alert projection with the additional nullable historical
 
 The same opaque `attention_revision` accompanies `GET /api/garden-health`.
 Compare only non-null tokens for equality across current reads. They
-cover open episode identities and triggers, enabled conditions and
+cover open episode identities and triggers, unresolved cooldown breaches,
+enabled conditions and
 registered topology with applied versions, runtime and contact status.
 The token cannot establish telemetry freshness. The Hub's `living`
 assessment remains authoritative. Node assessments include the public
@@ -6759,6 +6784,12 @@ Events:
       }
     Notes: Only on NEW event creation, not on re-triggers
            of existing open events.
+
+  threshold_evidence_changed
+    When: After commit of a suppressed breach or its confirmed recovery.
+    Payload: { "node_id": "dd1e3f", "measurement_id": "ph_1" }
+    Effect: Refresh inventory, node assessment, garden health and attention.
+            Episode history and notifications are unaffected.
 
   alert_retriggered
     When: A further violation updates the last trigger after commit.

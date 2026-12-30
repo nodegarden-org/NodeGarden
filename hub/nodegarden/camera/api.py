@@ -33,6 +33,7 @@ from ..commands.service import command_to_dict, create_command
 from ..db.sqlite import SQLiteManager
 from ..lifecycle import lineage_sql_filter
 from ..node_detail.service import build_node_snapshot
+from .ownership import pending_generations, serialized_media
 from .stream import (
     CAMERA_NOT_READY,
     CameraStreamError,
@@ -82,7 +83,12 @@ def _media_lineage(conn, node) -> tuple[str, list]:
     One place, so a surface cannot drift: everything a person can list, open,
     delete, count or build a timelapse from asks the same question.
     """
-    return lineage_sql_filter(conn, node)
+    clause, lineage = lineage_sql_filter(conn, node)
+    if pending_generations(conn).intersection(lineage):
+        raise HTTPException(409, detail={
+            "error": "media_busy", "message": "Camera media removal is in progress.",
+        })
+    return clause, lineage
 
 
 def _get_renderer(request: Request) -> TimelapseRenderer:
@@ -325,6 +331,7 @@ def get_snapshot_image(
 
 
 @router.delete("/snapshots/{snapshot_id}", status_code=204)
+@serialized_media()
 def delete_snapshot(
     node_id: str,
     snapshot_id: str,
@@ -605,6 +612,7 @@ def get_timelapse(
 
 
 @router.get("/timelapse/{timelapse_id}/video")
+@serialized_media()
 def get_timelapse_video(
     node_id: str,
     timelapse_id: str,
@@ -643,6 +651,7 @@ def get_timelapse_video(
 
 
 @router.post("/timelapse", status_code=202)
+@serialized_media()
 def create_timelapse(
     node_id: str,
     body: TimelapseRequest,
@@ -737,6 +746,7 @@ def create_timelapse(
 
 
 @router.delete("/timelapse/{timelapse_id}", status_code=204)
+@serialized_media()
 def delete_timelapse(
     node_id: str,
     timelapse_id: str,

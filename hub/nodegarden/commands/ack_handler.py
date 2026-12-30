@@ -390,6 +390,9 @@ class AckHandler:
             # will pick it up later.
             from .finalize import try_finalize_onboarding
             finalized = try_finalize_onboarding(conn, node_id, now, self._ws)
+            if not finalized:
+                from ..alerts.evidence import reconcile_applied
+                reconcile_applied(conn, node_id)
 
             # A node being repaired keeps its garden, so the promotion above
             # lands it straight back on 'provisioned'. Closing the recovery

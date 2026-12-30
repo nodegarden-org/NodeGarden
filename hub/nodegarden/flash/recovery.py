@@ -18,6 +18,10 @@ and unambiguous:
     a node this hub records as provisioned
     announces a non-empty hardware_info
     on the unprovisioned namespace
+    from a new discovery boot (when the firmware supplies discovery_id)
+
+The discovery handler filters same-boot refreshes and delayed replays before
+calling this recovery path. Older firmware has no such marker.
 
 That is the node stating, in the protocol, that it has no configuration and is
 listening on the unprovisioned channel. A duplicate announcement from a healthy

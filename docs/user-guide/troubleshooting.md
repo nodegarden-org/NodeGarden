@@ -28,8 +28,9 @@ the message. Ask for help before restarting or changing network settings.
 
 - **Nothing has announced itself** — check that the prepared node has
   power and uses the agreed 2.4 GHz network. Look in **Hardware** in case
-  it is already registered. If discovery is unavailable, use **Check
-  again** once the Hub responds.
+  it is already registered. With current firmware, a new node waiting
+  for setup repeats its announcement every minute. Leave it powered,
+  wait a minute once the Hub responds, then use **Check again**.
 - **Offline** — open **Node info and diagnostics** from the node’s
   **Overview** and check **Last contact**. If several nodes stopped
   together, check the Hub connection first.
@@ -108,13 +109,18 @@ register the board again.
 ## I want to replace or remove a node
 
 > [!CAUTION]
-> **Remove from Hub** can permanently delete snapshots and time-lapses,
-> even if removal reports an error. Never use it to fix a connection.
+> **Remove from Hub** permanently deletes snapshots and time-lapses
+> once the registration ends. Never use it to fix a connection.
 
-Ask the coordinator to confirm the physical board, check for pending
-operations and preserve any pictures or videos you need **before**
-removal. If you already tried removing it, stop and report what happened.
-Registering a replacement cannot guarantee recovery of the old records.
+Confirm the board and save any pictures or videos you need first. If a
+request times out, refresh Hardware and check the node before trying again.
+
+- **Last removal stopped** means that attempt permanently deleted no
+  camera files. Check storage and your saved copies before trying again.
+- **Camera recovery pending** means files may be temporarily unavailable.
+  Keep storage connected and contact support. Do not repeat removal.
+- **Camera cleanup pending** means the registration ended. The Hub retries
+  cleanup automatically. Registering a replacement cannot recover the media.
 
 ## Ask for help
 

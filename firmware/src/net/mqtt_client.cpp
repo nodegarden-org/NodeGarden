@@ -1025,7 +1025,14 @@ bool NgMqtt::publish(const String& topic, const String& payload) {
 }
 
 bool NgMqtt::publishRetained(const String& topic, const String& payload) {
-    // QoS1, retained. Empty payload ("") clears a retained message.
+    // hardware_info is the only retained topic. The client keeps unacked
+    // QoS 1 packets across reconnects. Bound the initial report and refresh
+    // together. A full outbox for this topic uses the ordinary 5 s retry.
+    // Only the application loop announces. The empty clear can run inside
+    // the provisioning callback: never walk the outbox or defer it there.
+    constexpr size_t kDiscoveryInFlight = 2;
+    if (payload.length() != 0 &&
+        queuedPublishes(s_mqtt, topic.c_str(), topic.length()) >= kDiscoveryInFlight) return false;
     uint16_t id = s_mqtt.publish(topic.c_str(), /*qos=*/1, /*retain=*/true,
                                  payload.c_str());
     if (!id) LOG_W("mqtt publish(retained) FAILED -> %s", topic.c_str());

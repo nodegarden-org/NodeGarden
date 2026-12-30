@@ -235,7 +235,8 @@ System and history across a new generation. Verify replay separately (§9).
 ### Factory Reset / Start Over
 
 There is no separate factory reset control. **Remove from Hub** ends a
-registration and can permanently delete camera media even if removal fails.
+registration and commits permanent camera media deletion. If the result
+is uncertain, check the registration and media status before acting.
 Keep it out of recovery procedures. A subsequent unprovisioned discovery
 after removal starts a separate association. Prior placement and active
 state do not transfer. [Retained records](api_endpoints.md#registration-removal)
@@ -286,13 +287,13 @@ recovery from creating the config that repairs the node.
 Recovery triggers on protocol evidence only:
 
 > a node the hub records as **provisioned**, announcing a **non-empty**
-> `hardware_info` on the **unprovisioned** namespace
+> `hardware_info` on the **unprovisioned** namespace, with a
+> `discovery_id` unseen for that node when the firmware supplies one.
 
-Provisioned firmware clears that retained topic on provisioning and only
-republishes while `!isProvisioned()` (`firmware/src/config/config_handler.cpp`),
-so a duplicate announcement from a healthy node cannot produce this signal.
-
-"`hardware_info` received" is **not** sufficient and never triggers recovery.
+The firmware clears the retained topic on successful provisioning. A repeat
+from any boot ID the Hub still knows for this node cannot trigger recovery
+or reverse removal, even if the broker delivers it later. Firmware without a
+marker keeps its existing recovery behavior. See the [MQTT contract](MQTT_CONTRACT.md).
 
 The Hub attempts to set `nodes.reinstall_expected_at` only after the
 worker receives the erase event for a verified reinstall. The marker is

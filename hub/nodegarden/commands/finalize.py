@@ -47,8 +47,8 @@ def try_finalize_onboarding(
     Returns True if promotion happened in this call, False otherwise.
     Safe to call multiple times — idempotent.
 
-    The caller manages the transaction. This function only issues
-    SELECTs and a single UPDATE; it never commits or rolls back.
+    The caller manages the transaction. Promotion reconciles
+    grants and removed outputs without committing or rolling back.
     """
     node = conn.execute(
         """
@@ -102,6 +102,8 @@ def try_finalize_onboarding(
     # Same transaction: once this promotion commits, the stored grant no
     # longer describes the old registration, and a rollback undoes both.
     recompute_grant(conn, node_id)
+    from ..alerts.evidence import reconcile_applied
+    reconcile_applied(conn, node_id)
 
     log.info(
         "Node %s (%s) → provisioned (garden_id=%s, config v%s)",

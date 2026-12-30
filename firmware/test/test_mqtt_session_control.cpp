@@ -35,7 +35,7 @@
 //   during and after negotiation, buffered input, fast down/up; 10. repeated
 //   and delayed events; 11. restart flush; 12. evidence unavailable;
 //   13. OTA stays disabled, legacy keeps working; 14. no recursion, the
-//   event never touches the Tracker; 14a. the outbound budget; 14c. packet
+//   event never touches the Tracker; 14a. hello and discovery budgets; 14c. packet
 //   ids are not identities (id reuse across wraps); 14d. liveness when the
 //   library removes hellos without a callback under continuous traffic;
 //   14b. a loss while the hello is built; 15. hello_seq exhaustion.
@@ -908,6 +908,45 @@ static void testOutboundBudget() {
   ackAll();
 }
 
+// Retained discovery uses the same client as the session, with a separate budget.
+static void testDiscoveryBudget() {
+  const char* topic = "nodegarden/unprovisioned/3c71bf/hardware_info";
+  check(freshConnection() && s_mqtt.queueSize() == 0, "discovery/fresh", "nothing outstanding");
+  g_brokerAcks = false;
+  check(NgMqtt::publishRetained(topic, "first") && NgMqtt::publishRetained(topic, "refresh"),
+        "discovery/enqueue", "initial announcement and refresh accepted");
+  appIteration();
+  const Pub refresh = lastPub();
+  check(refresh.topic == topic && refresh.qos == 1 && refresh.retain && refresh.payload == "refresh",
+        "discovery/retained", "retained QoS 1 refresh reached the broker");
+  size_t extra = 0;
+  for (int i = 0; i < 180; ++i) extra += NgMqtt::publishRetained(topic, "refresh");
+  check(extra == 0 && s_mqtt.queueSize() == 2, "discovery/bounded", "no third announcement without PUBACK");
+
+  dropMqtt();
+  advance(5000);
+  check(establish(), "discovery/reconnect", "reconnected");
+  appIteration();
+  check(heldHellos() == 1 && !NgMqtt::publishRetained(topic, "new scan"), "discovery/held",
+        "reconnect preserves both discovery slots without blocking the session hello");
+  ackOldest();
+  appIteration();
+  check(NgMqtt::publishRetained(topic, "new scan") && !NgMqtt::publishRetained(topic, "refresh"),
+        "discovery/resume", "one late PUBACK frees exactly one slot for the current scan");
+  appIteration();
+  check(lastPub().topic == topic && lastPub().payload == "new scan",
+        "discovery/retry", "the new announcement reached the broker after reconnect");
+  const size_t beforeClear = g_pubs.size();
+  check(NgMqtt::publishRetained(topic, "") && NgMqtt::publish("nodegarden/3c71bf/status", "ready"),
+        "discovery/clear", "provisioning can still clear the retained report and publish status");
+  appIteration();
+  check(std::any_of(g_pubs.begin() + beforeClear, g_pubs.end(), [topic](const Pub& p) {
+          return p.topic == topic && p.payload.empty() && p.retain && p.qos == 1;
+        }), "discovery/cleared", "the broker received the empty retained message");
+  ackAll();
+  check(s_mqtt.queueSize() == 0, "discovery/drained", "the outbox drains after PUBACKs");
+}
+
 // ---- 14c. packet ids are not identities: another packet's PUBACK frees no hello slot ---------------------
 
 // The library and the wrapper log every refused allocation; tens of
@@ -1375,6 +1414,7 @@ int main() {
   testOtaDisabled();
   testNoRecursion();
   testOutboundBudget();
+  testDiscoveryBudget();
   testPacketIdAlias();
   testLiveness();
   testLateLoss();

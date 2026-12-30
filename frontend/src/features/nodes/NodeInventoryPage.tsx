@@ -1,3 +1,4 @@
+import { MediaRemovalNotice } from "./MediaRemovalNotice";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { flushSync } from "react-dom";
@@ -167,6 +168,7 @@ function Workshop({ entry, initialAttention }: { entry: string; initialAttention
     >
       <HardwareHeader counts={counts} historical={fleet.countsHistorical}
         attention={{ view: "nodes", pressed: attention, onToggle: () => setAttention(!attention) }} />
+      <MediaRemovalNotice />
       <Notices response={response} historical={historical} unavailable={unavailable}
         onRetry={() => void fleet.refetch()} />
       {showTools && <HardwareToolbar

@@ -313,6 +313,37 @@ static void serviceHubDiscovery() {
     }
 }
 
+// QoS 1 protects delivery to the broker, not a failed enqueue or a Hub
+// handler that could not commit discovery. Refresh only while awaiting setup.
+// Reuse this connection's scan so a refresh never polls the I2C bus.
+static void serviceDiscovery(bool fresh) {
+    static String payload;
+    static bool subscribed = false;
+    static uint32_t last = 0;
+    static uint32_t waitMs = 0;
+    if (ConfigHandler::isProvisioned()) {
+        if (!payload.isEmpty()) payload = String();
+        return;
+    }
+
+    const uint32_t now = millis();
+    if (!fresh && now - last < waitMs) return;
+    last = now;
+    waitMs = 5000;  // local queue or payload failure
+    if (fresh) subscribed = false;
+    if (fresh || payload.isEmpty()) payload = HardwareInfo::buildJson();
+    if (!subscribed) {
+        subscribed = NgMqtt::subscribe(
+            "nodegarden/unprovisioned/" + NodeIdentity::nodeId() + "/cmd", 1);
+    }
+    // Empty retained payloads are reserved for successful provisioning.
+    if (subscribed && !payload.isEmpty() &&
+        NgMqtt::publishRetained(HardwareInfo::topic(), payload)) {
+        waitMs = 60000;
+        if (fresh) LOG_I("unprovisioned: announcing hardware_info");
+    }
+}
+
 // Runs once per fresh MQTT connection.
 static void onMqttConnected() {
     const String nodeId = NodeIdentity::nodeId();
@@ -323,11 +354,7 @@ static void onMqttConnected() {
         s_forceRuntimeStatus = true;
         publishRuntimeStatus();
     } else {
-        NgMqtt::subscribe("nodegarden/unprovisioned/" + nodeId + "/cmd", 1);
-        String topic   = HardwareInfo::topic();
-        String payload = HardwareInfo::buildJson();
-        LOG_I("unprovisioned: announcing hardware_info");
-        NgMqtt::publishRetained(topic, payload);
+        serviceDiscovery(true);
     }
 }
 
@@ -529,7 +556,8 @@ void loop() {
     if (WifiManager::connected()) {
         bool up = NgMqtt::ensureConnected();
         if (up && !s_mqttUp) { s_mqttUp = true; onMqttConnected(); }
-        if (!up) s_mqttUp = false;
+        else if (up) serviceDiscovery(false);
+        else s_mqttUp = false;
         NgMqtt::loop();
 
         // Live-reconfig requested a restart: flush the ack, then reboot.

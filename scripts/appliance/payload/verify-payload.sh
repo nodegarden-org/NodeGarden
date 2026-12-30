@@ -197,10 +197,7 @@ else
     v_is "bundle VERSION matches the manifest" "$bundle_version" "${MF_BUNDLE_VERSION:-}"
     [ -z "$EXPECT_VERSION" ] || v_is "bundle VERSION is expected" "$bundle_version" "$EXPECT_VERSION"
   fi
-  # The bundle's own release manifest must not claim to be a published
-  # release. VERSION may still read 0.1.0-alpha.2 — it has not been bumped —
-  # but "state": "published" would assert that these bytes ARE the immutable
-  # official v0.1.0-alpha.2, and they are not.
+  # The embedded bundle must declare candidate status for every source version.
   if [ -f "${BUNDLE}/RELEASE.json" ]; then
     state="$(sed -n 's/.*"state"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' "${BUNDLE}/RELEASE.json" | head -1)"
     v_is "bundle RELEASE.json is not a published release" "$state" "candidate"
