@@ -21,6 +21,7 @@ const episodes = await importModule("../src/features/alerts/alertEpisodePresenta
 const alertsApi = await importModule("../src/api/alerts.ts");
 const { alertKeys } = await importModule("../src/hooks/useAlerts.ts");
 const { WS_EVENT_MAP } = await importModule("../src/providers/wsEventMap.ts");
+const { formatTimestamp } = await importModule("../src/lib/formatters.ts");
 
 const event = (overrides = {}) => ({
   alert_event_id: "ae-1",
@@ -79,8 +80,8 @@ assert.equal(episodes.alertSeverityTone("critical"), "danger");
 
 // Exercise the production row with its real queries in a read-only server
 // render. Only channel subscription and CSS are stubbed. SSR never fetches.
-const { module: { ReadingsTab } } = await runnerImport(
-  fileURLToPath(new URL("../src/features/nodes/ReadingsTab.tsx", import.meta.url)), {
+const importReadings = async (name) => (await runnerImport(
+  fileURLToPath(new URL(`../src/features/nodes/${name}.tsx`, import.meta.url)), {
     root, plugins: [{
       name: "readings-ssr", enforce: "pre",
       resolveId(id) {
@@ -95,17 +96,22 @@ const { module: { ReadingsTab } } = await runnerImport(
       },
     }],
   },
-);
-function renderReading(row, current = true, inventoryState = "current") {
+)).module;
+const { ReadingsTab, ReadingsBoard } = await importReadings("ReadingsTab");
+const { OverviewReadings } = await importReadings("DetailViews");
+function renderReading(row, current = true, inventoryState = "current", View = ReadingsTab, scope) {
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
-  const identity = { node_id: "n1", registration_id: "active" };
+  const identity = { node_id: "n1", registration_id: "active", garden_id: "g1", system_id: "s1" };
   const revision = { applied_revision_status: "known", applied_version: 1 };
+  const boardSource = {
+    node: { ...identity, config: revision, provisioning_state: "provisioned", name: "Reservoir", discovered_at: "2026-08-12T09:00:00Z" },
+    inventory: { ...identity, ...revision, coverage: { status: "known" }, items: [row], generated_at: "2026-08-13T17:05:00Z" },
+    current,
+  };
   const html = renderToStaticMarkup(createElement(QueryClientProvider, { client },
-    createElement(MemoryRouter, null, createElement(ReadingsTab, {
-      node: { ...identity, config: revision, provisioning_state: "provisioned", name: "Reservoir", discovered_at: "2026-08-12T09:00:00Z" },
-      inventory: { ...identity, ...revision, coverage: { status: "known" }, items: [row], generated_at: "2026-08-13T17:05:00Z" },
-      current, inventoryState, onRetryInventory: () => {},
-    })),
+    createElement(MemoryRouter, null, createElement(View, scope
+      ? { scope, sources: [boardSource] }
+      : { ...boardSource, inventoryState, onRetryInventory: () => {} })),
   ));
   assert.ok(!client.getQueryCache().getAll().some(({ queryKey }) =>
     queryKey[0] === "alerts" && queryKey[1] === "events" && queryKey[2] !== "infinite"));
@@ -128,12 +134,65 @@ for (const [current, inventoryState] of [[false, "current"], [true, "stale_due_t
   assert.doesNotMatch(cached, /Open since|nd-reading-state-mark--(critical|ok)|data-reading="current"/);
 }
 const recovered = renderReading(measurement([], {
-  state: "ok", latest: { value: 1.5 },
+  state: "ok", latest: { value: 1.5 }, threshold_evidence: null,
   living: { ...measurement().living, status: "green", reason: "within_limits", message: "Within limits.", data_gap: null },
 }));
 assert.match(recovered, /No action needed/);
 assert.match(recovered, /data-reading="current"[\s\S]*<span>1\.5<\/span>/);
 assert.doesNotMatch(recovered, /nd-active-episode|Last known|Last trigger/);
+
+// A buffered sample with a later timestamp must not obscure a cooldown breach.
+const breach = { value: 38, unit: "°C", timestamp: "2026-08-13T16:47:00Z", receipt_time: false, current: true };
+const conflict = measurement([], {
+  device_id: "temp", measurement_id: "temp", display_name: "Water temperature",
+  semantic_type: "temperature", unit: "°C", state: "ok", threshold_evidence: breach,
+  latest: { value: 23, timestamp: "2026-08-13T17:02:00Z", raw: null },
+  living: { ...measurement().living, measurement_id: "temp", reason: "threshold",
+    message: "Above limit.", data_gap: null },
+});
+const measuredAt = formatTimestamp(breach.timestamp);
+function assertBreach(confirmed) {
+  assert.match(confirmed, /Critical/);
+  assert.match(confirmed, /data-reading="current"[\s\S]*<span>38<\/span><small>°C<\/small>/);
+  assert.ok(confirmed.includes("Breach measured " + measuredAt));
+  assert.doesNotMatch(confirmed, /<span>23<\/span>|nd-active-episode|Open since/);
+}
+assertBreach(renderReading(conflict));
+assertBreach(renderReading({ ...conflict, state: "stale", latest: null, has_reported: false, last_reported_at: null }));
+for (const scope of [{ kind: "node", id: "n1" }, { kind: "garden", id: "g1" }, { kind: "system", id: "s1" }]) {
+  for (const View of [OverviewReadings, ReadingsBoard]) {
+    assertBreach(renderReading(conflict, true, "current", View, scope));
+  }
+}
+for (const [row, current] of [
+  [conflict, false],
+  [{ ...conflict, threshold_evidence: { ...breach, current: false },
+    living: { ...conflict.living, status: "neutral", reason: "overdue", message: "Reading overdue.", data_gap: "No recent reading." } }, true],
+  [{ ...conflict, open_episodes: undefined }, true],
+]) {
+  const historical = renderReading(row, current);
+  assert.match(historical, /Last known: 38 °C/);
+  assert.ok(historical.includes("Breach measured " + measuredAt));
+  assert.doesNotMatch(historical, /data-reading="current"|Last known: 23|aria-valuenow/);
+}
+const failed = renderReading({
+  ...conflict, state: "failed",
+  error: { code: "sensor_read_failed", message: "Probe read failed.", occurred_at: "2026-08-13T17:03:00Z" },
+  living: { ...conflict.living, data_gap: "Water temperature · Reading failed." },
+});
+assert.match(failed, /Critical/);
+assert.match(failed, /Last known: 38 °C/);
+assert.ok(failed.includes("Breach measured " + measuredAt));
+assert.match(failed, /Probe read failed\./);
+assert.equal(failed.match(/Reading failed/g)?.length, 1);
+assert.doesNotMatch(failed, /data-reading="current"|Last known: 23|aria-valuenow/);
+
+const received = renderReading({ ...conflict, threshold_evidence: { ...breach, unit: null, receipt_time: true } });
+assert.match(received, /Last known: 38<\/p>/, "never borrow the conflicting sample's unit");
+assert.ok(received.includes("Breach received " + measuredAt));
+assert.match(received, /Measurement time unconfirmed/);
+assert.doesNotMatch(received, /Breach measured|data-reading="current"|aria-valuenow/);
+
 const raw = renderReading(measurement([critical], {
   interpretation: "CALIBRATION_REQUIRED", semantically_assessable: false,
   latest: { value: null, raw: 1723 },
@@ -179,6 +238,15 @@ await alertsApi.getAlertEvents({
 });
 assert.equal(requests[0], "/api/alerts/events?node_id=n1&measurement_id=ec_1&limit=20&before_triggered_at=2026-08-13T16%3A43%3A00Z&before_alert_event_id=ae-1");
 globalThis.fetch = originalFetch;
+
+const change = WS_EVENT_MAP.threshold_evidence_changed({ node_id: "n1", measurement_id: "temp" });
+assert.deepEqual(change.queryKeys, [
+  ["nodes", "detail", "n1", "inventory"],
+  ["nodes", "detail", "n1", "assessment"],
+  alertKeys.attention(),
+  ["gardenHealth", "detail"],
+], "a cooldown breach refreshes assessments and attention without invalidating the event list or journal");
+assert.ok(change.debounceMs > 0);
 
 // WebSocket events remain freshness signals for every REST Episode query.
 for (const name of ["alert_triggered", "alert_resolved"]) {
