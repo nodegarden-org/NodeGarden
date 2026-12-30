@@ -137,6 +137,13 @@ It has two states:
   **before** promotion. Check both live registry references and the
   workflow outcome separately. A manifest can survive a partial failure.
 
+For both states, `scripts/release/validate-release.sh` requires exactly one
+regular file at `nodegarden-<version>/RELEASE.json` in the install bundle.
+Its bytes must match `dist/RELEASE.json`, including line endings. Recomputing
+`SHA256SUMS` after editing just one copy still fails this check. To check the
+pair separately, pass the archive to `validate-release-manifest.py` with
+`--bundle` alongside `--manifest` and `--state`.
+
 ## Firmware in a release
 
 The Hub image ships a compiled ESP32 application at
