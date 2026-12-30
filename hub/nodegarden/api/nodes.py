@@ -24,7 +24,10 @@ from ..alerts.lifecycle import (
     emit_episode_closures,
     reconcile_node_scope,
 )
-from ..camera.ownership import MediaPurgeFailed, purge_node_camera_media
+from ..camera.ownership import (
+    CLEANUP, RESTORE, RESTORED, STAGING, MediaBusy, MediaPurgeFailed,
+    purge_node_camera_media, serialized_media,
+)
 from ..liveness.inventory import TelemetryUnavailableError
 from ..ota.session import recompute_grant
 from ..node_detail.registration import registration_id, require_registration
@@ -447,6 +450,35 @@ def publish_node_updates(db, request, node_id, updated_fields, closures, promote
     return result
 
 
+@router.get("/removal/media")
+def removal_status(db: SQLiteManager = Depends(get_db)):
+    """Report unfinished cleanup and the last failed removal per active node."""
+    events = db.get_connection().execute(
+        """SELECT e.event_code, e.node_id, e.generation_id, n.registration_generation,
+                  n.removed_at
+           FROM node_events e JOIN nodes n USING(node_id)
+           WHERE e.category='camera' AND e.event_id GLOB 'ngrm_*'
+             AND e.event_code IN (?,?,?,?)
+           ORDER BY e.rowid DESC""", (STAGING, RESTORE, CLEANUP, RESTORED)
+    ).fetchall()
+    items = {}
+    cleanup = 0
+    for event in events:
+        if event["event_code"] == CLEANUP:
+            cleanup += 1
+        elif not event["removed_at"] and event["generation_id"] == event["registration_generation"]:
+            items.setdefault(event["node_id"], {
+                "node_id": event["node_id"],
+                "registration_id": registration_id(event["generation_id"]),
+                "state": event["event_code"],
+            })
+    return {
+        "items": list(items.values()),
+        "cleanup_pending": cleanup,
+        "recovery_pending": sum(event["event_code"] == RESTORE for event in events),
+    }
+
+
 # ── Delete ─────────────────────────────────────────────────────
 
 @router.delete("/{node_id}", status_code=204)
@@ -456,47 +488,93 @@ def delete_node(
     db: SQLiteManager = Depends(get_db),
     expected_registration_id: str | None = None,
 ):
-    """End the active registration, destroying this node's Camera media.
-
-    Deliberately not symmetrical, because the two kinds of history are not the
-    same promise. Readings, journal entries, alert episodes and config
-    revisions keep their existing retention: they are small, they are the
-    grow's evidence, and nothing here changes what happens to them. Camera
-    media is different — it is the bulk of what a hub stores, a person deletes
-    a node to stop it costing them disk, and media nobody can reach from any
-    product surface is exactly the silent orphan the storage invariant
-    forbids. So it goes, across the node's whole reinstall lineage, and the
-    dialog says so before the button is pressed.
-
-    Media is purged BEFORE the registration ends. If storage will not give a
-    file up the node is not deleted at all, so a retry is honest rather than
-    finishing on top of a half-removed node.
-    """
-    # Bind the purge to one lineage. Re-check that registration in the
-    # removal transaction after filesystem work completes.
+    """End the registration only after reversible staging of its camera media."""
     with db.transaction() as conn:
         active = conn.execute(
             "SELECT node_id, registration_generation FROM nodes "
-            "WHERE node_id = ? AND removed_at IS NULL",
-            (node_id,),
+            "WHERE node_id = ? AND removed_at IS NULL", (node_id,),
         ).fetchone()
     if not active:
         raise HTTPException(404)
     require_registration(active, expected_registration_id)
     try:
-        purge_node_camera_media(db, node_id, active)
+        with serialized_media(wait=False):
+            removal = purge_node_camera_media(db, node_id, active)
+            try:
+                node, closures, deleted_rules = _retire_node(db, node_id, active, removal)
+            except Exception:
+                if not removal.finish(False):
+                    raise MediaPurgeFailed(RESTORE)
+                raise
+            try:
+                pending_cleanup = not removal.finish(True)
+            except sqlite3.Error:
+                # The retirement committed. Its cleanup marker survives.
+                log.exception("Camera media cleanup pending after node removal")
+                pending_cleanup = True
+    except MediaBusy as error:
+        raise HTTPException(409, detail={
+            "error": "media_busy",
+            "message": "Camera media is busy. Check its status before trying again.",
+        }) from error
     except MediaPurgeFailed as error:
-        log.error("Camera media purge failed while removing %s", node_id)
         raise HTTPException(500, detail={
             "error": "storage_failed",
+            "media_state": error.state,
             "message": (
-                "Some of this node's camera media could not be removed from "
-                "storage, so the node was not deleted. Please try again."
+                "Removal stopped. No camera media was permanently deleted by this attempt."
+                if error.state == RESTORED else
+                "Removal stopped. Some camera media still needs recovery. Do not retry."
             ),
         }) from error
 
-    closures = []
-    deleted_rules = []
+    generation_id = node["registration_generation"]
+    ota_sessions = getattr(request.app.state, "ota_sessions", None)
+    if ota_sessions is not None:
+        ota_sessions.publish_live_grant(node_id)
+
+    # A new registration can already be serving requests after the commit.
+    # Retire only the captures belonging to the generation just removed.
+    calibration_sessions = getattr(request.app.state, "calibration_sessions", None)
+    if calibration_sessions is not None:
+        try:
+            calibration_sessions.destroy(node_id, generation_id=generation_id)
+        except Exception:
+            log.exception("Calibration memory cleanup failed after removing %s", node_id)
+    analog_scaling = getattr(request.app.state, "analog_scaling", None)
+    if analog_scaling is not None:
+        try:
+            analog_scaling.clear_node(node_id, generation_id=generation_id)
+        except Exception:
+            log.exception("Analog scaling cleanup failed after removing %s", node_id)
+
+    ws_manager = getattr(request.app.state, "ws_manager", None)
+    emit_episode_closures(ws_manager, closures)
+    if ws_manager is not None:
+        try:
+            for rule in deleted_rules:
+                emit_alert_rule_removed(ws_manager, dict(rule))
+            emit_node_removed(
+                ws_manager,
+                node_id,
+                {
+                    **({"registration_id": expected_registration_id}
+                       if expected_registration_id is not None else {}),
+                    "node_name": node["node_name"],
+                    "garden_id": node["garden_id"],
+                    "garden_name": node["garden_name"],
+                    "system_id": node["system_id"],
+                    "system_name": node["system_name"],
+                },
+            )
+        except Exception:
+            log.exception("node_removed emission failed after removing %s", node_id)
+
+    if pending_cleanup:
+        return JSONResponse(status_code=202, content={"media_state": CLEANUP})
+
+
+def _retire_node(db, node_id, active, removal):
     with db.transaction() as conn:
         node = conn.execute(
             """
@@ -588,44 +666,5 @@ def delete_node(
         # OTA F1-B (§5.2): the removal changes the registration, so the grant
         # is recomputed in this transaction and published after it.
         recompute_grant(conn, node_id)
-
-    ota_sessions = getattr(request.app.state, "ota_sessions", None)
-    if ota_sessions is not None:
-        ota_sessions.publish_live_grant(node_id)
-
-    # A new registration can already be serving requests after the commit.
-    # Retire only the captures belonging to the generation just removed.
-    calibration_sessions = getattr(request.app.state, "calibration_sessions", None)
-    if calibration_sessions is not None:
-        try:
-            calibration_sessions.destroy(node_id, generation_id=generation_id)
-        except Exception:
-            log.exception("Calibration memory cleanup failed after removing %s", node_id)
-    analog_scaling = getattr(request.app.state, "analog_scaling", None)
-    if analog_scaling is not None:
-        try:
-            analog_scaling.clear_node(node_id, generation_id=generation_id)
-        except Exception:
-            log.exception("Analog scaling cleanup failed after removing %s", node_id)
-
-    ws_manager = getattr(request.app.state, "ws_manager", None)
-    emit_episode_closures(ws_manager, closures)
-    if ws_manager is not None:
-        try:
-            for rule in deleted_rules:
-                emit_alert_rule_removed(ws_manager, dict(rule))
-            emit_node_removed(
-                ws_manager,
-                node_id,
-                {
-                    **({"registration_id": expected_registration_id}
-                       if expected_registration_id is not None else {}),
-                    "node_name": node["node_name"],
-                    "garden_id": node["garden_id"],
-                    "garden_name": node["garden_name"],
-                    "system_id": node["system_id"],
-                    "system_name": node["system_name"],
-                },
-            )
-        except Exception:
-            log.exception("node_removed emission failed after removing %s", node_id)
+        removal.commit(conn)
+    return node, closures, deleted_rules

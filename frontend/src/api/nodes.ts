@@ -92,8 +92,22 @@ export function patchNode(
   });
 }
 
+export type MediaRemovals = {
+  cleanup_pending: number;
+  recovery_pending: number;
+  items: Array<{
+    node_id: string;
+    registration_id: string;
+    state: "media_removal_started" | "media_restore_pending" | "media_removal_cancelled";
+  }>;
+};
+
+export function getMediaRemovals(signal?: AbortSignal) {
+  return apiJsonRequest<MediaRemovals>("/nodes/removal/media", { cache: "no-store", signal });
+}
+
 export function deleteNode(nodeId: string, registrationId: string) {
-  return apiJsonRequest<void>(`/nodes/${nodeId}`, {
+  return apiJsonRequest<void | { media_state: "media_cleanup_pending" }>(`/nodes/${nodeId}`, {
     method: "DELETE", params: { expected_registration_id: registrationId },
   });
 }

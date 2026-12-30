@@ -615,11 +615,13 @@ is never reached under healthy conditions.
 
 ### Remove-from-Hub lifecycle failures
 
-[Removal](api_endpoints.md#registration-removal) deletes owned timelapses
-and snapshots before the final SQLite transaction. A `storage_failed`
-response can leave an active registration with permanently missing media.
-The transaction rechecks the registration and can roll back its own changes
-without restoring files or previously committed media deletions.
+[Removal](api_endpoints.md#registration-removal) stages camera files before
+ending a registration. An interrupted attempt restores original names until
+the registration transaction commits. After that commit recovery completes
+deletion. The Hub checks outstanding operations at startup and before media
+retention. Never infer the outcome from a transport error alone. Read the
+registration and media status together. An interrupted snapshot fetch is
+marked failed at startup so it cannot indefinitely prevent removal.
 
 Calibration and Analog-Scaling memory cleanup happens after commit. Cleanup
 exceptions are logged and do not pretend the committed active registration

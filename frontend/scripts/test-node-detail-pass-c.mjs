@@ -331,6 +331,25 @@ assert.match(
   /stored camera snapshots and timelapses will be permanently deleted, including media from previous reinstallations/,
   "the destructive camera-media consequence is stated in the remove dialog",
 );
+assert.match(removalSource, /Save the pictures and videos you need first/);
+const { MediaRemovalNotice } = await importModule("../src/features/nodes/MediaRemovalNotice.tsx");
+const afterReload = (state, registration, cleanup = 0) => {
+  const freshClient = new QueryClient();
+  freshClient.setQueryData(["media-removals"], {
+    items: [{node_id: "a", registration_id: "original", state}],
+    cleanup_pending: cleanup,
+  });
+  const html = renderToStaticMarkup(h(QueryClientProvider, {client: freshClient},
+    h(MediaRemovalNotice, {node: registration ? {node_id: "a", registration_id: registration} : undefined})));
+  freshClient.clear();
+  return html;
+};
+assert.match(afterReload("media_removal_cancelled", "original"), /permanently deleted no camera files/);
+assert.match(afterReload("media_restore_pending", "original"), /Do not retry removal/);
+assert.match(afterReload("media_removal_started", "original"), /Wait for removal/);
+assert.equal(afterReload("media_restore_pending", "replacement"), "");
+assert.match(afterReload(null, null, 1), /registration ended.*cleanup automatically/);
+assert.equal(afterReload(null, null), "");
 assert.match(removalSource, /nc-life__warning/,
   "the camera-media consequence carries the danger treatment");
 assert.match(removalSource, /Other grow history follows its normal retention/);
