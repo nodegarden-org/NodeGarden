@@ -336,7 +336,8 @@ const { MediaRemovalNotice } = await importModule("../src/features/nodes/MediaRe
 const afterReload = (state, registration, cleanup = 0) => {
   const freshClient = new QueryClient();
   freshClient.setQueryData(["media-removals"], {
-    items: [{node_id: "a", registration_id: "original", state}],
+    items: state ? [{node_id: "a", registration_id: "original", state}] : [],
+    recovery_pending: state === "media_restore_pending" ? 1 : 0,
     cleanup_pending: cleanup,
   });
   const html = renderToStaticMarkup(h(QueryClientProvider, {client: freshClient},
@@ -349,6 +350,10 @@ assert.match(afterReload("media_restore_pending", "original"), /Do not retry rem
 assert.match(afterReload("media_removal_started", "original"), /Wait for removal/);
 assert.equal(afterReload("media_restore_pending", "replacement"), "");
 assert.match(afterReload(null, null, 1), /registration ended.*cleanup automatically/);
+assert.match(afterReload("media_restore_pending", null), /Camera recovery pending.*Keep the storage connected/);
+const bothPending = afterReload("media_restore_pending", null, 1);
+assert.match(bothPending, /Camera recovery pending.*contact support.*Camera cleanup pending.*Do not repeat removal/);
+assert.doesNotMatch(afterReload("media_restore_pending", "original", 1), /Camera cleanup pending/);
 assert.equal(afterReload(null, null), "");
 assert.match(removalSource, /nc-life__warning/,
   "the camera-media consequence carries the danger treatment");
