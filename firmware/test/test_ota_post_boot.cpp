@@ -347,6 +347,7 @@ struct BootProbe : OtaCore::BootControl {
   }
   bool markValid() override { return real.markValid(); }
   bool rollbackPossible() override { return real.rollbackPossible(); }
+  void onRollbackHold() override { real.onRollbackHold(); }
   bool rollback() override { return real.rollback(); }
 };
 
@@ -497,6 +498,7 @@ struct FaultFrom : OtaCore::BootControl {
   }
   bool markValid() override { return real.markValid(); }
   bool rollbackPossible() override { return real.rollbackPossible(); }
+  void onRollbackHold() override { real.onRollbackHold(); }
   bool rollback() override { return real.rollback(); }
 };
 
@@ -1478,6 +1480,7 @@ void testRestartBudget() {
   OtaRestartBudget::Cell c;
   std::memset(&c, 0x5A, sizeof c);  // power-on garbage
   check(OtaRestartBudget::used(c) == 0, "B-0", "a garbled cell counts nothing");
+  OtaRestartBudget::boot(&c, true, runIn(0, false, OtaCodes::kOtaValid));
   bool ok = true;
   for (uint32_t i = 0; i < OtaRestartBudget::kMax; ++i) ok = ok && OtaRestartBudget::take(&c);
   check(ok && OtaRestartBudget::used(c) == OtaRestartBudget::kMax, "B-1", "kMax restarts are allowed and counted");
@@ -1485,6 +1488,10 @@ void testRestartBudget() {
         "the next one is refused; the cell is unchanged");
   c.check ^= 1;
   check(OtaRestartBudget::used(c) == 0, "B-3", "a corrupted cell is never trusted as a count");
+  OtaRestartBudget::clear(&c);
+  check(OtaRestartBudget::take(&c) && OtaRestartBudget::used(c) == 0, "B-3a", "clear cannot bind a corrupt cell");
+  OtaRestartBudget::boot(&c, false, runIn(0, false, OtaCodes::kOtaValid));
+  OtaRestartBudget::take(&c);
   OtaRestartBudget::clear(&c);
   check(OtaRestartBudget::used(c) == 0 && OtaRestartBudget::take(&c) && OtaRestartBudget::used(c) == 1, "B-4",
         "cleared: a fresh budget");
@@ -1868,30 +1875,118 @@ void testStartupBackstopFaults() {
     OtaBootEsp::loopHandoff(true, false);
     check(!OtaBootEsp::startupBackstopArmed(), "S-17", "nothing pending any more: disarmed");
   }
+  // With no loop watchdog, a rejected trial can enter HOLD before or at
+  // the deadline. At expiry the timer callback may already be dispatched.
+  for (bool overlap : {false, true}) {
+    PB w;
+    w.boot();
+    OtaBootEsp::armStartupBackstop(Core::kTrialDeadlineMs);
+    dev().wdt_enrolled = false;
+    OtaBootEsp::loopHandoff(true, w.core->validationPending());
+    check(OtaBootEsp::startupBackstopArmed() && dev().timer_running, "S-18", "startup still covered");
+    w.connect();
+    dev().unbootable[0] = true;
+    dev().timer_fire_on_stop = overlap;
+    BootProbe ctl(OtaBootEsp::control(w.ev.running), 2, 1);
+    if (overlap) g_pbClock = Core::kTrialDeadlineMs;
+    else w.core->bindBoot(&ctl, pbClock, kVer, kBuild, pbReady);  // early trial guard failure
+    dev().time_us = static_cast<int64_t>(g_pbClock) * 1000;
+    const Step held = w.validate();
+    check(whyOf(held) == "rollback_not_possible" && w.core->rollbackHeld() && w.core->validationPending(),
+          "S-19", "unloadable fallback: the Core holds and continues supervision");
+    dev().time_us = 300000000;
+    const bool fired = IdfShim::fireTimer();
+    check(!fired && !OtaBootEsp::startupBackstopArmed() && dev().timer_stops == 1 && dev().restarts == 0 &&
+              !dev().restart_requested && dev().mark_valids == 0 && dev().mark_invalids == 0,
+          overlap ? "S-20-race" : "S-20", "the startup timer cannot restart a held candidate");
+    dev().unbootable[0] = false;
+    if (overlap) dev().mark_invalid = IdfShim::Rewrite::ErrorAfterWrite;
+    g_pbClock = Core::kTrialDeadlineMs + Core::kRetryFirstMs;
+    const Step retry = w.validate();
+    check(retry.effect == StepEffect::Restart && !w.core->storageRestartOnly() && !w.core->rollbackHeld() &&
+              dev().mark_invalids == 1 && (overlap ? whyOf(retry) == "rollback_uncertain_restart" : dev().restart_requested),
+          "S-21", "a recovered fallback allows rollback and its mandatory restart");
+    OtaBootEsp::disarmStartupBackstop();
+  }
 }
 
 void testRestartBudgetBoot() {
+  const RunningEvidence run = runIn(0, false, OtaCodes::kOtaValid);
   OtaRestartBudget::Cell c;
   std::memset(&c, 0x5A, sizeof c);
-  OtaRestartBudget::boot(&c, true, 0xA0A1A2A3u);
+  OtaRestartBudget::boot(&c, true, run);
   check(OtaRestartBudget::used(c) == 0, "B-6", "garbage after a software reset: zero");
   OtaRestartBudget::take(&c);
   OtaRestartBudget::take(&c);
   OtaRestartBudget::take(&c);
   OtaRestartBudget::Cell keep = c;
-  OtaRestartBudget::boot(&keep, true, 0xA0A1A2A3u);
+  OtaRestartBudget::boot(&keep, true, run);
   check(OtaRestartBudget::used(keep) == 3, "B-7", "software reset, same image: the count is kept");
   OtaRestartBudget::Cell power = c;
-  OtaRestartBudget::boot(&power, false, 0xA0A1A2A3u);
+  OtaRestartBudget::boot(&power, false, run);
   check(OtaRestartBudget::used(power) == 0, "B-8", "any other reset (power-on, watchdog, ...): zero");
   OtaRestartBudget::Cell other = c;
-  OtaRestartBudget::boot(&other, true, 0x01020304u);
+  RunningEvidence changed = run;
+  changed.sha256[31] ^= 1;
+  OtaRestartBudget::boot(&other, true, changed);
   check(OtaRestartBudget::used(other) == 0 && OtaRestartBudget::take(&other) && OtaRestartBudget::used(other) == 1,
         "B-9", "another image: a fresh budget of its own");
   OtaRestartBudget::Cell torn = c;
-  torn.image ^= 1;
-  OtaRestartBudget::boot(&torn, true, 0xA0A1A2A3u);
+  torn.image[31] ^= 1;
+  OtaRestartBudget::boot(&torn, true, run);
   check(OtaRestartBudget::used(torn) == 0, "B-10", "a cell whose check fails is never trusted");
+
+  using OtaRestartBudget::eligible;
+  const OtadataEvidence raw = od(2, 2);
+  check(eligible(c, run, raw) && eligible(c, run, od(2, 4)) && eligible(c, run, od(0, 0, true)),
+        "B-11", "a verified source can be a fallback, have an aborted alternate or stand alone");
+  const uint8_t notValid[] = {OtaCodes::kOtaInvalid, OtaCodes::kOtaAborted, OtaCodes::kOtaNew,
+                              OtaCodes::kOtaPendingVerify, OtaCodes::kOtaUndefined, OtaCodes::kOtaOther,
+                              OtaCodes::kImgNoEntry, OtaCodes::kImgError};
+  for (uint8_t state : notValid) {
+    check(!eligible(c, runIn(0, false, state), raw), "B-12", "API must explicitly report VALID");
+  }
+  for (uint32_t state : {0u, 1u, 2u, 3u, 4u, 42u, 0xFFFFFFFFu}) {
+    check(!eligible(c, run, od(3, state)), "B-13", "a second reference to the running slot is ambiguous");
+    OtadataEvidence first = raw;
+    putEntry(first.entry[0], 1, state);
+    check(eligible(c, run, first) == (state == 2), "B-14", "running-slot entry must be VALID");
+  }
+  OtadataEvidence bad = raw;
+  bad.entry[1][28] ^= 1;
+  check(!eligible(c, run, bad) && !eligible(c, run, od(2, 1)), "B-15", "torn or pending alternate");
+  bad = raw;
+  bad.read_ok = false;
+  check(!eligible(c, run, bad), "B-16", "unreadable sectors");
+  bad = raw;
+  std::memset(bad.entry[0], 0xFF, 32);
+  check(!eligible(c, run, bad), "B-17", "only the other slot has an entry");
+  check(!eligible(c, changed, raw), "B-18", "same prefix, different running image at decision");
+
+  const auto checkBinding = [&](const RunningEvidence& next, bool canBind) {
+    check(!eligible(c, next, raw), "B-19", "unknown or different identity at decision");
+    other = c;
+    OtaRestartBudget::boot(&other, true, next);
+    check(OtaRestartBudget::used(other) == 0 && !eligible(other, run, raw) && eligible(other, next, raw) == canBind,
+          "B-20", "only a known image may start a fresh budget");
+  };
+  changed = run;
+  changed.identity_known = false;
+  checkBinding(changed, false);
+  changed = run;
+  changed.len = 0;
+  checkBinding(changed, false);
+  checkBinding(runIn(kRunningSlotUnknown, false, OtaCodes::kOtaValid), false);
+  checkBinding(runIn(1, false, OtaCodes::kOtaValid), true);
+  changed = run;
+  ++changed.len;
+  checkBinding(changed, true);
+  changed = run;
+  std::memset(changed.sha256, 0, 4);
+  OtaRestartBudget::boot(&other, true, changed);
+  OtaRestartBudget::take(&other);
+  OtaRestartBudget::boot(&other, true, changed);
+  check(eligible(other, changed, raw) && OtaRestartBudget::used(other) == 1, "B-21", "zero prefix is not unknown");
 }
 
 int main() {

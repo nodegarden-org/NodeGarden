@@ -10,6 +10,7 @@
 #include <esp_task_wdt.h>
 #include <esp_timer.h>
 
+#include <atomic>
 #include <cstring>
 
 #include "ota/codes.h"
@@ -76,6 +77,8 @@ class EspBootControl : public OtaCore::BootControl {
 
   bool rollbackPossible() override { return esp_ota_check_rollback_is_possible(); }
 
+  void onRollbackHold() override { disarmStartupBackstop(); }
+
   bool rollback() override {
 #if defined(NG_HOST_IDF_SHIM)
     // The host shim records the restart instead of performing it.
@@ -90,7 +93,9 @@ class EspBootControl : public OtaCore::BootControl {
 
 EspBootControl s_control;
 
-volatile bool s_backstop = false;  // read by the esp_timer task
+// The timer task can already have dispatched the callback when the loop
+// task stops the timer. Only a callback that claims it before disarm wins.
+std::atomic<uint32_t> s_backstop(0);
 esp_timer_handle_t s_backstopTimer = nullptr;
 // The startup supervision applies (the image was not positively witnessed
 // not pending) and its deadline on the 64-bit esp_timer clock.
@@ -98,7 +103,7 @@ bool s_guard = false;
 int64_t s_deadlineUs = 0;
 // esp_timer task: restart unless loop() disarmed it meanwhile.
 void backstopFired(void*) {
-  if (s_backstop) esp_restart();
+  if (s_backstop.exchange(0)) esp_restart();
 }
 
 }  // namespace
@@ -128,9 +133,10 @@ void armStartupBackstop(uint32_t deadline_ms) {
   args.name = "ota_backstop";
   if (esp_timer_create(&args, &s_backstopTimer) != ESP_OK) {
     s_backstopTimer = nullptr;
-  } else if (esp_timer_start_once(s_backstopTimer, static_cast<uint64_t>(left_us > 0 ? left_us : 1)) == ESP_OK) {
-    s_backstop = true;
   } else {
+    s_backstop = 1;  // the callback may run before start_once returns
+    if (esp_timer_start_once(s_backstopTimer, static_cast<uint64_t>(left_us > 0 ? left_us : 1)) == ESP_OK) return;
+    s_backstop = 0;
     (void)esp_timer_delete(s_backstopTimer);
     s_backstopTimer = nullptr;
   }
@@ -143,7 +149,8 @@ void armStartupBackstop(uint32_t deadline_ms) {
 }
 
 void disarmStartupBackstop() {
-  s_backstop = false;
+  s_backstop = 0;
+  s_guard = false;
   if (s_backstopTimer == nullptr) return;
   (void)esp_timer_stop(s_backstopTimer);
   (void)esp_timer_delete(s_backstopTimer);

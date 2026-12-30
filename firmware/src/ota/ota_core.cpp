@@ -1382,6 +1382,7 @@ Step Core::rollbackOrHold(const char* row, const char* why, uint32_t now_ms) {
   }
   if (c == OtaPostBoot::Rollback::Unsafe || !boot_ctl_->rollbackPossible()) {
     if (!hold_) {
+      boot_ctl_->onRollbackHold();
       hold_ = true;
       hold_wait_ms_ = 0;
       ++n_.rollback_hold;

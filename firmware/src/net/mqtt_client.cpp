@@ -868,7 +868,8 @@ bool NgMqtt::otaStorageHold() { return s_storageHold; }
 // The budget applies to exactly one kind of restart: the Core halted for
 // journal storage alone (Core::storageRestartOnly(): never after set_boot,
 // T08, T09, T10 / §9.4), on a running image that an observation taken now,
-// at the decision, positively witnesses as not pending. Then at most OtaRestartBudget::kMax such restarts in a row;
+// at the decision, verifies as the same VALID image seen at boot. Allow
+// at most OtaRestartBudget::kMax such restarts in a row,
 // past them, no restart: OTA stays stopped for the boot (the Core is
 // already halted: nothing is written, sent, marked or decided), the journal
 // is left as found, the device keeps operating. Every other restart is
@@ -882,7 +883,7 @@ static void decideStorageRestart() {
     if (s_budget == nullptr || !s_core.storageRestartOnly()) return;
     std::memset(&s_nodeEv, 0, sizeof s_nodeEv);
     if (!nodeEvidence(&s_nodeEv) ||
-        OtaPostBoot::supervision(s_nodeEv.running, s_nodeEv.otadata) != OtaPostBoot::Supervision::NotPending)
+        !OtaRestartBudget::eligible(*s_budget, s_nodeEv.running, s_nodeEv.otadata))
         return;
     if (OtaRestartBudget::take(s_budget)) {
         LOG_W("ota: storage restart %u/%u on a valid source", (unsigned)OtaRestartBudget::used(*s_budget),
@@ -942,16 +943,9 @@ bool NgMqtt::beginOta(const OtaPorts& ports) {
         s_bootCtl = true;
     }
     if (!ev) std::memset(&s_nodeEv, 0, sizeof s_nodeEv);  // unavailable: R-U, never filled in
-    // PB-7: the budget is kept only across a software reset of this same
-    // image (its tag: the first four bytes of H(R); 0 when unknown).
-    {
-        const char* rr = s_resetReason != nullptr ? s_resetReason() : nullptr;
-        const uint8_t* h = s_nodeEv.running.sha256;
-        OtaRestartBudget::boot(s_budget, rr != nullptr && std::strcmp(rr, "sw") == 0,
-                               s_nodeEv.running.identity_known
-                                   ? (uint32_t(h[0]) << 24 | uint32_t(h[1]) << 16 | uint32_t(h[2]) << 8 | h[3])
-                                   : 0u);
-    }
+    // PB-7: only a software reset of this same known image carries the count.
+    const char* rr = s_resetReason != nullptr ? s_resetReason() : nullptr;
+    OtaRestartBudget::boot(s_budget, rr != nullptr && std::strcmp(rr, "sw") == 0, s_nodeEv.running);
     applyStep(s_core.recoverEarly(s_nodeEv.running, s_nodeEv.otadata), "boot");
     LOG_I("ota: journal %s (rule %s)%s", OtaJournal::stateName(s_core.journal().sel.state),
           OtaJournal::ruleName(s_core.journal().sel.rule),
