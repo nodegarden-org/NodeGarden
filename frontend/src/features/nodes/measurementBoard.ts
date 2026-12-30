@@ -4,7 +4,7 @@ import type { BoardGroup } from "../../design-system/product/MeasurementBoard";
 import type {
   ConfiguredLimits, MeasurementHistory, MeasurementKind, MeasurementPresentation, MeasurementReading,
 } from "../../design-system/product/types";
-import { formatRelativeTime } from "../../lib/formatters";
+import { formatRelativeTime, formatTimestamp } from "../../lib/formatters";
 import { enabledRulesForMeasurement, formatScalar, presentInterpretation, presentReading } from "./nodeDetailPresentation";
 
 export type Scope = { kind: "garden" | "system" | "node"; id: string };
@@ -128,12 +128,32 @@ export function presentChannel(channel: Channel, history?: MeasurementHistory, l
   else reading = { status: item.has_reported ? "unavailable" : "waiting" };
 
   const when = item.latest?.timestamp ?? item.last_reported_at;
-  const freshness = when && Number.isFinite(Date.parse(when))
+  let freshness = when && Number.isFinite(Date.parse(when))
     ? (reading.status === "current" ? "" : "Last reported ") + formatRelativeTime(when)
     : item.has_reported ? "Time unavailable" : "Never reported";
+  let unit = item.unit;
+
+  // Keep the Hub's breach value and time together. A conflicting buffered
+  // sample stays in technical history and cannot stand in for this evidence.
+  const evidence = item.threshold_evidence;
+  if (evidence && interpretation.showsSemanticValue) {
+    const timed = Number.isFinite(Date.parse(evidence.timestamp));
+    const known = Number.isFinite(evidence.value) ? { display: formatScalar(evidence.value) } : undefined;
+    if (current && !episodesUnavailable && item.state !== "failed"
+        && evidence.current && evidence.receipt_time === false && timed && known) {
+      reading = { status: "current", display: known.display, value: state ? undefined : evidence.value };
+    } else {
+      reading = { status: reading.status === "overdue" ? "overdue" : "unavailable", lastKnown: known };
+    }
+    unit = evidence.unit;
+    freshness = !timed ? "Breach time unavailable" : evidence.receipt_time
+      ? "Breach received " + formatTimestamp(evidence.timestamp) + " · Measurement time unconfirmed"
+      : "Breach measured " + formatTimestamp(evidence.timestamp);
+  }
   const reasons = [
     verdict.historical && verdict.label, verdict.reason, verdict.dataGap,
-    item.state === "failed" && !verdict.reason.includes(technical.label) && technical.label,
+    item.state === "failed" && !verdict.reason.includes(technical.label)
+      && !verdict.dataGap?.includes(technical.label) && technical.label,
     item.state === "failed" && technical.reason,
     item.state === "unknown" && technical.reason, interpretation.placeholder,
     interpretation.rawEvidence && "Raw signal " + interpretation.rawEvidence,
@@ -142,7 +162,7 @@ export function presentChannel(channel: Channel, history?: MeasurementHistory, l
   return {
     id, name: item.display_name, source, freshness, reading, history, limits,
     assessment: { state: verdict.state, reason: [...new Set(reasons)].join(" · ") },
-    unit: state || !interpretation.showsSemanticValue ? "" : item.unit ?? "",
+    unit: state || !interpretation.showsSemanticValue ? "" : unit ?? "",
     kind: measurementKind(item), precision: 2,
     quantity: item.semantic_type === "pressure" || item.semantic_type === "illuminance" ? item.semantic_type : undefined,
   };

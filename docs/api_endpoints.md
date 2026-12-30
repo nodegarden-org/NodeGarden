@@ -779,6 +779,13 @@ in the public event format. A detected change of registration, placement,
 applied revision or runtime mode during evaluation or incomplete telemetry
 uses the existing unavailable response. A valid empty query remains valid.
 
+Inventory items can carry nullable `threshold_evidence` when a suppressed
+breach needs separate presentation. Its fields are `value` (number), `unit`
+(string or null), `timestamp` (UTC), `receipt_time` and `current` (booleans).
+Display that value with its own time and unit. Use last-known presentation
+for receipt-only, expired or unconfirmed evidence. Keep `latest` and
+technical liveness unchanged. The Hub supplies the action verdict.
+
 ```text
 GET /api/nodes/{node_id}/measurement-inventory
   Purpose:    Public Applied Measurement Inventory for Node Detail
@@ -3098,6 +3105,10 @@ node_id, measurement_id, generation_id)` identity until `cooldown_seconds` have
 elapsed since the most recent `last_triggered_at` of the latest event —
 regardless of whether that event is still open or already resolved. This
 prevents alert storms after manual resolve when the value is still bad.
+A suppressed breach can still change `living` with zero open episodes.
+Its own observation time governs freshness. Only a demonstrably newer
+valid normal reading confirms recovery. Receipt-only points do not.
+The historical case 28 restriction remains pending qualification.
 
 **Closure and reconciliation:**
 A non-violating semantic reading strictly later than the last trigger
@@ -3399,7 +3410,8 @@ Journal alert projection with the additional nullable historical
 
 The same opaque `attention_revision` accompanies `GET /api/garden-health`.
 Compare only non-null tokens for equality across current reads. They
-cover open episode identities and triggers, enabled conditions and
+cover open episode identities and triggers, unresolved cooldown breaches,
+enabled conditions and
 registered topology with applied versions, runtime and contact status.
 The token cannot establish telemetry freshness. The Hub's `living`
 assessment remains authoritative. Node assessments include the public
@@ -6761,6 +6773,12 @@ Events:
       }
     Notes: Only on NEW event creation, not on re-triggers
            of existing open events.
+
+  threshold_evidence_changed
+    When: After commit of a suppressed breach or its confirmed recovery.
+    Payload: { "node_id": "dd1e3f", "measurement_id": "ph_1" }
+    Effect: Refresh inventory, node assessment, garden health and attention.
+            Episode history and notifications are unaffected.
 
   alert_retriggered
     When: A further violation updates the last trigger after commit.

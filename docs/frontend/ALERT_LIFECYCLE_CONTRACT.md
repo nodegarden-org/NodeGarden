@@ -285,6 +285,10 @@ No read, reconnect or acknowledgement closes it.
 Inventory includes the complete active set per expected output.
 The history cursor and delivery status do not determine action. A current
 breach can require action even during cooldown without creating an episode.
+Migration 026 retains suppressed violations separately. They contribute no
+OPEN count, journal item, delivery or recovery notification. Committed
+changes to this evidence invalidate the assessment reads. A new episode
+takes over its own rule and output atomically. See [case 28](LIVING_ASSESSMENT.md).
 
 The following paragraph describes the retained technical `health` field only.
 Only eligible OPEN Episodes affect current Health. Eligibility remains
@@ -508,8 +512,7 @@ existing error area and refresh confirmed Rule data. Never retry or
 rebase automatically. Cancel and reopen to edit the latest saved Rule.
 Only a confirmed change can cause administrative closure.
 
-Deploy this candidate's Hub and frontend together on schema 025. Roll
-back both builds together to the preceding P6.8 pair. Preserve databases,
-browser storage and confirmed edits. No migration or data reversal is
-needed. The [API contract](../api_endpoints.md#attention-reads) describes
+The original Living Attention change used schema 025. The subsequent
+cooldown change requires [schema 026](../sqlite_files.md#cooldown-evidence)
+and matching Hub and frontend builds. The [API contract](../api_endpoints.md#attention-reads) describes
 the additive reads and invalidation event.
