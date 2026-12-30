@@ -19,6 +19,7 @@ import argparse
 import json
 import re
 import sys
+import tarfile
 from pathlib import Path
 
 VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+-alpha\.\d+$")
@@ -119,15 +120,42 @@ def validate(manifest: dict, state: str) -> list[str]:
     return problems
 
 
+def check_bundle(bundle: Path, version: str, expected: bytes) -> list[str]:
+    """Compare the original bytes without extracting files or following links."""
+    target = f"nodegarden-{version}/RELEASE.json"
+    found = False
+    try:
+        with tarfile.open(bundle, mode="r|gz") as archive:
+            for entry in archive:
+                if entry.name != target:
+                    continue
+                if found or entry.type not in (tarfile.REGTYPE, tarfile.AREGTYPE):
+                    return [f"expected one regular file at {target}"]
+                found = True
+                if entry.size != len(expected):
+                    return ["bundled RELEASE.json differs from dist/RELEASE.json"]
+                with archive.extractfile(entry) as file:
+                    if file.read() != expected:
+                        return ["bundled RELEASE.json differs from dist/RELEASE.json"]
+    except (tarfile.TarError, OSError, EOFError) as exc:
+        return [f"cannot read bundled RELEASE.json: {exc}"]
+    return [] if found else [f"missing {target}"]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--bundle", type=Path,
+                        help="also require an identical RELEASE.json inside the Linux bundle")
     parser.add_argument("--state", choices=("candidate", "published"),
                         default="candidate")
     args = parser.parse_args()
 
-    manifest = json.loads(args.manifest.read_text())
+    raw = args.manifest.read_bytes()
+    manifest = json.loads(raw.decode("utf-8"))
     problems = validate(manifest, args.state)
+    if args.bundle is not None and not problems:
+        problems.extend(check_bundle(args.bundle, manifest["version"], raw))
     if problems:
         print(f"✗ {args.manifest} is not a valid {args.state} release manifest:",
               file=sys.stderr)
