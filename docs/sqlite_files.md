@@ -1283,8 +1283,11 @@ suppressed measurements actually reached the evaluator.
 
 A non-null `breach_value` records the violation, its `observed_at`, nullable
 unit and whether only receipt time is known. A null value retains a
-confirmed normal timestamp and reported unit to reject comparable delayed breaches. This boundary
-stops advancing once it covers the previous episode's cooldown. No raw
+confirmed normal timestamp and reported unit to reject delayed breaches.
+With cooldown configured, each strictly newer confirmed normal after an
+episode advances that row even after expiry. This costs a row update per
+such sample and rule and prevents replay on cooldown extension. Disabling
+cooldown stops these updates after any outstanding breach clears. No raw
 series or notification records are copied.
 
 The evaluator updates the row in the existing rule transaction. Changing

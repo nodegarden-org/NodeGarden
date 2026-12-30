@@ -209,11 +209,6 @@ def _suppressed_fact(item, rules, open_ids, evidence):
                 or not evaluate_threshold(row["breach_value"], rule)):
             continue
         observed = datetime.fromisoformat(row["observed_at"])
-        # A lengthened cooldown can cover samples beyond the saved ordering
-        # boundary. A newer confirmed normal in LAST wins on this read.
-        if (latest_at and observed < latest_at <= item["evaluated_at"]
-                and row["unit"] == latest.get("unit") and not evaluate_threshold(value, rule)):
-            continue
         threshold = item.get("threshold_seconds")
         current = bool(item.get("semantically_assessable") and threshold is not None
                        and 0 <= (item["evaluated_at"] - observed).total_seconds() <= threshold)

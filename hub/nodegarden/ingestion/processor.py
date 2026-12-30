@@ -165,9 +165,8 @@ class IngestionProcessor:
         measurement_id = parsed.measurement_id
 
         # ── Resolve timestamp ──────────────────────────────────
-        received_at_iso = datetime.now(timezone.utc).strftime(
-            "%Y-%m-%dT%H:%M:%SZ"
-        )
+        received_at = datetime.now(timezone.utc)
+        received_at_iso = received_at.strftime("%Y-%m-%dT%H:%M:%SZ")
         ts_ns, ts_iso, receipt_time = _resolve_timestamp(payload)
 
         # ── Level 3: Check if node exists ──────────────────────
@@ -230,7 +229,7 @@ class IngestionProcessor:
         # ── Step 2: Primary destination ────────────────────────
         self._write_primary(
             payload_type, node_id, measurement_id, payload, ts_ns, ts_iso,
-            generation_id, receipt_time,
+            generation_id, receipt_time, received_at,
         )
 
         # ── Step 3: Secondary data ─────────────────────────────
@@ -249,10 +248,23 @@ class IngestionProcessor:
         ts_iso: str,
         generation_id: str,
         receipt_time: bool,
+        received_at: datetime,
     ) -> None:
         """Step 2: Route to primary destination + emit WS events."""
 
         if payload_type == PayloadType.MEASUREMENT:
+            # JSON booleans are not numeric measurements, even though
+            # float(False) would produce a plausible zero.
+            if isinstance(payload.get("value"), bool):
+                return
+            # A sample cannot have been taken after it reached the Hub.
+            # Treat it like a buffered sample for both storage and alerts.
+            received_ns = _ts_nanoseconds(received_at.timestamp())
+            if not receipt_time and ts_ns > received_ns:
+                ts_ns = received_ns
+                ts_iso = received_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+                receipt_time = True
+
             # → InfluxDB sensor_data
             try:
                 line = build_sensor_data(
@@ -302,7 +314,7 @@ class IngestionProcessor:
                     self._alerts.evaluate_measurement(
                         node_id, measurement_id, semantic, ts_iso,
                         generation_id=generation_id, receipt_time=receipt_time,
-                        unit=payload.get("unit"),
+                        unit=payload["unit"] if isinstance(payload.get("unit"), str) else "",
                     )
                 except Exception:
                     log.exception(

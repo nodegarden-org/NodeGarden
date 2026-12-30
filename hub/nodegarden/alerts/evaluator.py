@@ -26,7 +26,7 @@ from ..ws.events import (
     emit_alert_resolved, emit_alert_retriggered, emit_alert_triggered,
     emit_threshold_evidence_changed,
 )
-from .evidence import confirmed_normal, superseded, suppressed
+from .evidence import compatible_output, confirmed_normal, superseded, suppressed
 from .lifecycle import (
     PHYSICAL_RECOVERY,
     TOPOLOGY_CHANGED,
@@ -469,6 +469,8 @@ class AlertEvaluator:
             if datetime.fromisoformat(ts_iso) > datetime.fromisoformat(
                 open_event["last_triggered_at"]
             ):
+                if not compatible_output(conn, key, unit, open_event["unit_snapshot"]):
+                    return None
                 closures = close_open_episodes(
                     conn,
                     where_sql="alert_event_id = ?",

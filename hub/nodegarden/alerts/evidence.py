@@ -71,11 +71,22 @@ def _changed(key):
             "payload": {"node_id": key[0], "measurement_id": key[2]}}
 
 
-def _superseded(previous, stamp, unit):
-    if previous is None:
-        return False
-    if previous["breach_value"] is None and previous["unit"] != unit:
-        return False
+def compatible_output(conn, key, unit, known_unit=None):
+    """Require the applied unit before replacing an incompatible fact."""
+    outputs = _outputs(conn, key[0])
+    if known_unit and known_unit != unit:
+        return bool(unit and outputs and outputs.get(key[2]) == unit)
+    if outputs is None:
+        return True
+    # Internal evaluations may omit unit metadata. Ingestion passes an
+    # empty string for a missing MQTT unit, distinct from an untyped call.
+    expected = outputs.get(key[2])
+    return key[2] in outputs and (unit is None or not expected or unit == expected)
+
+
+def _superseded(conn, key, previous, stamp, unit):
+    if previous["unit"] != unit:
+        return not compatible_output(conn, key, unit, previous["unit"])
     now, prior = map(datetime.fromisoformat, (stamp, previous["observed_at"]))
     # A tie cannot establish recovery, irrespective of arrival order.
     return now < prior or (now == prior and previous["breach_value"] is not None)
@@ -83,17 +94,17 @@ def _superseded(previous, stamp, unit):
 
 def superseded(conn, key, stamp, unit):
     """A cooldown edit cannot let a replay displace a newer observed fact."""
-    return _superseded(_previous(conn, key), stamp, unit)
+    previous = _previous(conn, key)
+    return previous is not None and _superseded(conn, key, previous, stamp, unit)
 
 
 def suppressed(conn, key, stamp, value, receipt, unit):
     previous = _previous(conn, key)
-    if _superseded(previous, stamp, unit):
-        return None
     if previous is None:
-        outputs = _outputs(conn, key[0])
-        if outputs is not None and key[2] not in outputs:
+        if not compatible_output(conn, key, unit):
             return None
+    elif _superseded(conn, key, previous, stamp, unit):
+        return None
     _store(conn, key, stamp, value, receipt, unit)
     return _changed(key)
 
@@ -104,34 +115,27 @@ def confirmed_normal(conn, key, stamp, cooldown, unit):
     if not previous and not cooldown:
         return None
     observed = datetime.fromisoformat(stamp)
-    if previous and observed <= datetime.fromisoformat(previous["observed_at"]):
-        return None
-    if previous and previous["unit"] and unit != previous["unit"]:
-        return None
-    if previous and previous["breach_value"] is not None:
-        _store(conn, key, stamp, unit=unit)
-        return _changed(key)
+    if previous:
+        if observed <= datetime.fromisoformat(previous["observed_at"]):
+            return None
+        if previous["unit"] and unit != previous["unit"]:
+            return None
+        if previous["breach_value"] is not None:
+            _store(conn, key, stamp, unit=unit)
+            return _changed(key)
     if not cooldown:
         return None
-
-    # Retain only an ordering boundary. Stop advancing it after it covers
-    # every timestamp which this episode's cooldown can still suppress.
-    last = conn.execute(
-        """SELECT last_triggered_at FROM alert_events
-           WHERE node_id = ? AND generation_id = ? AND measurement_id = ?
-             AND alert_rule_id = ? ORDER BY last_triggered_at DESC LIMIT 1""", key,
-    ).fetchone()
-    if last:
-        origin = datetime.fromisoformat(last["last_triggered_at"])
-        if observed > origin and (
-            previous is None or
-            (datetime.fromisoformat(previous["observed_at"]) - origin).total_seconds() < cooldown
-        ):
-            if previous is None:
-                outputs = _outputs(conn, key[0])
-                if outputs is not None and (
-                    key[2] not in outputs or (unit and outputs[key[2]] and unit != outputs[key[2]])
-                ):
-                    return None
-            _store(conn, key, stamp, unit=unit)
+    if previous is None:
+        last = conn.execute(
+            """SELECT last_triggered_at FROM alert_events
+               WHERE node_id = ? AND generation_id = ? AND measurement_id = ?
+                 AND alert_rule_id = ? ORDER BY last_triggered_at DESC LIMIT 1""", key,
+        ).fetchone()
+        if not last or observed <= datetime.fromisoformat(last["last_triggered_at"]):
+            return None
+        if not compatible_output(conn, key, unit):
+            return None
+    # Even after expiry the owner can extend cooldown. A buffered receipt
+    # can hide the newer normal in LAST, so keep one durable boundary.
+    _store(conn, key, stamp, unit=unit)
     return None

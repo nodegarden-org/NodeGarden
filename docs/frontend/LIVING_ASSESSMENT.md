@@ -60,14 +60,23 @@ restriction until this change is qualified. A confirmed measurement and
 the receipt of a buffered point can have different orders. During cooldown,
 the Hub retains a breach independently of the latest stored point. A
 strictly later interpreted normal reading with a confirmed sample time and
-compatible unit can clear it. During cooldown a breach at the instant of
-recovery remains unresolved without reopening the episode. A later receipt,
+compatible unit can clear it. Once a unit has been recorded, a suppressed
+breach with a different unit can replace the fact only if the new unit
+matches the applied output. A missing unit cannot replace a known one.
+During cooldown a breach at the instant of recovery remains unresolved
+without reopening the episode. A later receipt,
 a tie, a reconnect and the end of cooldown cannot clear it. A newer breach
 after cooldown can open an episode.
 
-When a longer cooldown covers delayed samples beyond a saved normal
-timestamp, a demonstrably newer comparable normal point in the time series
-takes precedence on that read. Read requests never rewrite evidence.
+After an episode, a rule with cooldown keeps advancing its one confirmed
+normal timestamp even after the timer expires. Extending the timer cannot
+revive a disproved breach when the latest stored point changes. Read requests
+never clear a stored breach. The evaluator confirms recovery in SQLite.
+
+A normal measurement dated after its arrival cannot confirm recovery, even
+for an open episode. A measurement that conflicts with the applied unit
+cannot resolve that episode. The Hub does not convert units. A persistently
+fast node clock can delay recovery until a confirmed normal sample arrives.
 
 A fresh actionable breach uses its current rule severity and its own
 liveness window. After expiry, an unresolved conflict prevents green and

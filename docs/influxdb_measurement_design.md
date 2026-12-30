@@ -89,11 +89,14 @@ Fields (not indexed):
   push (effectively never). Three possible values, no cardinality
   impact. Enables `GROUP BY power_policy` for cross-node analysis.
 - The [processor](../hub/nodegarden/ingestion/processor.py) uses the
-  absolute sample timestamp when supplied. For a relative or missing
-  timestamp it records the receipt time of each message. Buffered
-  samples can appear close together or later than a newer reading.
-  The Hub keeps [cooldown evidence](sqlite_files.md#cooldown-evidence)
-  independently. This leaves stored timestamps and history unchanged.
+  absolute sample timestamp when it is no later than arrival at the Hub.
+  Sensor readings with a missing, relative or future timestamp use Hub
+  receipt time and set `receipt_time` to true. They can show a breach,
+  but cannot establish recovery. A fast device clock may keep an alert
+  open until a normal reading with a valid timestamp arrives. This policy
+  applies to incoming sensor readings. Existing points are unchanged.
+  Buffered samples can arrive after newer readings. The Hub keeps
+  [cooldown evidence](sqlite_files.md#cooldown-evidence) independently.
   See the [critical alert restriction](frontend/LIVING_ASSESSMENT.md).
 
 **Tag cardinality estimate:** `node_id` (5–20 typical) × `measurement_id`

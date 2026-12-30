@@ -185,7 +185,7 @@ def test_shorter_cooldown_does_not_turn_old_breach_into_new_episode(db, cooldown
     assert [kind for kind, payload in notifier.calls] == ["triggered"]
 
 
-def test_evidence_is_bounded_and_normal_writes_stop_after_cooldown(db):
+def test_evidence_is_bounded_and_normal_writes_stop_when_cooldown_is_disabled(db):
     conn = db.get_connection()
     during_cooldown(db)
     for offset in range(61, 100):
@@ -193,6 +193,9 @@ def test_evidence_is_bounded_and_normal_writes_stop_after_cooldown(db):
     assert conn.execute("SELECT COUNT(*) FROM threshold_evidence").fetchone()[0] == 1
     trigger(db, 7, at(100), measurement=MID)
     trigger(db, 7, at(600), measurement=MID)
+    trigger(db, 7, at(601), measurement=MID)
+    assert conn.execute("SELECT observed_at FROM threshold_evidence").fetchone()[0] == at(601)
+    conn.execute("UPDATE alert_rules SET cooldown_seconds=NULL")
     before = conn.total_changes
     for offset in (601, 602, 800):
         trigger(db, 7, at(offset), measurement=MID)

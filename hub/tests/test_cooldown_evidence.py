@@ -192,6 +192,52 @@ def test_buffered_normal_after_recurring_breach(hub, first, relative, cooldown):
     assert [kind for kind, _ in hub.notifier.calls] == ["triggered", "resolved"] * expected
 
 
+@pytest.mark.parametrize("order", ["before", "after", "after-then-breach", "clock-catches-up"])
+def test_future_device_time_cannot_establish_recovery(hub, order):
+    recovered(hub)
+    if order == "before":
+        hub.send(95, 23, 1000)
+    hub.send(100, 38, 100)
+    if order != "before":
+        hub.send(110, 23, 115 if order == "clock-catches-up" else 1000)
+    if order == "after-then-breach":
+        hub.send(120, 39, 120)
+    hub.advance(125)
+    assert hub.read()["living"]["status"] == "red"
+    hub.send(126, 23, 3, relative=True)
+    assert hub.read()["living"]["status"] == "red"
+    hub.send(130, 24, 130)
+    assert hub.read()["living"]["status"] == "green"
+    assert [kind for kind, _ in hub.notifier.calls] == ["triggered", "resolved"]
+
+
+def test_future_breach_remains_visible_with_receipt_time(hub):
+    recovered(hub)
+    hub.send(100, 38, 1000)
+    hub.send(101, 23, 3, relative=True)
+    check_breach(hub.read(), 100, relative=True)
+    assert hub.series.points[max(hub.series.points)]["receipt_time"] == "true"
+    hub.send(102, 24, 102)
+    assert hub.read()["living"]["status"] == "green"
+    assert [kind for kind, _ in hub.notifier.calls] == ["triggered", "resolved"]
+
+
+@pytest.mark.parametrize("skew", [-1, 0, 1])
+def test_sensor_clock_boundary_with_open_episode(hub, skew):
+    hub.db.get_connection().execute("UPDATE alert_rules SET cooldown_seconds=NULL")
+    hub.send(100, 38, 100)
+    hub.send(110, 23, 110 + skew)
+    item = hub.read()
+    assert item["living"]["status"] == ("red" if skew > 0 else "green")
+    last = max(hub.series.points)
+    assert last == (EPOCH + 110 + min(skew, 0)) * 1_000_000_000
+    assert hub.series.points[last]["receipt_time"] == ("true" if skew > 0 else "false")
+    assert event(hub.db)[0]["lifecycle_status"] == ("open" if skew > 0 else "resolved")
+    hub.send(120, 24, 120)
+    assert hub.read()["living"]["status"] == "green"
+    assert [kind for kind, _ in hub.notifier.calls] == ["triggered", "resolved"]
+
+
 def test_reconnect_and_age_do_not_prove_recovery(hub):
     recovered(hub)
     hub.send(363.55, 38, 362)
@@ -399,3 +445,91 @@ def test_extended_cooldown_does_not_replace_a_newer_confirmed_normal(hub):
     assert item["living"]["status"] == "green"
     assert item["latest"]["value"] == 24
     assert item["threshold_evidence"] is None
+    hub.reconnect()
+    hub.send(521, 23, 3, relative=True)
+    assert hub.read()["living"]["status"] == "green"
+
+
+@pytest.mark.parametrize("other", ["°F", None])
+def test_incompatible_pair_cannot_replace_then_clear_known_breach(hub, other):
+    recovered(hub)
+    hub.send(100, 38, 100)
+    # A second apparent breach must not switch the unit of a known fact.
+    hub.send(110, 41, 110, unit=other)
+    hub.send(120, 23, 120, unit=other)
+    after_pair = hub.read()
+    hub.send(121, 23, 3, relative=True)
+    after_buffer = hub.read()
+    hub.send(130, 24, 130)
+    assert [after_pair["living"]["status"], after_buffer["living"]["status"]] == ["red", "red"]
+    check_breach(after_pair, 100)
+    check_breach(after_buffer, 100)
+    assert hub.read()["living"]["status"] == "green"
+    assert [kind for kind, _ in hub.notifier.calls] == ["triggered", "resolved"]
+
+
+def test_known_output_can_replace_incompatible_first_breach(hub):
+    recovered(hub)
+    hub.send(90, 41, 90, unit="°F")
+    hub.send(100, 38, 100)
+    hub.send(110, 23, 110, unit="°F")
+    check_breach(hub.read(), 100)
+    hub.send(120, 24, 120)
+    assert hub.read()["living"]["status"] == "green"
+
+
+def test_delayed_compatible_breach_after_foreign_unit(hub):
+    recovered(hub)
+    hub.send(110, 41, 110, unit="°F")
+    hub.send(111, 38, 100)
+    hub.send(112, 23, 112, unit="°F")
+    hub.send(120, 23, 3, relative=True)
+    check_breach(hub.read(), 100)
+
+
+@pytest.mark.parametrize("unit", ["°F", None])
+def test_open_episode_requires_compatible_recovery(hub, unit):
+    hub.db.get_connection().execute("UPDATE alert_rules SET cooldown_seconds=NULL")
+    hub.send(100, 38, 100)
+    hub.send(110, 23, 110, unit=unit)
+    assert hub.read()["living"]["status"] == "red"
+    assert event(hub.db)[0]["lifecycle_status"] == "open"
+    hub.send(120, 24, 120)
+    assert hub.read()["living"]["status"] == "green"
+    assert [kind for kind, _ in hub.notifier.calls] == ["triggered", "resolved"]
+
+
+def test_wrong_unit_pair_after_expiry_cannot_replace_suppressed_breach(hub):
+    recovered(hub)
+    hub.send(400, 38, 400)
+    hub.send(490, 41, 490, unit="°F")
+    hub.send(499, 23, 499, unit="°F")
+    hub.send(500, 23, 4, relative=True)
+    check_breach(hub.read(), 400)
+    assert len(event(hub.db)) == 1
+
+
+def test_impossible_normal_cannot_silence_next_episode(hub):
+    recovered(hub)
+    hub.send(100, 38, 100)
+    hub.send(110, 23, 86400)
+    hub.reconnect()
+    hub.send(500, 39, 500)
+    assert hub.read()["living"]["reason"] == "open_alert"
+    assert [kind for kind, _ in hub.notifier.calls] == ["triggered", "resolved", "triggered"]
+
+
+def test_an_older_fractional_point_cannot_clear_a_failed_write(hub):
+    recovered(hub)
+    hub.send(100.95, 23, 100.80)
+    hub.series.fail_write = True
+    hub.send(101.05, 38, 100.90)
+    assert hub.read()["living"]["status"] == "red"
+
+
+def test_boolean_is_not_a_numeric_recovery(hub):
+    recovered(hub)
+    hub.send(100, 38, 100)
+    hub.send(110, False, 110)
+    hub.send(120, 23, 4, relative=True)
+    check_breach(hub.read(), 100)
