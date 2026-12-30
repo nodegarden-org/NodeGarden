@@ -27,6 +27,7 @@ import { ReviewStep } from "./steps/ReviewStep";
 import "./first.css";
 
 export type WizardData = OnboardingSelection & {
+  retryOf?: string;
   name: string;
   powerPolicy: "wired";
   hardware: OnboardingHardwareState;
@@ -106,6 +107,9 @@ function Entry({nodeId}: {nodeId:string}) {
   });
   const node = snapshot.data;
   const registration = node?.registration_id;
+  // Keep the deliberate choice across the active-command check when leaving
+  // Apply. A URL, a reload or a new registration cannot authorise a retry.
+  const [retry, setRetry] = useState<{registration:string; command:string}>();
   // Re-read the address on navigation (including Back). A receipt written
   // by Review while waiting for POST must not unmount that request's owner.
   const watched = useMemo(() => attemptFromSearch(new URLSearchParams(location.search))
@@ -138,6 +142,8 @@ function Entry({nodeId}: {nodeId:string}) {
     if (!gardens.data) return <LoadingState message="Loading gardens…"/>;
   }
   return <Session key={registration} node={node} gardens={gardens.data?.items ?? []} watched={watched}
+    retryOf={retry?.registration === registration ? retry.command : undefined}
+    onRetry={command => setRetry(command ? {registration, command} : undefined)}
     defaultName={proposedName(node, nodes.data?.items ?? [])}
     available={snapshot.isSuccess && gardens.isSuccess && active.isSuccess} context={context}/>;
 }
@@ -154,11 +160,13 @@ type Props = {
   defaultName:string;
   gardens:GardenListItem[];
   watched:ApplyAttempt|null;
+  retryOf?:string;
+  onRetry:(command?:string)=>void;
   context:URLSearchParams;
   available:boolean;
 };
 
-function Session({node, defaultName, gardens, watched, context, available}: Props) {
+function Session({node, defaultName, gardens, watched, context, available, retryOf, onRetry}: Props) {
   const [params, setSearchParams] = useSearchParams();
   const {key, state, pathname} = useLocation();
   const board = useBoardProfile(node.board_profile_id);
@@ -216,7 +224,8 @@ function Session({node, defaultName, gardens, watched, context, available}: Prop
   const onUpdate = (patch:Partial<WizardData>) => setData(prev => ({...prev, ...patch}));
 
   if (watched) return <SetupOutcome node={node} attempt={watched}
-    onReviewSetup={() => move("review", true)} onReviewWiring={() => move("wiring", true)}/>;
+    onReviewSetup={command => { onRetry(command); move("review", true); }}
+    onReviewWiring={() => { onRetry(); move("wiring", true); }}/>;
   if (changed) return <Changed/>;
   if (node.provisioning_state === "provisioned") return <div className="fe-workspace fe-wizard">
     <StateNotice kind="info" title="Already set up">This node is part of your installation.</StateNotice>
@@ -261,14 +270,15 @@ function Session({node, defaultName, gardens, watched, context, available}: Prop
     return pathname + onboardingSearch(search);
   }
 
+  const reviewed = retryOf ? {...data, retryOf} : data;
   return <SetupStepsContext.Provider value={{camera, href}}>
     {step === "identify" ?
       <IdentifyStep {...{node, data, gardens, confirmed, capability, connected}} onConfirm={confirm} onNext={choose}
         onPick={() => setIntent(null)} onUpdate={patch => { setIntent(null); onUpdate(patch); }}/> :
       camera && step === "camera" ? <CameraConfigStep {...{node, data, onUpdate}} onNext={() => move("review")}/> :
-      camera && step === "review" ? <ReviewStep {...{node, data, onUpdate, setSensor}} sensor={null}
+      camera && step === "review" ? <ReviewStep {...{node, data:reviewed, onUpdate, setSensor}} sensor={null}
         onBack={() => move("camera")} onEdit={move} onApplyStarted={startApply} onWiringPlanChanged={() => move("identify")}/> :
-      <SetupSensors {...{node, data, onUpdate, sensor, setSensor, move, startApply}} live={connected}
+      <SetupSensors {...{node, data:reviewed, onUpdate, sensor, setSensor, move, startApply}} live={connected}
         step={step === "wiring" || step === "review" ? step : "measure"}/>}
   </SetupStepsContext.Provider>;
 }

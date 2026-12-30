@@ -11,5 +11,7 @@ export function resumeSetup(nodeId: string, state: NodeConfigStateFull, command?
     && (command.delivery_status === "pending" || command.delivery_status === "sent");
   const rejected = state.sync_status === "rejected" && state.rejected_version === command.config_version
     && command.ack_status === "rejected" && command.delivery_status === "failed";
-  return running || rejected ? { commandId: command.command_id, configVersion: command.config_version } : null;
+  const expired = command.delivery_status === "expired" &&
+    (state.sync_status === "pending_delivery" || state.sync_status === "pending_ack");
+  return running || rejected || expired ? { commandId: command.command_id, configVersion: command.config_version } : null;
 }

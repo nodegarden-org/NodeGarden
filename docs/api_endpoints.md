@@ -1154,6 +1154,17 @@ body examples below omit these workflow-specific objects.
   read `GET /api/nodes/{node_id}/config?onboarding_request_id={id}`.
   A matching replay returns the recorded attempt. Changed input or
   a changed target can produce 409. An expired attempt stays expired.
+- First setup detail can return `can_retry_setup: true` for the current
+  command if it expired before the first delivery attempt. After the user
+  chooses **Set up again**, review the settings and validate the whole
+  request with a new `onboarding.request_id` and the exact expired
+  `onboarding.retry_of_command_id`. Submit the same body to `POST /config`.
+  The Hub rechecks the registration, identity, revision, plan, contact
+  and applicable locks. With unchanged settings, a 201 response identifies
+  one new pending command for the same revision. Replaying that request
+  returns 200 while it remains current. A new key alone cannot queue the
+  same settings. A stale source or uncertain delivery blocks replacement
+  with 409. The generic command retry action stays unavailable for setup.
 - An accepted write can still be awaiting delivery. For initial setup
   a verified live session can confirm a previously sent matching revision
   through `traffic_observed` without fabricating an acknowledgement.

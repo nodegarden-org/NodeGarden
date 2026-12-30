@@ -32,6 +32,11 @@ export function setupPhase(node: NodeSnapshot, attempt: ApplyAttempt, read?: Set
   const phase = applyPhase({attempt,command:cmd,configState:read,provisioningState:read.provisioning_state});
   if (phase.kind === "succeeded" || cmd.failure_reason === "nvs_write_uncertain" || cmd.delivery_status === "completed" ||
       (cmd.delivery_status === "superseded" && cmd.failure_reason === "confirmed_by_node")) return unknown;
+  if (phase.kind === "expired" && (read.can_retry_setup !== true || cmd.last_sent_at ||
+      cmd.delivery_attempts !== 0 || cmd.ack_status || read.confirmed ||
+      node.provisioning_state !== "onboarding" || node.config?.desired_version !== version)) {
+    return {kind:"unknown",message:"This setup expired. Your hub can't rule out delivery. Reconnect the node and check Hardware before continuing."};
+  }
   return phase;
 }
 
@@ -53,7 +58,8 @@ export function stageText(phase: SetupPhase, camera: boolean) {
     case "rejected": return problem("Let's get this sorted.", "Your node couldn't apply these settings.", "Setup unsuccessful",
       camera ? "Check the camera settings and the board your node reported." :
       phase.reason?.includes("sensor") ? "A sensor couldn't start. Check its model and connections." : "Check your settings and wiring before continuing.");
-    case "expired": return problem("Your node didn't answer.", "Your hub tried for as long as this setup was valid.", "No answer from your node", "Check power and connection before setting it up again.");
+    case "expired": return problem("Setup expired before delivery.", "Your hub never sent these settings to the node.", "Nothing sent",
+      "Check power and connection. You can review and send the same settings again.");
     case "unsupported": return problem("This node needs a firmware update.", "Its firmware can't take this setup.", "Firmware update needed", "Check the firmware in Hardware.");
     case "plan_changed": return problem("Your wiring plan changed.", "Your hub recalculated the wiring after your review.", "Nothing sent", "Review the changed connections first.");
     case "failed": return problem("Let's get this sorted.", "Your hub couldn't accept these settings.", "Not started", phase.message);

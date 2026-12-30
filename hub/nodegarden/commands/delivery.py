@@ -559,6 +559,20 @@ class DeliveryEngine:
         else:
             body = json.dumps(mqtt_payload)
 
+        # A first-setup command with zero attempts may be explicitly replaced
+        # after expiry. Persist its first attempt *before* MQTT, so a crash
+        # across publish can never masquerade as an undelivered setup.
+        reserved = cmd_type == "config" and not cmd_row["delivery_attempts"] and conn.execute(
+            "SELECT 1 FROM onboarding_requests WHERE command_id=? LIMIT 1", (command_id,),
+        ).fetchone() is not None
+        if reserved and not conn.execute(
+            """UPDATE node_commands SET delivery_attempts = 1
+               WHERE command_id = ? AND delivery_status = 'pending'
+                 AND delivery_attempts = 0 AND expires_at > ?""",
+            (command_id, _now()),
+        ).rowcount:
+            return
+
         # Publish
         try:
             self._mqtt.publish(
@@ -601,10 +615,10 @@ class DeliveryEngine:
             UPDATE node_commands SET
                 delivery_status = ?, last_sent_at = ?, ack_deadline_at = ?,
                 next_attempt_at = NULL, failure_reason = NULL,
-                delivery_attempts = delivery_attempts + 1, terminal_at = ?
+                delivery_attempts = delivery_attempts + ?, terminal_at = ?
             WHERE command_id = ? AND delivery_status = 'pending'
             """,
-            (status, now, ack_deadline, terminal_at, command_id),
+            (status, now, ack_deadline, int(not reserved), terminal_at, command_id),
         ).rowcount
         if not changed:
             return
