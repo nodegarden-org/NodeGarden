@@ -19,6 +19,19 @@ from typing import Generator
 log = logging.getLogger(__name__)
 
 
+@contextmanager
+def read_snapshot(conn: sqlite3.Connection) -> Generator[sqlite3.Connection, None, None]:
+    """Keep correlated SELECTs on a single WAL snapshot without a writer lock."""
+    if conn.in_transaction:
+        yield conn
+        return
+    conn.execute("BEGIN")
+    try:
+        yield conn
+    finally:
+        conn.execute("ROLLBACK")
+
+
 class SQLiteManager:
     """Manages SQLite connections for the hub application.
 
@@ -87,18 +100,8 @@ class SQLiteManager:
         """
         yield self.get_connection()
 
-    @contextmanager
-    def snapshot(self) -> Generator[sqlite3.Connection, None, None]:
-        """Keep correlated SELECTs on a single WAL snapshot without a writer lock."""
-        conn = self.get_connection()
-        if conn.in_transaction:
-            yield conn
-            return
-        conn.execute("BEGIN")
-        try:
-            yield conn
-        finally:
-            conn.execute("ROLLBACK")
+    def snapshot(self):
+        return read_snapshot(self.get_connection())
 
     def check_health(self) -> bool:
         """Quick health check — can we read from the database?"""

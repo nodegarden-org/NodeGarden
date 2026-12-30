@@ -113,9 +113,15 @@ Triggers assign the current generation to legacy/direct inserts. Journal rows
 add the FK-free `node_generation_snapshot`, preventing a later same-ID G2 from
 being presented as the current target of a G1 journal entry.
 
-[Removal](api_endpoints.md#registration-removal) purges camera files
-and their rows before the transaction that ends the registration. A
-failure can leave the registration active with only part of its media.
+[Removal](api_endpoints.md#registration-removal) uses a technical camera
+event (`ngrm_` plus a random ID) as a recovery marker. The Hub keeps media
+rows until cleanup. `media_removal_started` and `media_restore_pending`
+require restoration. The registration transaction switches the event to
+`media_cleanup_pending`. The Hub drops this marker with the last cleanup
+batch. A cancelled attempt remains visible as `media_removal_cancelled`.
+The event details store the number of pre-existing missing files
+(`missing_before`) without filesystem paths. Pending markers must survive
+retention, backup and recovery.
 The final transaction ends active work, rules, runtime and configuration
 ownership. Config revisions, terminal commands, calibration samples and
 event history retain their separate lifetimes. In-memory cleanup and
@@ -1272,3 +1278,30 @@ since that backup will be absent. Older clients can omit revision guards,
 and older servers can ignore new fields or replay a deleted request.
 Removing individual columns or version records cannot restore the former
 state.
+
+## Cooldown evidence
+
+[Migration 026](../hub/nodegarden/init/migrations/026_threshold_evidence.sql)
+adds one current row at most per node, registration, measurement and rule
+in `threshold_evidence`. It also indexes the latest episode per identity.
+An empty table is correct on upgrade. Old history cannot prove which
+suppressed measurements actually reached the evaluator.
+
+A non-null `breach_value` records the violation, its `observed_at`, nullable
+unit and whether only receipt time is known. A null value retains a
+confirmed normal timestamp and reported unit to reject delayed breaches.
+With cooldown configured, each strictly newer confirmed normal after an
+episode advances that row even after expiry. This costs a row update per
+such sample and rule and prevents replay on cooldown extension. Disabling
+cooldown stops these updates after any outstanding breach clears. No raw
+series or notification records are copied.
+
+The evaluator updates the row in the existing rule transaction. Changing
+a condition, disabling or deleting a rule, losing scope, removing a
+registration or applying an output removal retires affected evidence.
+A metadata edit preserves it. Opening an episode removes its own row in
+the same transaction. Read models never mutate this state.
+
+Keep a consistent pre-upgrade database backup and matching Hub and frontend
+builds. Test restoration on a copy. Restoring a backup loses later changes.
+The older software does not maintain this evidence.

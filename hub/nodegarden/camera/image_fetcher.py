@@ -289,7 +289,11 @@ class ImageFetcher:
                 snapshot_id, node_id, trigger_type, fetch_status,
                 resolution, captured_at, retention_until, created_at,
                 generation_id, capture_id
-            ) VALUES (?, ?, ?, 'pending_fetch', ?, ?, ?, ?, ?, ?)
+            ) SELECT ?, ?, ?, 'pending_fetch', ?, ?, ?, ?, ?, ?
+            WHERE EXISTS (
+                SELECT 1 FROM nodes WHERE node_id=? AND registration_generation=?
+                    AND removed_at IS NULL
+            )
             ON CONFLICT(node_id, generation_id, capture_id)
                 WHERE generation_id IS NOT NULL AND capture_id IS NOT NULL
                 DO NOTHING
@@ -297,7 +301,7 @@ class ImageFetcher:
             (
                 snapshot_id, node_id, trigger_type, resolution, captured_at,
                 self._retention_until(conn, captured_at), _now(),
-                generation_id, capture_id,
+                generation_id, capture_id, node_id, generation_id,
             ),
         ).rowcount
         if inserted != 1:

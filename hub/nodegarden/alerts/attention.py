@@ -22,6 +22,10 @@ def attention_revision(conn: sqlite3.Connection) -> str | None:
                       trigger_value, unit_snapshot
                FROM alert_events WHERE lifecycle_status = 'open'
                ORDER BY alert_event_id""",
+            """SELECT node_id, generation_id, measurement_id, alert_rule_id,
+                      observed_at, breach_value, receipt_time, unit
+               FROM threshold_evidence WHERE breach_value IS NOT NULL
+               ORDER BY node_id, generation_id, measurement_id, alert_rule_id""",
             """SELECT alert_rule_id, name, measurement_id, operator, threshold_value,
                       threshold_min, threshold_max, severity, scope_type, scope_id
                FROM alert_rules WHERE enabled = 1 ORDER BY alert_rule_id""",

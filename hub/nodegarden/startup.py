@@ -194,6 +194,13 @@ def _cleanup_orphaned_media(
                 except OSError as e:
                     log.warning("Could not remove %s: %s", filepath, e)
 
+    # A snapshot fetch cannot survive a Hub restart. Leaving it pending
+    # would indefinitely block an otherwise safe removal.
+    conn.execute(
+        "UPDATE camera_snapshots SET fetch_status='fetch_failed', last_error='hub_restarted' "
+        "WHERE fetch_status='pending_fetch'"
+    )
+
     # Reset stuck renders
     now = _now_iso()
     cursor = conn.execute(
@@ -277,7 +284,10 @@ def run_startup_reconciliation(
     Called once during FastAPI startup, before the MQTT client
     connects and before the API accepts requests.
     """
+    from .camera.ownership import reconcile_removals
+
     log.info("Running startup reconciliation")
+    reconcile_removals(db)
     now_iso = _now_iso()
 
     with db.transaction() as conn:

@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from .deps import get_calibration_sessions, get_db, get_influxdb
 from ..alerts.attention import attention_revision
+from ..alerts.evidence import unresolved_by_node
 from ..assessment import aggregate, assess_node, check_context, enabled_limits, open_episodes
 from ..db.influxdb import InfluxDBClient
 from ..db.sqlite import SQLiteManager
@@ -541,6 +542,7 @@ def compute_garden_health(
 
     alerts_by_node = open_episodes(conn)
     limits = enabled_limits(conn)
+    evidence = unresolved_by_node(conn)
     expected = defaultdict(list)
     for item in inventory_items:
         expected[item["node_id"]].append(item)
@@ -561,8 +563,9 @@ def compute_garden_health(
         node_id = row["node_id"]
         if contexts is not None:
             check_context(row, contexts.get(node_id))
-        living_by_node[node_id], _, _ = assess_node(
+        living_by_node[node_id], _, _, _ = assess_node(
             row, expected[node_id], node_id in known_nodes, alerts_by_node[node_id], limits,
+            evidence[node_id],
         )
         garden = gardens.get(row["garden_id"])
         if garden is None:

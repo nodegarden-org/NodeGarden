@@ -235,7 +235,8 @@ System and history across a new generation. Verify replay separately (§9).
 ### Factory Reset / Start Over
 
 There is no separate factory reset control. **Remove from Hub** ends a
-registration and can permanently delete camera media even if removal fails.
+registration and commits permanent camera media deletion. If the result
+is uncertain, check the registration and media status before acting.
 Keep it out of recovery procedures. A subsequent unprovisioned discovery
 after removal starts a separate association. Prior placement and active
 state do not transfer. [Retained records](api_endpoints.md#registration-removal)

@@ -1412,8 +1412,8 @@ deletes nothing.
 
 In practice it is only reachable *through* a removal — the discovery handler
 takes that branch when `removed_at` is set — so by the time a board is
-repurposed, the deletion below has already removed the media, deliberately and
-with warning. A database upgraded from the previous contract may still hold
+repurposed, the registration has ended and media disposal is irreversible, even
+if the Hub is still finishing cleanup. A database upgraded from the previous contract may still hold
 media belonging to a previously removed node; it stays owned by that generation,
 stays counted hub-wide because the bytes are real, and is never attributed to
 the new node. Surfacing and managing that residue is a bounded non-Camera
@@ -1436,16 +1436,45 @@ The removal dialog states this before the confirm button, in the existing danger
 treatment, and no longer claims that retained media is kept. The copy does not
 say "all historical data will be deleted", because that is not true.
 
-Deletion follows the same claim → unlink → restore discipline the rest of the
-Camera code uses: a file that still occupies storage keeps its row and its
-accounting. If storage refuses to release a file the delete fails with
-`storage_failed` and the node is **not** removed, so a retry is honest rather
-than landing on top of a half-deleted node.
+The registration commit is the irreversible boundary. The single Hub
+process serializes staging with manual file deletion and retention and
+refuses in-flight captures and renders. New assets invalidate the final
+inventory check. For each stored JPEG or completed MP4 the Hub creates a
+temporary hard link beside the original using a unique camera event ID,
+then unlinks the original. A filesystem without hard links refuses removal.
+Each interrupted move can be undone without overwriting a replacement file.
+Before recording a removal marker the Hub checks every target name and
+requires accessible media directories. It records how many stored files
+were already absent. Their metadata survives cancellation and leaves with
+successful cleanup. A different number of missing files on rollback keeps
+recovery pending. A missing directory or failed directory fsync also blocks
+completion. Directory entries are synced after staging, before the
+registration commit, and again before releasing the recovery marker.
 
-### Retention — unchanged, and now coherent
+Use dedicated, stable local storage. This does not identify a substituted
+mount at the same path, protect against external writers replacing files,
+or recover data lost before the attempt. Directory fsync alone cannot
+guarantee durability on damaged media or a device that ignores flushes.
 
-Retention is generation-blind and that is now correct rather than contradictory.
-It asks only how old a frame is. A reinstall does not prune media, does not
+| Interruption | Registration | Files and metadata | Next action |
+| --- | --- | --- | --- |
+| Staging or registry failure | Active if unchanged | Original names restored, rows and leases retained | Check storage before another explicit removal. |
+| Restoration still blocked | Active if unchanged | Keep staged files, marker and rows. Block conflicting operations. | Keep storage connected and seek support. |
+| Cleanup after commit | Ended | Release leases and dispose of staged names. Failed files retain their rows and remain counted. | The Hub retries automatically. Do not remove a replacement. |
+| Cleanup complete | Ended | The owned files, rows and leases are gone. | No further action. |
+
+Startup and retention recover from the persisted event and generation-owned
+rows. The Hub never scans for arbitrary files to delete. A reboot restores
+a pre-commit move, including one interrupted with both names present. The
+Hub resumes post-commit cleanup even after reassociation. Media unavailable
+during recovery reports `409 media_busy`. See the [status readback](api_endpoints.md#registration-removal).
+Hardware qualification still needs to cover abrupt power loss and SD card
+failure. Do not downgrade a Hub with pending camera operations.
+
+### Retention
+
+Retention skips generations reserved for removal or recovery. Otherwise
+it asks only how old a frame is. A reinstall does not prune media, does not
 reset its age, and neither extends nor shortens its window; `captured_at` and
 `created_at` remain the only clocks. Lease protection, transaction and file
 safety, and row restoration on unlink failure are untouched.
@@ -1454,7 +1483,7 @@ safety, and row restoration on unlink failure are untouched.
 
 Every retained Camera media byte is in exactly one explicit state.
 
-For an active logical node's reinstall lineage, media is **listable, openable,
+Outside the removal and recovery window, active media is **listable, openable,
 deletable, counted in per-node storage, counted in hub-wide storage, and
 eligible for retention** — the same set, by the same lineage, on every path.
 `GET /api/nodes/{id}/camera/storage` and what the node's Camera surface can open
@@ -1462,8 +1491,8 @@ agree on membership by construction.
 
 `GET /api/settings/media-storage` stays deliberately unscoped: it counts every
 retained byte on disk and never understates real usage. For an active node the
-two totals agree. The one legitimate difference is media belonging to a
-previous logical node after a reassociation, which is documented above.
+two totals agree. Pending cleanup and an earlier logical node's retained media
+can account for the difference after a reassociation.
 
 There must be no silent retained bytes — media that occupies disk, appears in no
 product path, and is eventually pruned without ever having been discoverable.
