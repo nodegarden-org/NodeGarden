@@ -101,13 +101,13 @@ language. The "What to do" line is the one next step.
 
 | Presentation | Tone / indicator | Headline | Next step |
 |---|---|---|---|
-| `status_unavailable` | neutral grey, breathing | Checking on your NodeGarden | Keep your hub powered on; the page keeps checking. It never implies failure, progress or health. |
-| `convergence_in_progress` | info, breathing | Preparing your NodeGarden (Waiting for a network connection for `network_unavailable`) | Follows `action_required`: `none` says nothing else is needed; `optional`/`required` point to Technical details; `null` says only to keep it powered. |
-| `starting` | info, breathing | Starting NodeGarden | Keep your hub powered on. An authoritative reason is appended in plain language. |
-| `waiting_for_network` | info, breathing | Waiting for a network connection | `no_lan_address`: connect Ethernet to the router. `ambiguous_lan_address`: leave one connection. Setup continues automatically. Wi-Fi is not offered here (D4.5). |
-| `ready` | ok green, steady | NodeGarden is set up | "Open NodeGarden" port-80 link, plus "NodeGarden reported ready at <time>." Never a redirect or a live-health claim. |
-| `retryable_failure` | warning amber, steady | NodeGarden couldn't finish starting | The plain reason, "NodeGarden will try again automatically", keep powered. Technical details say systemd owns the retry. D4.4.2.1 adds a **Try again** button when the D4.3.1 helper's own predicates allow it (see below). |
-| `terminal_failure` | warning amber, steady | NodeGarden needs your attention | `payload_invalid`, `storage_growth_failed` and `storage_readonly` use the approved conservative media/data-preservation text verbatim. Any other case uses a fallback that makes no retry claim and says not to erase the storage card yet. |
+| `status_unavailable` | neutral grey, breathing | Checking in with your hub | Keep your hub powered on; the page keeps checking. It never implies failure, progress or health. |
+| `convergence_in_progress` | info, breathing | Getting things ready (Waiting for a connection for `network_unavailable`, Something needs your attention when action is required) | Follows `action_required`: `none` says nothing else is needed; `optional`/`required` point to Technical details; `null` says only to keep it powered. |
+| `starting` | info, breathing | Bringing NodeGarden to life | Keep your hub powered on. Startup history appears in Technical details. |
+| `waiting_for_network` | info, breathing | Waiting for a connection | `no_lan_address`: connect Ethernet to the router. `ambiguous_lan_address`: leave one connection. Setup continues automatically. Wi-Fi is not offered here (D4.5). |
+| `ready` | ok green, steady | You're ready to grow | "Open NodeGarden" links to port 80. The page shows the recorded startup time when available. It never redirects or claims current health. |
+| `retryable_failure` | warning amber, steady | Startup didn't finish this time | The plain reason, "NodeGarden will try again automatically", keep powered. Technical details say systemd owns the retry. D4.4.2.1 adds a **Try again** button when the D4.3.1 helper's own predicates allow it (see below). |
+| `terminal_failure` | warning amber, steady | Something needs your attention | `payload_invalid`, `storage_growth_failed` and `storage_readonly` use the approved conservative media/data-preservation text verbatim. Any other case uses a fallback that makes no retry claim and says not to erase the storage card yet. |
 
 Every failure whose record says `data_safe=false` adds "NodeGarden reported
 that data on the storage card may not be safe." to the default view.
@@ -132,32 +132,37 @@ frozen.)*
 
 ## 4.1 Presentation UX
 
-The page is laid out like the frontend's first-run screen, without reusing
-its code. The page embeds the two-leaf Alpha mark and the outlined Inter
-650 wordmark inline, without a font or asset request. A status pill (dot plus
-text label, with a screen-reader "Status:" prefix) precedes the headline, one
-explanation and a bordered "What to do" card. Below that come the collapsed
-Technical details disclosure and a read-only footer ("updates automatically,
-last checked <local time>").
+The current source follows the Generation 3 download page. It pairs a
+growth illustration with the server-rendered heading, explanation and any
+action or data warning. At 760 px and below the two columns stack. The
+two-leaf mark, outlined wordmark, light and dark Hub colours, theme control
+and technical disclosure work without the Hub or an external font.
 
-- **Tokens.** Colour, spacing, radius, motion and touch values mirror
-  `frontend/src/styles/tokens.css` by role name. `color-mix()` tints are
-  resolved to literals. Light and dark follow `prefers-color-scheme`. A
-  contract test fails if a mirrored value drifts.
-- **Liveness.** The dot breathes (the frontend's 1.8 s `overview-breathe`
-  pattern) only in live states: preparing, starting, waiting and checking. A
-  changed verdict settles in with the frontend's `overview-settle`. On the
-  transition into ready, the mark plays `overview-pop` once and a polite live
-  region announces the new headline. There are no percentages, countdowns,
-  spinners or invented milestones.
-- **Poll failure.** After two consecutive failed polls the page keeps the last
-  rendered verdict. It stops the breathing indicator, shows "Can't reach your
-  hub right now … the status above may be out of date", and keeps polling. A
-  successful poll clears the notice.
-- **Reduced motion.** `prefers-reduced-motion: reduce` disables every
-  animation and transition.
-- **Touch and focus.** The link and the disclosure summary are at least 44 px
-  tall. Both show a visible 2 px focus outline.
+The illustration is decorative. It never estimates elapsed time or delays
+the verdict. The status text and actions are authoritative.
+
+| Presentation | Artwork |
+|---|---|
+| Checking | Seed |
+| Preparing, including a network wait during preparation | First shoots |
+| Starting, including a network wait during startup | Young basil |
+| Setup complete | Established basil |
+| Retryable failure | Drooping leaves at the last observed stage |
+| Terminal failure | Bent stem at the last observed stage |
+| Connection lost | Keep the last stage and pose, stop motion and hide actions |
+
+A failure without any observed growth uses the seed. It stays the same
+in every pose. The soft halo breathes only during checking and active
+startup. Reduced motion stops the animation. After two missed polls an
+explicit notice precedes the previous verdict. The next successful poll
+clears it. Changes of state are announced through a polite live region.
+
+`scripts/appliance/bootstrap/growth.css` contains the ten transparent images
+from NodeGarden pack F v2.0 (closed terracotta pot), encoded at 640 × 640
+as WebP with quality 83 and effort 5. Each rule is labelled with the source
+ID. Only a full page load needs the artwork. See the bootstrap contract §8
+for refresh behaviour. Earlier hardware qualifications in §7 cover their
+original images only.
 
 ## 5. Discovery and ports
 
@@ -176,16 +181,12 @@ reset, Docker manipulation, filesystem repair, shell, SSH, credential, login,
 configuration editor, Wi-Fi field, network scan or NetworkManager mutation is
 part of D4.4.1.
 
-The presentation pass adds one browser-side behaviour: the fixed inline
-refresh script (APPLIANCE_BOOTSTRAP_CONTRACT §8). Its CSP is
-`script-src 'sha256-<PAGE_SCRIPT>'` and `connect-src 'self'`; every other
-directive stays `'none'` as before. The script's only request is
-`GET /` with `credentials: 'omit'`, `cache: 'no-store'` and
-`redirect: 'error'`. It uses no storage, `eval` or HTML-string insertion. It
-moves nodes only from a `DOMParser` document of the same server-rendered page,
-where every record value is already escaped. To revert to the script-free page,
-delete `PAGE_SCRIPT`, restore the unconditional meta refresh and drop the two
-CSP directives.
+The inline refresh script (APPLIANCE_BOOTSTRAP_CONTRACT §8) is pinned by
+its SHA-256 hash. Its only request is `GET /` with omitted credentials,
+no storage, no redirects and `X-NodeGarden-Refresh: 1`. It imports only the
+verdict and diagnostics from the server-rendered document. The page allows
+inline styles and embedded image data. It fetches no external images or
+fonts. Without JavaScript the meta refresh requests the complete page.
 
 The physical D4.4.1 qualification covered the page as it was before this
 pass. Its repository record is the payload pin `d4.4.1-f2425757` in
@@ -253,7 +254,7 @@ column names what moves each state; the page moves nothing.
 
 | Step | Authority | Page | Moves on when |
 |---|---|---|---|
-| Checking | no current-boot record (`unknown`) | Checking on your NodeGarden | the worker publishes |
+| Checking | no current-boot record (`unknown`) | Checking in with your hub | the worker publishes |
 | Preparing / waiting | `preparing`, `waiting` | Preparing your NodeGarden | the worker publishes `starting` or a failure |
 | Starting | `starting`, with an optional auxiliary refinement (Waiting for network, §2) | Starting NodeGarden | the worker publishes `ready` or a failure |
 | Ready | current-boot `ready` | NodeGarden is set up, with **Open NodeGarden** | nothing more this boot: complete (§7.1) |

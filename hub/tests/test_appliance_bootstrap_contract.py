@@ -1410,7 +1410,13 @@ def test_detail_cannot_inject_markup(appliance):
 @pytest.mark.parametrize("case", PAGE_CASES)
 def test_page_is_self_contained(appliance, case):
     page = _page_for(appliance, case)
-    lowered = page.lower()
+    # Only the exact packaged assets are permitted. Keep rejecting every
+    # other URL, including remote resources in inline CSS.
+    icon = base64.b64encode((REPO_ROOT / "frontend/public/favicon.svg").read_bytes()).decode()
+    favicon = f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{icon}">'
+    assert page.count(favicon) == 1
+    assert page.count(service.GROWTH_STYLE) == 1
+    lowered = page.replace(favicon, "").replace(service.GROWTH_STYLE, "").lower()
     for token in ("src=", "https://", "<form", "<input", "<link", "<img",
                   "<iframe", "<object", "<embed", "@import", "url(", "@font-face"):
         assert token not in lowered, token
@@ -1801,7 +1807,7 @@ def test_script_hash_is_pinned_in_the_policy():
         f"script-src 'sha256-{digest}'",
         "connect-src 'self'",
         "style-src 'unsafe-inline'",
-        "img-src 'none'",
+        "img-src data:",
         "base-uri 'none'",
         "form-action 'none'",
         "frame-ancestors 'none'",
@@ -1943,6 +1949,69 @@ def test_page_tokens_mirror_the_frontend_tokens():
             assert re.sub(r"\s*,\s*", ",", value) == expected, (theme, name)
         for name, value in palette.items():
             assert value.upper() == _token_value(tokens, name).upper(), (theme, name)
+
+
+def test_page_paints_the_theme_background_across_the_viewport():
+    # In a dark embed the host may override a transparent body.
+    assert ":root body{min-height:100svh;background:var(--bg-app)!important" in service.PAGE_STYLE
+
+
+def test_growth_art_is_the_complete_local_pack():
+    css = service.GROWTH_STYLE
+    assert 0 < len(css) < 400_000
+    seen = set()
+    for rule in css.splitlines():
+        if rule.startswith("/*") and rule.endswith("*/"):
+            continue
+        match = re.fullmatch(
+            r'\.growth\[data-stage="([0-3])"\](?:\[data-pose="(upright|droop|kink)"\])?'
+            r'::after\{background-image:url\(data:image/webp;base64,([A-Za-z0-9+/]+=*)\)\}',
+            rule,
+        )
+        assert match, rule[:100]
+        stage, pose, payload = match.groups()
+        assert (stage, pose) not in seen
+        seen.add((stage, pose))
+        data = base64.b64decode(payload, validate=True)
+        assert data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+        assert int.from_bytes(data[4:8], "little") + 8 == len(data)
+    assert seen == {("0", None)} | {
+        (stage, pose) for stage in "123" for pose in ("upright", "droop", "kink")
+    }
+
+
+@pytest.mark.parametrize(("state", "stage", "pose"), [
+    ("status_unavailable", 0, "upright"),
+    ("convergence_in_progress", 1, "upright"),
+    ("starting", 2, "upright"),
+    ("waiting_for_network", 2, "upright"),
+    ("ready", 3, "upright"),
+    ("retryable_failure", 0, "droop"),
+    ("terminal_failure", 0, "kink"),
+])
+def test_growth_initial_stage_and_pose(state, stage, pose):
+    art = service._growth(state)
+    assert f'data-stage="{stage}" data-pose="{pose}" aria-hidden="true"' in art
+    assert "<svg" not in art
+
+
+def test_refresh_keeps_the_same_status_without_resending_the_pack(appliance, serve):
+    appliance.volatile.write_text(SPECIFIC_RECORDS["ready"])
+    running = serve(appliance.collector())
+    _, _, initial = running.request("GET", "/")
+    code, headers, update = running.request("GET", "/", {"X-NodeGarden-Refresh": "1"})
+    assert code == 200 and headers["cache-control"] == "no-store"
+    assert initial.count(b"data:image/webp;base64,") == 10
+    assert update == initial.replace(service.GROWTH_STYLE.encode("ascii"), b"")
+    assert "'X-NodeGarden-Refresh':'1'" in service.PAGE_SCRIPT
+
+
+def test_artwork_is_optional_for_a_usable_verdict(appliance, monkeypatch):
+    monkeypatch.setattr(service, "GROWTH_STYLE", "")
+    page = _page_for(appliance, "ready")
+    assert 'class="growth"' not in page
+    assert "You're ready to grow" in _text(page)
+    assert 'href="http://nodegarden.local/"' in page
 
 
 def test_growth_uses_theme_tokens_for_each_startup_state():

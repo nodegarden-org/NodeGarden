@@ -1054,9 +1054,9 @@ if [ "$CONTRACT" = "firstboot" ] || [ "$CONTRACT" = hygiene ]; then
   done
   # Exactly the D4.0 reader and writer. D4.2 installs the writer as a library
   # consumed only by convergence; it gains no independent service or timer.
-  q_expect "bootstrap runtime holds exactly its D4.1 resolver and D4.4 presentation modules" \
+  q_expect "bootstrap runtime holds exactly its resolver, presentation modules and growth artwork" \
     "$(appliance_find_some 16 "${ROOT_MNT}${D41B_LIB}/bootstrap" -mindepth 1 -printf '%f\n' | sort | paste -sd' ' -)" \
-    "evidence.py network.py retry_action.py service.py"
+    "evidence.py growth.css network.py retry_action.py service.py"
   q_expect "status directory holds the canonical D4.0 reader and writer" \
     "$(appliance_find_some 16 "${ROOT_MNT}${D41B_LIB}/status" -mindepth 1 -printf '%f\n' | sort | paste -sd' ' -)" \
     "lib.sh status.py"
@@ -1066,6 +1066,7 @@ if [ "$CONTRACT" = "firstboot" ] || [ "$CONTRACT" = hygiene ]; then
     "${D41B_LIB}/bootstrap/evidence.py|${SCRIPT_DIR}/bootstrap/evidence.py"
     "${D41B_LIB}/bootstrap/network.py|${SCRIPT_DIR}/bootstrap/network.py"
     "${D41B_LIB}/bootstrap/retry_action.py|${SCRIPT_DIR}/bootstrap/retry_action.py"
+    "${D41B_LIB}/bootstrap/growth.css|${SCRIPT_DIR}/bootstrap/growth.css"
     "${D41B_LIB}/status/status.py|${SCRIPT_DIR}/status/status.py"
     "${D41B_LIB}/status/lib.sh|${SCRIPT_DIR}/status/lib.sh"
     "${IDENTITY_UNIT}|${SCRIPT_DIR}/bootstrap/nodegarden-appliance-identity.service"

@@ -2623,6 +2623,8 @@ BOOTSTRAP_SOURCES = {
         REPO_ROOT / "scripts/appliance/bootstrap/network.py",
     "usr/lib/nodegarden-appliance/bootstrap/retry_action.py":
         REPO_ROOT / "scripts/appliance/bootstrap/retry_action.py",
+    "usr/lib/nodegarden-appliance/bootstrap/growth.css":
+        REPO_ROOT / "scripts/appliance/bootstrap/growth.css",
     "usr/lib/nodegarden-appliance/status/status.py":
         REPO_ROOT / "scripts/appliance/status/status.py",
     "usr/lib/nodegarden-appliance/status/lib.sh":
@@ -2892,7 +2894,7 @@ def test_d4_1b_stage_installs_the_bootstrap_surface_from_canonical_source(tmp_pa
     # Exactly the D4.0 reader plus D4.2's convergence-owned writer library.
     library = root / "usr/lib/nodegarden-appliance"
     assert sorted(p.name for p in (library / "bootstrap").iterdir()) == [
-        "evidence.py", "network.py", "retry_action.py", "service.py",
+        "evidence.py", "growth.css", "network.py", "retry_action.py", "service.py",
     ]
     assert sorted(p.name for p in (library / "status").iterdir()) == ["lib.sh", "status.py"]
 
@@ -2909,7 +2911,7 @@ def test_d4_1b_stage_installs_the_bootstrap_surface_from_canonical_source(tmp_pa
         line for line in (tmp_path / "install.log").read_text().splitlines()
         if "/bootstrap" in line or "/status" in line
     ]
-    assert len(requested) == 10, requested
+    assert len(requested) == 11, requested
     for line in requested:
         assert re.match(r"^(-d )?-o 0 -g 0 -m 0(644|755) ", line), line
 
@@ -2966,6 +2968,7 @@ D41B_INPUTS = (
     "bootstrap/service.py",
     "bootstrap/evidence.py",
     "bootstrap/network.py",
+    "bootstrap/growth.css",
     "bootstrap/nodegarden-appliance-identity.service",
     "bootstrap/nodegarden-appliance-bootstrap.service",
     "bootstrap/nodegarden-appliance-bootstrap.sysusers",

@@ -548,6 +548,7 @@ PAGE_TOKENS_LIGHT = {
     "focus-color": "#2D6978",
     "art-shadow": "rgb(0 0 0 / 0.10)",
     "bg-surface": "#FFFFFF",
+    "bg-surface-soft": "#E3E8F0",
     "border-subtle": "#C5CEDA",
     "border-strong": "#748294",
     "text-primary": "#182431",
@@ -570,6 +571,7 @@ PAGE_TOKENS_DARK = {
     "focus-color": "#7EBBCB",
     "art-shadow": "rgb(0 0 0 / 0.10)",
     "bg-surface": "#1C242E",
+    "bg-surface-soft": "#252F3B",
     "border-subtle": "#354252",
     "border-strong": "#8492A3",
     "text-primary": "#E8EDF4",
@@ -600,7 +602,6 @@ PAGE_TOKENS_SHARED = {
     "font-helper": "500 12px/17px var(--font-sans)",
     "font-section": "650 18px/26px var(--font-sans)",
     "tracking-page": "-0.02em",
-    "hero-art-w": "clamp(320px, min(30vw, calc((100dvh - 18rem) * 1.125)), 560px)",
     "icon-sm": "16px",
     "icon-md": "20px",
     "motion-process": "800ms",
@@ -621,8 +622,14 @@ PAGE_TOKENS_SHARED = {
     "ease-out": "cubic-bezier(0.16, 1, 0.3, 1)",
     "touch-target-min": "44px",
 }
-# P5 Living Bootstrap. The inline artwork mirrors SchematicArt.Growth.
-# This page must work with only the appliance's standard-library service.
+# Pack F v2.0. Read one fixed, image-installed stylesheet at startup. The
+# server never resolves an asset URL, and status must survive missing artwork.
+try:
+    GROWTH_STYLE = Path(__file__).resolve().with_name("growth.css").read_text(encoding="ascii")
+except (OSError, UnicodeError):
+    GROWTH_STYLE = ""
+
+
 PAGE_STYLE = (
     ":root{color-scheme:light;"
     + _tokens(PAGE_TOKENS_SHARED) + ";"
@@ -633,41 +640,56 @@ PAGE_STYLE = (
     ':root[data-theme="light"]{color-scheme:light;' + _tokens(PAGE_TOKENS_LIGHT) + "}"
     "*,*::before,*::after{box-sizing:border-box}"
     "[hidden]{display:none!important}"
-    "html{background:var(--bg-app);color:var(--text-primary)}body{font:var(--font-body)}"
+    "html{background:var(--bg-app);color:var(--text-primary)}"
+    ":root body{min-height:100svh;background:var(--bg-app)!important;font:var(--font-body)}"
     "body,h1,h2,p,dl,dd{margin:0}"
     "button,a{font:inherit;cursor:pointer;color:inherit}"
     "header,.brand,.tools{display:flex;align-items:center;gap:var(--space-xs)}"
-    "header{justify-content:space-between;padding:var(--space-sm) var(--space-md);gap:var(--space-sm)}"
+    "header{justify-content:space-between;padding:0 max(4%,(100% - 1250px)/2);min-height:72px;"
+    "position:sticky;top:0;z-index:1;background:var(--bg-app)}"
     ".brand{font:var(--font-section);min-height:var(--touch-target-min)}"
     ".mark{display:block;flex:none;width:var(--space-lg);height:var(--space-lg);fill:var(--brand-garden)}"
     ".wordmark{display:block;flex:none;width:6.1372em;fill:var(--text-primary)}"
     ".wordmark .garden{fill:var(--brand-garden)}"
-    "main,.verdict,.hero{display:grid;justify-items:center;gap:var(--space-sm);width:100%;text-align:center}"
-    "main{max-width:40rem;margin:0 auto;padding:0 var(--space-md) var(--space-2xl)}"
-    ".hero{gap:var(--space-xs)}"
-    "h1{font:var(--font-hero);letter-spacing:var(--tracking-page);text-wrap:balance}"
-    ".lead{max-width:36ch;color:var(--text-secondary);font:var(--font-lead);text-wrap:pretty}"
-    ".foot{font:var(--font-helper);color:var(--text-muted);margin-top:var(--space-md)}"
-    ".growth{position:relative;display:grid;place-items:center;width:min(100%,var(--hero-art-w));aspect-ratio:9/8}"
-    ".growth svg{position:relative;width:100%;height:100%}"
-    ".growth g[data-at]{display:none}"
-    + "".join(f'.growth[data-stage="{i}"] g[data-at="{i}"]{{display:block}}' for i in range(4))
-    + ".shadow{fill:var(--art-shadow)}"
+    # Match the website's illustrated download panel and two-tone hero.
+    "main{width:min(1100px,92%);margin:auto;display:flex;flex-direction:column;gap:var(--space-md);"
+    "min-height:calc(100svh - 72px);padding:var(--space-lg) 0 clamp(24px,9vh,100px)}"
+    ".verdict{display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;gap:3%;"
+    "padding:clamp(32px,6vh,72px) 5% clamp(32px,6vh,72px) 2%;border-radius:28px;"
+    "background:var(--bg-surface);margin-block:auto;box-shadow:0 1px 2px color-mix(in srgb,var(--text-primary) 4%,transparent)}"
+    ".message{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-lg);justify-items:start;min-width:0;overflow-wrap:anywhere}"
+    ".hero{display:grid;gap:var(--space-md);min-width:0}"
+    "h1{font:720 clamp(36px,4.6vw,64px)/1.06 var(--font-sans);letter-spacing:-.056em;"
+    "color:var(--action-bg);text-wrap:balance;max-width:13ch}"
+    "h1::first-line{color:var(--text-primary)}"
+    "[data-tone=attention] h1,.is-stale h1{color:var(--tone)}"
+    ".lead{max-width:43ch;color:var(--text-secondary);font:400 clamp(16px,1.3vw,20px)/1.55 var(--font-sans);"
+    "letter-spacing:-.006em;text-wrap:balance}"
+    "[data-tone=done] .lead{max-width:32ch}"
+    ".foot{font:var(--font-helper);color:var(--text-muted);display:flex;align-items:center;gap:var(--space-xs)}"
+    ".foot::before{content:'';flex:none;width:7px;height:7px;background:var(--tone);border-radius:50%}"
+    ".growth{position:relative;width:min(100%,420px,54vh);justify-self:center;aspect-ratio:1;isolation:isolate}"
+    ".growth::after,.growth::before{content:'';position:absolute;inset:0}"
+    ".growth::after{background:center/contain no-repeat}"
+    ".growth::before{inset:92% 23% -1%;background:radial-gradient(ellipse closest-side,var(--art-shadow),transparent)}"
+    ".verdict:has(.message:only-child){grid-template-columns:1fr;padding-inline:5%}"
     ".verdict[data-tone=active]{--tone:var(--status-info)}"
     ".verdict[data-tone=neutral],.is-stale .verdict[data-tone]{--tone:var(--status-offline)}"
     ".verdict[data-tone=done]{--tone:var(--status-ok)}"
     ".verdict[data-tone=attention]{--tone:var(--status-warning)}"
-    ".aura{position:absolute;inset:0;border-radius:var(--radius-full);"
+    ".aura{position:absolute;inset:0 -4%;border-radius:var(--radius-full);"
     "background:radial-gradient(closest-side,color-mix(in srgb,var(--tone) 26%,transparent),transparent)}"
     "[data-tone=active] .aura,[data-tone=neutral] .aura{animation:ng-breathe calc(var(--motion-process)*3) ease-in-out infinite}"
     "@keyframes ng-breathe{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.03)}}"
+    ".is-stale #ng-offline{order:-1}"
     ".is-stale .aura{animation:none;opacity:.6}.is-stale .actions,.is-stale .foot{display:none}"
-    ".card,.notice,.caution{width:100%;display:grid;gap:var(--space-xs);text-align:left;"
+    ".card,.notice,.caution{width:100%;display:grid;gap:var(--space-xs);text-align:left;overflow-wrap:anywhere;"
     "padding:var(--space-md) var(--space-lg);border:1px solid var(--border-subtle);"
     "border-radius:var(--radius-lg);background:var(--bg-surface);border-left:4px solid var(--status-warning)}"
-    ".card h2{font:var(--font-card)}[data-tone=active] .card{border-left-color:var(--status-info)}"
+    ".card{border:0;background:color-mix(in srgb,var(--tone) 9%,var(--bg-surface))}"
+    ".card h2{font:var(--font-card);color:var(--tone)}"
     ".caution{border-left-color:var(--assessment-critical);font:var(--font-body-strong)}"
-    ".actions:empty{display:none}"
+    ".actions:empty{display:none}.card .actions:not(:empty){margin-top:var(--space-2xs)}"
     ".retry{display:none;cursor:pointer}.ng-can-retry .retry{display:inline-flex}"
     ".retry[disabled]{opacity:.6;cursor:progress}"
     ".tools button,.copy,.open,.retry{align-items:center;justify-content:center;gap:var(--space-xs);"
@@ -675,16 +697,25 @@ PAGE_STYLE = (
     "border:1px solid var(--border-strong);border-radius:var(--radius-sm);"
     "background:var(--bg-surface);font:var(--font-body-strong);text-decoration:none}"
     ".copy,.open{display:inline-flex}"
+    ".open,.retry,.copy{min-height:46px;border-radius:var(--radius-full);padding-inline:18px;"
+    "font-size:15px;font-weight:630;gap:var(--space-sm)}"
+    ".open::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;"
+    "transform:rotate(45deg);margin-right:var(--space-2xs)}"
     ".open,.retry{background:var(--action-bg);border-color:var(--action-bg);color:var(--action-text)}"
     ".open:hover,.retry:hover{background:var(--action-hover);border-color:var(--action-hover)}"
-    ".tools button{display:inline-flex;border-radius:var(--radius-full);font:var(--font-status);"
+    ".tools button{display:inline-flex;border-radius:var(--radius-full);font:var(--font-body-strong);"
     "gap:var(--space-2xs);padding:0 var(--space-sm);border-color:var(--border-subtle);color:var(--text-secondary)}"
     ".tools .theme{width:var(--touch-target-min);padding:0;border:none;background:none;color:var(--text-primary)}"
-    ".tools svg,.copy svg{width:var(--icon-sm);height:var(--icon-sm);flex:none}"
+    ".tools button:hover,.tools button[aria-expanded=true],.copy:hover{background:var(--bg-surface-soft)}"
+    ".tools span,.tools svg,.copy svg{display:block}.tools svg,.copy svg{width:var(--icon-sm);height:var(--icon-sm);flex:none}"
     ".theme svg,.copy svg{width:var(--icon-md);height:var(--icon-md)}"
     ".tools [aria-expanded=true] svg{transform:rotate(180deg)}"
     ":focus-visible{outline:2px solid var(--focus-color);outline-offset:3px}"
-    ".tech{width:100%;text-align:left;min-width:0}"
+    ".tech{width:100%;text-align:left;min-width:0;scroll-margin-top:88px}"
+    "main>.tech{border-radius:22px;background:var(--bg-surface);padding:var(--space-md)}"
+    "main>.tech:not([open]):has(>summary[hidden]){display:none}"
+    "#ng-checked-wrap{margin-top:var(--space-sm);color:var(--text-muted);font:var(--font-helper)}"
+    "#ng-manual:not([hidden]){display:block;margin-top:var(--space-sm)}"
     ".tech summary{display:flex;align-items:center;gap:var(--space-sm);"
     "min-height:var(--touch-target-min);padding:var(--space-xs) var(--space-md);"
     "color:var(--text-secondary);font:var(--font-body-strong);cursor:pointer;list-style:none}"
@@ -698,19 +729,35 @@ PAGE_STYLE = (
     ".tech dd{overflow-wrap:anywhere}"
     "code,textarea{font-family:var(--font-mono);font-size:.9em;overflow-wrap:anywhere}"
     "textarea{width:100%;margin-top:var(--space-xs)}"
+    "@media (max-width:760px){header{min-height:64px;padding-inline:3%}"
+    "main{width:94%;padding-block:var(--space-sm) var(--space-lg);min-height:calc(100svh - 64px)}"
+    ".verdict{grid-template-columns:minmax(0,1fr);padding:var(--space-lg) 5% var(--space-xl);"
+    "gap:var(--space-lg);border-radius:22px;text-align:center}"
+    ".message{justify-items:center;gap:var(--space-md)}.hero{justify-items:center;gap:var(--space-sm)}"
+    "h1{font-size:clamp(29px,7.4vw,44px);line-height:1.1}.lead{font-size:15px;text-wrap:balance}"
+    ".growth{width:min(90%,300px,34svh)}"
+    ".card,.notice,.caution{padding:var(--space-md)}.foot{max-width:34ch;text-wrap:balance}.foot::before{display:none}}"
+    "@media (max-width:550px){.brand{min-width:var(--touch-target-min);justify-content:center}"
+    ".wordmark{display:none}.tools button{font:var(--font-status)}}"
+    "@media (max-width:359.98px){.mark{width:var(--space-md);height:var(--space-md)}}"
     ".sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;"
     "clip-path:inset(50%);white-space:nowrap}"
     "@media (max-width:640px){.tech dl{grid-template-columns:minmax(0,1fr);gap:0}"
     ".tech dd{margin-bottom:var(--space-xs)}}"
-    # Inter isn't loaded on this standalone page. Keep the theme control's
-    # entire focus outline in view even with wide system fallback fonts.
-    "@media (max-width:399.98px){header,.tools{gap:var(--space-2xs)}"
-    ".tools button:not(.theme){padding-inline:var(--space-xs)}}"
-    "@media (max-width:359.98px){.brand{font:var(--font-card);gap:var(--space-2xs)}"
-    ".tools button:not(.theme){padding-inline:var(--space-2xs)}"
-    ".mark{width:var(--space-md);height:var(--space-md)}}"
     "@media (prefers-reduced-motion:reduce){*,*::before,*::after{"
     "animation:none!important;transition:none!important}}"
+)
+
+# Same adaptive browser icon as frontend/public/favicon.svg, embedded to
+# avoid a separate favicon request before the normal UI exists.
+FAVICON = (
+    '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,'
+    "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAuMjUgLTEuMTI1IDMxLjc1IDMxLjc1"
+    "IiB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iTm9kZUdhcmRlbiI+CiAgPHRpdGxlPk5v"
+    "ZGVHYXJkZW48L3RpdGxlPgogIDxzdHlsZT5AbWVkaWEgKHByZWZlcnMtY29sb3Itc2NoZW1lOiBkYXJrKSB7IHBhdGggeyBm"
+    "aWxsOiAjODNCNzdBOyB9IH08L3N0eWxlPgogIDxwYXRoIGZpbGw9IiM2QkE0NkIiIGQ9Ik0xNSAyN0MzIDIzIDMgMTIgNCA1"
+    "YzEwIDIgMTUgNyAxMSAyMk0xNyAyNUMxNiA5IDIzIDQgMzAgM2MwIDEyLTQgMjAtMTMgMjIiLz4KPC9zdmc+Cg=="
+    '">'
 )
 
 BRAND_MARK = (
@@ -748,56 +795,17 @@ def _icon(path: str) -> str:
     )
 
 
-def _plant(stage: int, pose: str) -> str:
-    lean = 16 if pose == "droop" else 0
-    kink = pose == "kink"
-
-    def leaf(x: int, y: int, angle: int, size: float, tone: int = 0) -> str:
-        colour = ("#609259", "#83B77A", "#8EB77C", "#4B7A4B", "#6BA46B")[tone % 5]
-        return (f'<ellipse cx="{x}" cy="{y}" rx="{7*size:g}" ry="{14*size:g}" '
-                f'fill="{colour}" transform="rotate({angle} {x} {y})"/>')
-
-    if stage == 0:
-        return '<ellipse cx="110" cy="128" rx="7" ry="5" fill="#7A5A3A"/>'
-    if stage == 1:
-        stem = "M110 120V112L116 106" if kink else "M110 120Q109 110 112 100"
-        return (
-            '<ellipse cx="110" cy="124" rx="6" ry="4" fill="#7A5A3A"/>'
-            '<path d="M110 128Q104 138 100 148M110 128Q114 140 120 150M110 128V144" '
-            'stroke="#C9B48E" stroke-width="2" fill="none"/>'
-            f'<path d="{stem}" stroke="#4B7A4B" stroke-width="3" fill="none"/>'
-            f'<g transform="rotate({lean} 110 120)">{leaf(116, 98, 60, .5)}</g>'
-        )
-    if stage == 2:
-        stem = "M110 104V84L120 74V60" if kink else "M110 104V62"
-        angle = 110 if lean else 55
-        leaves = leaf(100, 72, -angle, .9, 1) + leaf(120, 70, angle, .9, 2) + leaf(120 if kink else 110, 56, 0, .6)
-    else:
-        stem = "M110 104V78L124 66V34" if kink else "M110 104V32"
-        tips = [(96, 88, -60), (124, 86, 60), (94, 64, -50), (126, 60, 50), (98, 42, -35), (122, 40, 35)]
-        leaves = "".join(leaf(x, y, a * 2 if lean else a, 1.15 - i * .06, i)
-                         for i, (x, y, a) in enumerate(tips)) + leaf(124 if kink else 110, 26, 0, .8, 3)
-    return (f'<g transform="rotate({lean} 110 104)"><path d="{stem}" stroke="#4B7A4B" '
-            f'stroke-width="{stage+2}" fill="none" stroke-linejoin="round"/>{leaves}</g>')
-
-
 def _growth(state: str) -> str:
+    if not GROWTH_STYLE:
+        return ""
     stage = {PRESENTATION_UNAVAILABLE: 0, PRESENTATION_CONVERGING: 1, PRESENTATION_STARTING: 2,
              PRESENTATION_NETWORK: 2, PRESENTATION_READY: 3}.get(state)
     pose = "upright" if stage is not None else "droop" if state == PRESENTATION_RETRYABLE else "kink"
-    # On failure the page can only keep the last stage it actually saw.
-    plants = ""
-    for i in (range(4) if stage is None else (stage,)):
-        cut = '<path d="M84 118H136L130 160H90Z" fill="#584939" opacity=".85"/>' if i <= 1 else ""
-        plants += f'<g data-at="{i}">{cut}{_plant(i, pose)}</g>'
+    # On failure the client keeps the last stage it actually saw. With no
+    # history the seed is valid in every pose, including without JavaScript.
     return (
         f'<div class="growth" data-stage="{stage or 0}" data-pose="{pose}" aria-hidden="true">'
-        '<span class="aura"></span><svg viewBox="0 0 220 195" focusable="false">'
-        '<ellipse class="shadow" cx="110" cy="177" rx="56" ry="5"/>'
-        '<path d="M72 112H148L138 170H82Z" fill="#B5704F"/>'
-        '<rect x="66" y="104" width="88" height="14" rx="4" fill="#9A5B3F"/>'
-        '<path d="M70 106Q110 96 150 106" stroke="#715C48" stroke-width="3" fill="none"/>'
-        f'{plants}</svg></div>'
+        '<span class="aura"></span></div>'
     )
 
 
@@ -838,8 +846,8 @@ PAGE_SCRIPT = (
     "if(incoming.outerHTML!==shown){var before=now.getAttribute('data-state'),"
     "fresh=d.importNode(incoming,true),state=fresh.getAttribute('data-state'),"
     "heading=fresh.querySelector('h1'),say=byId('ng-announce');"
-    "var growth=fresh.querySelector('.growth');if(growth.dataset.pose!=='upright')"
-    "growth.dataset.stage=now.querySelector('.growth').dataset.stage;"
+    "var growth=fresh.querySelector('.growth'),prior=now.querySelector('.growth');"
+    "if(growth&&prior&&growth.dataset.pose!=='upright')growth.dataset.stage=prior.dataset.stage;"
     "shown=incoming.outerHTML;"
     "now.parentNode.replaceChild(fresh,now);d.title=next.title;"
     "if(say&&heading&&state!==before)say.textContent=heading.textContent;}"
@@ -857,7 +865,7 @@ PAGE_SCRIPT = (
     "var abort=window.AbortController?new AbortController():null,"
     "guard=abort?setTimeout(function(){abort.abort();},PERIOD-1000):0;"
     "fetch('/',{method:'GET',cache:'no-store',credentials:'omit',redirect:'error',"
-    "signal:abort?abort.signal:undefined}).then(function(response){"
+    "headers:{'X-NodeGarden-Refresh':'1'},signal:abort?abort.signal:undefined}).then(function(response){"
     "var type=response.headers.get('Content-Type')||'';"
     "if(!response.ok||type.indexOf('text/html')!==0)throw new Error('status');"
     "return response.text();}).then(function(text){"
@@ -881,14 +889,14 @@ def content_security_policy(
 ) -> str:
     """Script: the inline scripts on the page, each pinned by hash. Connect:
     same origin for the page's own GET, plus -- only for a validated Host --
-    the one retry bridge origin on that host. Everything else stays 'none'."""
+    the one retry bridge origin on that host. Artwork is inline data only."""
     scripts = f"'sha256-{PAGE_SCRIPT_HASH}'"
     if retry_script_hash:
         scripts += f" 'sha256-{retry_script_hash}'"
     connect = "'self'" + (f" {bridge}" if bridge else "")
     return (
         f"default-src 'none'; script-src {scripts}; connect-src {connect}; "
-        "style-src 'unsafe-inline'; img-src 'none'; "
+        "style-src 'unsafe-inline'; img-src data:; "
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     )
 
@@ -1007,12 +1015,17 @@ def render_page(
     network_observation: Any | None = None,
     open_url: str = "http://nodegarden.local/",
     bridge: str | None = None,
+    *,
+    refresh: bool = False,
 ) -> str:
     """Render the human page from the ``/api/status`` document, so the page can
     never say something the API does not.
 
     ``bridge`` is the validated retry bridge origin (``retry_bridge_origin``)
     or None. Without it the page carries no retry action at all."""
+    # Only the verdict and diagnostics are replaced on a poll. Keep all ten
+    # WebPs in the original document instead of transferring them every 5 s.
+    artwork = "" if refresh else GROWTH_STYLE
     view = presentation(document, network_observation)
     retry = retry_action if bridge is not None else None
     state = view["state"]
@@ -1042,10 +1055,10 @@ def render_page(
         f'<section class="verdict" id="ng-verdict" data-state="{_e(state)}" '
         f'data-tone="{_e(view["tone"])}" aria-labelledby="ng-title">'
         f'{_growth(state)}'
-        '<div class="hero">'
+        '<div class="message"><div class="hero">'
         f'<h1 id="ng-title">{_e(view["heading"])}</h1>'
         f'<p class="lead">{_e(view["summary"])}</p></div>'
-        f'{caution}{guidance}<p class="foot">{footer}</p></section>'
+        f'{caution}{guidance}<p class="foot">{footer}</p></div></section>'
     )
     rows = _technical_rows(document, view, network_observation)
     if not intervention:
@@ -1067,7 +1080,8 @@ def render_page(
         '<meta name="color-scheme" content="light dark">\n'
         f'<noscript><meta http-equiv="refresh" content="{REFRESH_SECONDS}"></noscript>\n'
         f"<title>{_e(view['label'])} · NodeGarden</title>\n"
-        f"<style>{PAGE_STYLE}</style>\n</head>\n<body>\n"
+        f"{FAVICON}\n"
+        f"<style>{PAGE_STYLE}{artwork}</style>\n</head>\n<body>\n"
         f'<header><p class="brand">{BRAND_MARK}{BRAND_WORDMARK}<span class="sr">NodeGarden</span></p>'
         '<div class="tools" id="ng-tools" hidden>'
         '<button type="button" id="ng-toggle" aria-controls="ng-details" aria-expanded="false">'
@@ -1160,6 +1174,7 @@ class BootstrapRequestHandler(BaseHTTPRequestHandler):
                     observation,
                     normal_ui_url(self.headers.get("Host")),
                     bridge,
+                    refresh=self.headers.get("X-NodeGarden-Refresh") == "1",
                 ).encode("utf-8")
                 policy = page_policy(bridge)
             else:

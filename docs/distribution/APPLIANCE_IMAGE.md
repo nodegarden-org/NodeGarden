@@ -1128,6 +1128,7 @@ specified by
 /usr/lib/nodegarden-appliance/bootstrap/evidence.py             root:root 0644
 /usr/lib/nodegarden-appliance/bootstrap/network.py              root:root 0644  D4.4.1 auxiliary reader
 /usr/lib/nodegarden-appliance/bootstrap/retry_action.py         root:root 0644  D4.4.2.1 Try again (advisory)
+/usr/lib/nodegarden-appliance/bootstrap/growth.css              root:root 0644  Embedded startup illustrations
 /usr/lib/nodegarden-appliance/status/status.py                  root:root 0644  D4.0 reader
 /usr/lib/nodegarden-appliance/status/lib.sh                     root:root 0644  D4.0 writer
 /usr/lib/sysusers.d/nodegarden-appliance-bootstrap.conf         root:root 0644
