@@ -744,3 +744,70 @@ def test_retry_double_submit_concurrency_and_stale_source(hub, monkeypatch):
     next_try = post(hub, reviewed_retry(hub, key="d"*32))
     assert next_try["command"]["retry_count"] == 2
     assert len(rows(db)["node_config_revisions"]) == 1
+
+
+@pytest.mark.parametrize("node", [SENSOR, CAMERA])
+@pytest.mark.parametrize("result", ["applied", "rejected"])
+def test_setup_retry_fast_ack_survives_delivery_and_restart(hub, monkeypatch, tmp_path, node, result):
+    db = hub.state.db
+    conn = db.get_connection()
+    post(hub, request(hub, node), node)
+    expire_setup(hub, node, monkeypatch)
+    retry = post(hub, reviewed_retry(hub, node), node)
+    transport = Mock()
+    replies = []
+
+    def on_mqtt_thread(packet):
+        other = db.get_connection()
+        try:
+            assert other is not conn
+            ack(db, node, packet, status=result, reason="bad_args" if result == "rejected" else None)
+        finally:
+            other.close()
+
+    # Schedule the reply at the second write. With separate autocommits
+    # the ACK can finish first. Never wait while holding the writer lock.
+    def at_sync_update(sql):
+        if not replies and "UPDATE node_config_state" in sql and "pending_ack" in sql:
+            packet = json.loads(transport.publish.call_args.args[1])
+            replies.append(pool.submit(on_mqtt_thread, packet))
+            if not conn.in_transaction:
+                replies[0].result(timeout=5)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        conn.set_trace_callback(at_sync_update)
+        try:
+            DeliveryEngine(db, transport)._deliver_pending()
+        finally:
+            conn.set_trace_callback(None)
+        assert len(replies) == 1
+        replies[0].result(timeout=5)
+
+    transport.publish.assert_called_once()
+    reopen(hub, tmp_path)
+    state = read(hub, node, None)
+    assert state["command"]["command_id"] == retry["command"]["command_id"]
+    assert state["command"]["ack_status"] == result
+    assert state["sync_status"] == ("in_sync" if result == "applied" else "rejected")
+    assert state["confirmed"] == (result == "applied")
+
+
+def test_setup_sync_write_failure_keeps_dispatch_evidence(hub, monkeypatch):
+    db = hub.state.db
+    conn = db.get_connection()
+    post(hub, request(hub))
+    conn.execute("""CREATE TEMP TRIGGER fail_sync BEFORE UPDATE OF sync_status ON node_config_state
+                    WHEN NEW.sync_status = 'pending_ack'
+                    BEGIN SELECT RAISE(ABORT, 'sync failed'); END""")
+    transport = Mock()
+    during_publish = []
+    transport.publish.side_effect = lambda *args, **kwargs: during_publish.append(conn.in_transaction)
+    with pytest.raises(sqlite3.IntegrityError, match="sync failed"):
+        DeliveryEngine(db, transport)._deliver_pending()
+    assert during_publish == [False]
+    assert not conn.in_transaction
+    detail = read(hub)
+    assert detail["sync_status"] == "pending_delivery"
+    assert detail["command"]["delivery_status"] == "pending"
+    assert detail["command"]["delivery_attempts"] == 1
+    assert not expire_setup(hub, SENSOR, monkeypatch)["can_retry_setup"]

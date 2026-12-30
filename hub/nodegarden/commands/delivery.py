@@ -17,6 +17,7 @@ import asyncio
 import json
 import logging
 import threading
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 
 from ..db.sqlite import SQLiteManager
@@ -610,31 +611,34 @@ class DeliveryEngine:
             status = "completed"
             ack_deadline = None
             terminal_at = now
-        changed = conn.execute(
-            """
-            UPDATE node_commands SET
-                delivery_status = ?, last_sent_at = ?, ack_deadline_at = ?,
-                next_attempt_at = NULL, failure_reason = NULL,
-                delivery_attempts = delivery_attempts + ?, terminal_at = ?
-            WHERE command_id = ? AND delivery_status = 'pending'
-            """,
-            (status, now, ack_deadline, int(not reserved), terminal_at, command_id),
-        ).rowcount
-        if not changed:
-            return
-
-        # For config commands, update sync_status
-        if cmd_type == "config":
-            conn.execute(
+        # Once the MQTT thread can see "sent", it can commit an ACK.
+        # Publish first, then expose both config writes together so a
+        # fast ACK cannot be overwritten by a late pending_ack update.
+        with (self._db.transaction() if cmd_type == "config" else nullcontext(conn)) as writer:
+            changed = writer.execute(
                 """
-                UPDATE node_config_state SET
-                    last_sent_config_version = ?,
-                    sync_status = 'pending_ack',
-                    updated_at = ?
-                WHERE node_id = ?
+                UPDATE node_commands SET
+                    delivery_status = ?, last_sent_at = ?, ack_deadline_at = ?,
+                    next_attempt_at = NULL, failure_reason = NULL,
+                    delivery_attempts = delivery_attempts + ?, terminal_at = ?
+                WHERE command_id = ? AND delivery_status = 'pending'
                 """,
-                (cmd_row["config_version"], now, node_id),
-            )
+                (status, now, ack_deadline, int(not reserved), terminal_at, command_id),
+            ).rowcount
+            if not changed:
+                return
+
+            if cmd_type == "config":
+                writer.execute(
+                    """
+                    UPDATE node_config_state SET
+                        last_sent_config_version = ?,
+                        sync_status = 'pending_ack',
+                        updated_at = ?
+                    WHERE node_id = ?
+                    """,
+                    (cmd_row["config_version"], now, node_id),
+                )
 
         log.info(
             "Delivered %s to %s (command_id=%s)",
