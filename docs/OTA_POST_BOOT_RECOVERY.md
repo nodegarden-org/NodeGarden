@@ -1,5 +1,9 @@
 # OTA Post-Boot Validation, Confirmation and Recovery
 
+> **OA4 update, 2026-12-30.** [Section 18](#18-oa4-restart-decisions)
+> supersedes the startup handoff and PB-7 rules in §§16–17 for findings
+> 3 and 4. The earlier sections record the original reviews and decisions.
+
 ## 1. Package and review status
 
 Functional Package 4, continued in the existing uncommitted worktree on
@@ -1030,6 +1034,8 @@ and PB-1 blockers.
 
 ### 16.3 PB-7: restart eligibility and the mandatory bypass
 
+> For the current eligibility test and RTC format see [§18](#18-oa4-restart-decisions).
+
 One positive rule, decided once per boot at the first restart selection
 after a Core restart request:
 
@@ -1082,6 +1088,8 @@ write, unchanged). Remaining limit: a first decision delayed by a whole
 startup backstop bounds a boot that never reaches `loop()`.
 
 ### 16.5 Startup and watchdog (finding 3)
+
+> For the rollback HOLD exception see [§18](#18-oa4-restart-decisions).
 
 Software now guarantees: a pending or Unknown image at `setup()` has an
 armed one-shot esp_timer (restart at the deadline) unless it is positively
@@ -1368,3 +1376,63 @@ F1-C, F1-D, F1-E, Q2).
    implementation.
 4. Issue #34 remediation, followed by independent regression, before any
    production enablement.
+
+## 18. OA4 restart decisions
+
+This change covers findings 3 and 4 in §17.2. The millisecond clock wrap
+and the deferred TRIAL after rejection (findings 1 and 2) remain open.
+Issue 34 stays open. The existing OTA gates, release decisions and
+hardware qualification status are unchanged.
+
+### 18.1 Startup timer during rollback HOLD
+
+A pending trial keeps startup coverage when the loop fails to join the
+task watchdog. If the running Core finds rollback unsafe or the fallback
+unloadable, it withdraws the startup timer's permission to restart before
+entering HOLD. The timer callback must atomically claim that permission.
+A callback dispatched before cancellation but running after withdrawal
+cannot restart the device. A callback that already claimed the restart
+wins the race.
+
+The Core keeps the trial pending and checks the fallback again. A working
+loop watchdog stays subscribed. If enrollment failed, a subsequent loop
+hang in HOLD has no independent protection from this timer or watchdog.
+When rollback becomes possible, the Core still attempts it and requests
+any mandatory restart, including after an uncertain invalidation.
+
+### 18.2 PB-7 storage restart budget
+
+The owner checks the budget once at restart selection. Only an uncertain
+journal write alone (`storageRestartOnly()`) can qualify. Activation, link
+and mandatory boot-state restarts always bypass the budget. The general
+trial supervision rules are unchanged. PB-7 requires all of the following.
+
+* At boot, the running OTA slot, nonzero length and full 32-byte H(R)
+  must be known. At selection, the observed identity must still match.
+  The ESP adapter measures H(R) once per boot. It reads the running slot,
+  IDF state and both raw otadata sectors again at selection.
+* IDF must report `VALID`. Exactly one intact entry must name the running
+  slot and it must be `VALID`. A second reference to that slot disqualifies
+  the observation regardless of sequence or state.
+* The other sector must be erased or contain an intact `VALID`, `INVALID`
+  or `ABORTED` entry for the other slot. A valid running fallback can
+  therefore qualify even when the other slot has a newer valid entry.
+
+Ineligible requests restart without charging the budget. For an eligible
+source the first three requests restart. Another request leaves OTA halted
+for that boot, preserves the journal and lets the device continue operating.
+
+The 52-byte RTC cell contains the new `NGR2` marker, count, slot, length,
+full H(R) and CRC32. The old 16-byte format is discarded. Only a software
+reset with a valid cell and the same known identity carries the count.
+Unknown identity at boot discards the binding for the whole boot. The
+600-second clearing rule in §16.3 is unchanged. No flash migration is needed.
+
+### 18.3 Regression coverage
+
+Host cases S-18–S-21 exercise watchdog enrollment failure, a callback
+during cancellation and subsequent rollback. B-0–B-21 and PE-7–PE-8
+exercise state disagreement, duplicate slots, changed and unavailable
+identity, and repeated storage failures. PS and PE controls retain the
+three-restart bound and mandatory bypass. The host model cannot establish
+ESP timer scheduling, watchdog behavior or RTC retention on hardware.

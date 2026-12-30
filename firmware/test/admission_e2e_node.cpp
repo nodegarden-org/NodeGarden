@@ -175,6 +175,7 @@ enum class Fault { None, Fail, Torn } g_fault = Fault::None;
 int g_failLeft = 0;            // Fail: writes still to fail
 bool g_lossInEvidence = false;
 bool g_evidenceUnread = false;
+std::string g_budgetEvidence;
 
 struct FileStore : OtaJournal::JournalStore {
   bool present[2] = {false, false};
@@ -343,6 +344,15 @@ bool admissionEvidence(OtaJournal::NodeEvidence* e) {
       std::memset(e->otadata.entry, 0xFF, sizeof e->otadata.entry);
       e->running.img_state = OtaCodes::kImgNoEntry;
     }
+    // PB-7: vary just the evidence at selection, leaving the device unchanged.
+    if (g_budgetEvidence == "invalid") e->running.img_state = OtaCodes::kOtaInvalid;
+    if (g_budgetEvidence == "duplicate") std::memcpy(e->otadata.entry[1], e->otadata.entry[0], 32);
+    if (g_budgetEvidence == "different") e->running.sha256[31] ^= 1;
+    if (g_budgetEvidence == "unknown" || std::getenv("NG_E2E_UNKNOWN_IMAGE") != nullptr) {
+      e->running.identity_known = false;
+      e->running.len = 0;
+      std::memset(e->running.sha256, 0, 32);
+    }
   }
 #endif
   if (g_evidenceUnread) {
@@ -415,13 +425,13 @@ static bool appReady() { return g_ev.provisioned && g_ev.has_cfg && !g_appFail; 
 static OtaRestartBudget::Cell g_budget;
 static std::string budgetPath() { return g_storePath + ".rtc"; }
 static void loadBudget() {
-  std::ifstream f(budgetPath());
-  if (!(f >> g_budget.magic >> g_budget.used >> g_budget.image >> g_budget.check))
+  std::ifstream f(budgetPath(), std::ios::binary);
+  if (!f.read(reinterpret_cast<char*>(&g_budget), sizeof g_budget))
     std::memset(&g_budget, 0x5A, sizeof g_budget);
 }
 static void saveBudget() {
-  std::ofstream f(budgetPath(), std::ios::trunc);
-  f << g_budget.magic << " " << g_budget.used << " " << g_budget.image << " " << g_budget.check << "\n";
+  std::ofstream f(budgetPath(), std::ios::binary | std::ios::trunc);
+  f.write(reinterpret_cast<const char*>(&g_budget), sizeof g_budget);
 }
 
 #if defined(NG_OTA_DEFERRED_VALIDATION)
@@ -440,6 +450,7 @@ struct LossInObserve : OtaCore::BootControl {
   }
   bool markValid() override { return inner->markValid(); }
   bool rollbackPossible() override { return inner->rollbackPossible(); }
+  void onRollbackHold() override { inner->onRollbackHold(); }
   bool rollback() override { return inner->rollback(); }
 } g_bootSeam;
 #endif
@@ -677,9 +688,10 @@ int main(int argc, char** argv) {
       g_ev.has_cfg = false;
     } else if (cmd == "app_fail") {  // configured, but a required service did not start
       in >> g_appFail;
+    } else if (cmd == "budget_evidence") {
+      in >> g_budgetEvidence;
     } else if (cmd == "budget") {
-      std::cout << "BUDGET " << OtaRestartBudget::used(g_budget) << " " << (NgMqtt::otaStorageHold() ? 1 : 0) << " "
-                << g_budget.image << "\n";
+      std::cout << "BUDGET " << OtaRestartBudget::used(g_budget) << " " << (NgMqtt::otaStorageHold() ? 1 : 0) << "\n";
 #if defined(NG_OTA_DEFERRED_VALIDATION)
     } else if (cmd == "readloss") {  // one validation unit whose guard read sees a Wi-Fi loss
       g_lossInObserve = true;

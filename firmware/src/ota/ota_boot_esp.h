@@ -68,8 +68,8 @@ bool startupBackstopArmed();
 // (`core_started`) supervises AND the calling (loop) task is verifiably on
 // the task watchdog, or nothing is pending any more (`!pending`). Never on
 // the strength of enableLoopWDT() alone (it can fail and return nothing):
-// otherwise the backstop stays armed and restarts an unconfirmed image at
-// the deadline.
+// if enrollment fails the deadline remains armed until the live Core
+// explicitly retires it on rollback HOLD or nothing is pending.
 void loopHandoff(bool core_started, bool pending);
 // Every pass of a startup halt loop: restarts once the deadline passed when
 // the startup supervision applies (on the esp_timer clock; no timer needed).

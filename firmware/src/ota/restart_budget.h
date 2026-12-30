@@ -4,7 +4,7 @@
 // §7.3 answers an UNCERTAIN journal write with "stop OTA work,
 // esp_restart(); recovery decides". On an image that is pending_verify that
 // restart is what recovers it (the bootloader aborts the entry). On a
-// running image that is positively NOT pending (OtaPostBoot::supervision),
+// running image positively established as VALID by both the API and raw entries,
 // a flash that answers every write UNCERTAIN turns the same rule into a
 // reboot storm: each boot meets the same fault (R-D1 in begin(), or the
 // first recovery row) and restarts again, and the restart proves nothing
@@ -17,8 +17,8 @@
 // Eligibility is the owner's and narrow (net/mqtt_client.cpp): only a
 // restart the Core attributes to an UNCERTAIN journal write alone
 // (Core::storageRestartOnly()), on a running image that an observation
-// taken at the decision positively witnesses as not pending
-// (OtaPostBoot::supervision). Every other restart (a pending or
+// taken at the decision verifies against the boot identity and a unique
+// VALID running-slot entry (eligible). Every other restart (a pending or
 // not-positively-known image, an invariant or fail-closed halt, any restart
 // after set_boot / mark-valid / mark-invalid, the T08 of a pending trial,
 // the activation boundary, the session link) is never counted and never
@@ -41,22 +41,29 @@
 
 #include <cstdint>
 
+namespace OtaJournal {
+struct RunningEvidence;
+struct OtadataEvidence;
+}  // namespace OtaJournal
+
 namespace OtaRestartBudget {
 
 struct Cell {
   uint32_t magic;
   uint32_t used;
-  uint32_t image;  // the running image's tag (first 4 bytes of H(R))
-  uint32_t check;  // ~(magic ^ used ^ image)
+  uint32_t slot;
+  uint32_t len;
+  uint8_t image[32];  // full H(R)
+  uint32_t check;     // CRC32 of all preceding fields
 };
 
 const uint32_t kMax = 3;
 const uint32_t kSettleMs = 600000;
 
-// Once per boot, before any take(): keep the count only when this boot
-// follows a software reset and runs the same image (`image`); otherwise
-// start from zero for `image`.
-void boot(Cell* c, bool software_reset, uint32_t image);
+// Bind once per boot. An unknown image disables budgeting for this boot.
+void boot(Cell* c, bool software_reset, const OtaJournal::RunningEvidence& run);
+// Only call take() after a fresh observation passes this stricter PB-7 check.
+bool eligible(const Cell& c, const OtaJournal::RunningEvidence& run, const OtaJournal::OtadataEvidence& raw);
 // One more storage restart is allowed: count it and return true. False: the
 // budget is spent (the Cell is left as is).
 bool take(Cell* c);

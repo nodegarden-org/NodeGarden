@@ -204,9 +204,15 @@ add("trial_restart_is_storage", "ota_core",
     "        st.effect = StepEffect::Restart;\n        haltFor(Cause::Storage);\n      }\n      break;")
 # PB-7: the RTC cell survives any reset / another image.
 add("budget_kept_across_power_on", "restart_budget",
-    "software_reset && valid(*c) && c->image == image ? c->used : 0", "valid(*c) ? c->used : 0")
+    "software_reset && valid(*c) && sameImage(*c, run)", "valid(*c) && sameImage(*c, run)")
 add("budget_ignores_image", "restart_budget",
-    "software_reset && valid(*c) && c->image == image ? c->used : 0", "software_reset && valid(*c) ? c->used : 0")
+    "software_reset && valid(*c) && sameImage(*c, run)", "software_reset && valid(*c)")
+add("budget_prefix_only", "restart_budget", "run.sha256, sizeof c.image", "run.sha256, 4")
+add("budget_unknown_identity", "restart_budget", "run.identity_known && ", "")
+add("budget_stale_observation", "restart_budget", "!sameImage(c, run) || ", "")
+add("budget_ignores_api", "restart_budget", "run.img_state != OtaCodes::kOtaValid || ", "")
+add("budget_duplicate_slot", "restart_budget", "found || e.state", "e.state")
+add("budget_ignores_raw_state", "restart_budget", "found || e.state != OtaCodes::kOtaValid", "found")
 # Finding 3: the startup backstop.
 add("backstop_pending_only", "ota_boot_esp", "  s_guard = sup != OtaPostBoot::Supervision::NotPending;",
     "  s_guard = sup == OtaPostBoot::Supervision::Pending;")
@@ -214,6 +220,9 @@ add("backstop_failure_tolerated", "ota_boot_esp",
     "  if (!s_backstop && sup == OtaPostBoot::Supervision::Pending) esp_restart();\n", "\n")
 add("handoff_trusts_enable", "ota_boot_esp",
     "(!pending || esp_task_wdt_status(nullptr) == ESP_OK)", "(!pending || true)")
+add("hold_keeps_startup_timer", "ota_core", "      boot_ctl_->onRollbackHold();\n", "")
+add("dispatched_timer_ignores_disarm", "ota_boot_esp",
+    "  if (s_backstop.exchange(0)) esp_restart();", "  esp_restart();")
 add("halt_loop_unbounded", "ota_boot_esp",
     "  if (s_guard && esp_timer_get_time() >= s_deadlineUs) esp_restart();", "  (void)s_guard;")
 

@@ -150,6 +150,7 @@ struct Device {
   int timer_creates = 0, timer_starts = 0, timer_stops = 0, restarts = 0;
   uint64_t timer_due_us = 0;  // the last esp_timer_start_once timeout
   bool timer_running = false;
+  bool timer_fire_on_stop = false;  // an already dispatched callback runs during stop
 };
 
 Device& dev();

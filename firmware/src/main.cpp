@@ -525,11 +525,11 @@ void loop() {
         // timer, and Arduino leaves the loop task off the task watchdog
         // (5 s, panic), so it is armed here, after setup() (whose length the
         // watchdog must not judge), and released once nothing is pending.
-        // The startup backstop is disarmed only once the started Core
-        // supervises AND the loop task is verifiably on the task watchdog
-        // (enableLoopWDT() can fail and says nothing), or nothing is pending
-        // any more; otherwise it stays armed and restarts an unconfirmed
-        // image at the deadline. Without a started Core it stays armed.
+        // Normal handoff requires a started Core and verified loop watchdog
+        // enrollment (enableLoopWDT() can fail silently), or no pending image
+        // under the started Core. A live Core entering rollback HOLD disarms
+        // the startup timer itself, even if enrollment failed. A subscribed
+        // watchdog still covers a loop hang. Without a Core the timer stays armed.
         static bool s_firstPass = true;
         if (s_firstPass) {
             s_firstPass = false;
