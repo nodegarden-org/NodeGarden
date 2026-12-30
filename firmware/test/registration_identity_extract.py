@@ -88,14 +88,21 @@ PRELUDE = r'''
 
 struct XPub { std::string topic, payload; };
 static std::vector<XPub> g_pubs;
+static bool g_subscribe = true, g_enqueue = true;
+static int g_subscriptions = 0, g_attempts = 0;
 std::vector<XPub>& xPubs() { return g_pubs; }
 
 // ── I/O stand-ins ───────────────────────────────────────────────────────
 namespace NgMqtt {
 bool connected() { return true; }
 bool publish(const String& t, const String& p) { g_pubs.push_back({t, p}); return true; }
-bool publishRetained(const String& t, const String& p) { g_pubs.push_back({t, p}); return true; }
-bool subscribe(const String&, int) { return true; }
+bool publishRetained(const String& t, const String& p) {
+  ++g_attempts;
+  if (!g_enqueue) return false;
+  g_pubs.push_back({t, p});
+  return true;
+}
+bool subscribe(const String&, int) { ++g_subscriptions; return g_subscribe; }
 }  // namespace NgMqtt
 namespace NodeIdentity { const String& nodeId() { static const String id = "3c71bf"; return id; } }
 namespace WifiManager { String ip() { return "192.168.8.42"; } }
@@ -202,6 +209,44 @@ void xConnected() { onMqttConnected(); }
 void xRuntimeStatus() { publishRuntimeStatus(); }
 std::string xSchedulerGeneration() { return s_nodeGeneration; }
 void xAdvance(unsigned long ms) { g_hostMillis += ms; }
+'''
+
+# Exercise the real connect handler and refresh across millis() wraparound.
+# Older historical trees have only the connect handler.
+DISCOVERY_CHECK = r'''
+bool xCheckDiscovery() {
+  g_hostMillis = 0xffffff00u;
+  g_subscribe = false;
+  onMqttConnected();
+  if (g_subscriptions != 1 || g_attempts) return false;
+  g_subscribe = true;
+  g_enqueue = false;
+  g_hostMillis += 4999;
+  serviceDiscovery(false);
+  if (g_subscriptions != 1 || g_attempts) return false;
+  ++g_hostMillis;
+  serviceDiscovery(false);
+  if (g_subscriptions != 2 || g_attempts != 1 || !g_pubs.empty()) return false;
+  g_enqueue = true;
+  g_hostMillis += 5000;
+  serviceDiscovery(false);
+  if (g_pubs.size() != 1 || g_pubs[0].payload.empty() ||
+      g_pubs[0].topic != HardwareInfo::topic()) return false;
+  g_hostMillis += 59999;
+  serviceDiscovery(false);
+  if (g_pubs.size() != 1) return false;
+  ++g_hostMillis;
+  serviceDiscovery(false);
+  if (g_pubs.size() != 2 || g_subscriptions != 2) return false;
+  onMqttConnected();
+  if (g_pubs.size() != 3 || g_subscriptions != 3) return false;
+  g_provisioned = true;
+  g_hostMillis += 60000;
+  serviceDiscovery(false);
+  g_provisioned = false;
+  g_hostMillis = 0;
+  return g_pubs.size() == 3 && g_attempts == 4;
+}
 '''
 
 BASELINE_STATE = '''
@@ -347,6 +392,9 @@ def extract(tree: pathlib.Path) -> str:
     code += block(m, "static bool appReady()") + "\n"
     code += block(m, "static bool helloEvidence(OtaHello::Evidence* e)") + "\n"
     code += block(m, "static void publishRuntimeStatus()") + "\n"
+    discovery = "static void serviceDiscovery(" in m
+    if discovery:
+        code += block(m, "static void serviceDiscovery(") + "\n"
     code += block(m, "static void onMqttConnected()") + "\n"
     tail = TAIL.replace("@CAMERA_BRANCH@", block(h, 'if (cmd == "camera_capture")'))
     tail = tail.replace("@GENERATION_READ@", generation_read(h))
@@ -453,6 +501,12 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     try:
         code = extract(tree)
+        if "static void serviceDiscovery(" in code:
+            code += _rename(DISCOVERY_CHECK)
+        elif tree != FW:
+            code += "bool xCheckDiscovery() { return true; }\n"  # historical trees
+        else:
+            raise ValueError("no discovery refresh in the current firmware")
     except ValueError as e:
         print(f"extraction failed: {e}")
         return 2

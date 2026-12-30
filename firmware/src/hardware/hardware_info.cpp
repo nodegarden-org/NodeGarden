@@ -3,6 +3,7 @@
 #include <ArduinoJson.h>
 #include <WiFi.h>
 #include <Wire.h>
+#include <esp_system.h>
 
 #include "camera/camera_capability.h"
 #include "camera/camera_runtime.h"
@@ -91,6 +92,14 @@ String HardwareInfo::topic() {
 String HardwareInfo::buildJson() {
     JsonDocument doc;  // ArduinoJson v7
 
+    // A repeated announcement is not a reflash. Keep this id across MQTT
+    // reconnects, never across a reboot. It conveys no registration authority.
+    static char discoveryId[17] = {};
+    if (!discoveryId[0]) {
+        snprintf(discoveryId, sizeof discoveryId, "%08x%08x",
+                 (unsigned)esp_random(), (unsigned)esp_random());
+    }
+    doc["discovery_id"]  = discoveryId;
     doc["node_id"]       = NodeIdentity::nodeId();
     // Board IDENTITY: the profile this node was flashed with, straight from
     // NVS. The hub trusts this or records the board as unknown — it must not
@@ -119,7 +128,9 @@ String HardwareInfo::buildJson() {
     JsonObject onewire = discovered["onewire"].to<JsonObject>();
     onewire["ds18b20"].to<JsonArray>();             // []
 
+    if (doc.overflowed()) return String();
     String out;
     serializeJson(doc, out);
+    if (out.length() != measureJson(doc)) return String();
     return out;
 }

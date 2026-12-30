@@ -25,6 +25,10 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from fastapi import FastAPI
+
+from test_journal_api import ASGITestClient
+from test_mqtt_credentials import IsolatedBroker, requires_broker, requires_mosquitto_passwd
 
 from nodegarden.api.nodes import delete_node
 from nodegarden.commands.ack_handler import AckHandler
@@ -38,6 +42,7 @@ from nodegarden.init import migrate
 from nodegarden.init.seed import run_seed
 from nodegarden.lifecycle import generation_lineage, influx_lineage_filter
 from nodegarden.onboarding.discovery_handler import DiscoveryHandler
+from nodegarden.onboarding.api import list_discovered, router as onboarding_router
 
 NOW = "2026-08-18T12:00:00Z"
 NODE = "90723c"
@@ -221,6 +226,239 @@ def test_a_discovered_node_announcing_again_is_not_a_recovery(db):
         "SELECT registration_generation FROM nodes WHERE node_id=?",
         (NODE,)).fetchone()[0] == first
     assert open_recovery_state(conn, NODE) is None
+
+
+DISCOVERY_TOPIC = f"nodegarden/unprovisioned/{NODE}/hardware_info"
+BOOT_A = "06d40d7ef4aabca1"
+BOOT_B = "14bec077bab3a002"
+
+
+@requires_mosquitto_passwd
+@requires_broker
+def test_hub_starting_late_recovers_retained_discovery_and_a_failed_insert(tmp_path):
+    from queue import Queue
+
+    from paho.mqtt.publish import single
+    from nodegarden.init.credentials import ROLES
+    from nodegarden.init.mosquitto import generate_password_file
+    from nodegarden.mqtt.client import MQTTClient
+    from test_mqtt_credentials import _bootstrapped_db, _read_plaintext
+
+    path = _bootstrapped_db(tmp_path)
+    password_file = str(tmp_path / "broker-passwords")
+    generate_password_file(path, password_file)
+    db = SQLiteManager(path)
+    app = FastAPI()
+    app.state.db = db
+    app.include_router(onboarding_router)
+    conn = db.get_connection()
+    ws = RecordingWS()
+    received = Queue()
+    with IsolatedBroker(password_file, tmp_path) as broker, ASGITestClient(app) as client:
+        def announce():
+            single(DISCOVERY_TOPIC, json.dumps(dict(HARDWARE_INFO, discovery_id=BOOT_A)),
+                   hostname="127.0.0.1", port=broker.port, qos=1, retain=True,
+                   auth={"username": ROLES["node_shared"], "password": _read_plaintext(path)})
+
+        announce()  # retained before the Hub subscribes
+        conn.execute("""CREATE TRIGGER fail_once BEFORE INSERT ON node_runtime_state
+                        BEGIN SELECT RAISE(ABORT, 'simulated storage failure'); END""")
+        hub = MQTTClient("127.0.0.1", broker.port)
+        hub.load_credentials(path)
+        hub.add_message_handler(DiscoveryHandler(db, ws).handle_message)
+        hub.add_message_handler(lambda _c, _u, msg: received.put(msg.retain))
+        hub.connect()
+        try:
+            assert received.get(timeout=5)  # retained delivery, failed Hub transaction
+            assert client.get("/api/nodes/discovered").json()["items"] == []
+            conn.execute("DROP TRIGGER fail_once")
+            announce()
+            assert not received.get(timeout=5)  # live refresh
+            item, = client.get("/api/nodes/discovered").json()["items"]
+            assert item["node_id"] == NODE
+            announce()
+            assert not received.get(timeout=5)
+            assert client.get("/api/nodes/discovered").json()["items"] == [item]
+            assert ws.events().count("node_discovered") == 1
+            assert "node_updated" not in ws.events()
+            assert conn.execute("SELECT COUNT(*) FROM node_lifecycle_history").fetchone()[0] == 1
+        finally:
+            hub.disconnect()
+            db.close()
+
+
+def test_reconnect_same_boot_updates_network_facts_without_restarting_setup(db):
+    handler = DiscoveryHandler(db)
+    info = dict(HARDWARE_INFO, discovery_id=BOOT_A, ip="192.0.2.1")
+    handler._process(DISCOVERY_TOPIC, json.dumps(info).encode())
+    original, = list_discovered(db)["items"]
+    db.get_connection().execute("UPDATE nodes SET provisioning_state='onboarding'")
+    info["ip"] = "192.0.2.2"
+    handler._process(DISCOVERY_TOPIC, json.dumps(info).encode())
+    current, = list_discovered(db)["items"]
+    assert current["registration_id"] == original["registration_id"]
+    assert current["provisioning_state"] == "onboarding"
+    assert current["ip"] == info["ip"]
+
+
+@pytest.mark.parametrize("remove", [False, True])
+def test_late_refresh_cannot_reinstall_or_undo_removal(db, monkeypatch, remove):
+    monkeypatch.setitem(HARDWARE_INFO, "discovery_id", BOOT_A)
+    original = _provisioned_node(db)
+    conn = db.get_connection()
+    if remove:
+        delete_node(NODE, SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace())), db)
+    assert list_discovered(db)["items"] == []
+    _reflash_announcement(db)  # retained replay after provision or removal
+    assert list_discovered(db)["items"] == []
+    assert conn.execute(
+        "SELECT registration_generation FROM nodes"
+    ).fetchone()[0] == original["registration_generation"]
+    assert conn.execute("SELECT COUNT(*) FROM node_commands").fetchone()[0] == 0
+    # First packet of a new boot was missed. Its refresh is genuine.
+    monkeypatch.setitem(HARDWARE_INFO, "discovery_id", BOOT_B)
+    _reflash_announcement(db)
+    _reflash_announcement(db)
+    item, = list_discovered(db)["items"]
+    assert item["name"] == (None if remove else "Basil")
+    # A QoS 1 duplicate from the old registration cannot replace this boot.
+    monkeypatch.setitem(HARDWARE_INFO, "discovery_id", BOOT_A)
+    _reflash_announcement(db)
+    assert list_discovered(db)["items"] == [item]
+    assert conn.execute("SELECT COUNT(*) FROM node_lifecycle_history").fetchone()[0] == 2
+    assert conn.execute("SELECT COUNT(*) FROM node_commands").fetchone()[0] == int(not remove)
+
+
+def test_reboot_while_waiting_for_setup_cannot_reopen_it_later(db, monkeypatch):
+    monkeypatch.setitem(HARDWARE_INFO, "discovery_id", BOOT_A)
+    _reflash_announcement(db)
+    initial, = list_discovered(db)["items"]
+    monkeypatch.setitem(HARDWARE_INFO, "discovery_id", BOOT_B)
+    _reflash_announcement(db)
+    current, = list_discovered(db)["items"]
+    assert current["registration_id"] == initial["registration_id"]
+    assert current["hardware_info"]["discovery_id"] == BOOT_B
+    _provisioned_node(db)
+    for boot in (BOOT_A, BOOT_B):
+        monkeypatch.setitem(HARDWARE_INFO, "discovery_id", boot)
+        _reflash_announcement(db)
+        assert list_discovered(db)["items"] == []
+    assert db.get_connection().execute(
+        "SELECT COUNT(*) FROM node_lifecycle_history"
+    ).fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("separate_registration", [False, True])
+@pytest.mark.parametrize("remove", [False, True])
+def test_intermediate_discovery_survives_restart_and_registration_changes(
+        db, monkeypatch, separate_registration, remove):
+    def announce(database, boot, ws=None):
+        monkeypatch.setitem(HARDWARE_INFO, "discovery_id", boot)
+        _reflash_announcement(database, ws)
+
+    def forget():
+        delete_node(NODE, SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace())), db)
+
+    announce(db, BOOT_A)
+    announce(db, BOOT_B)
+    if separate_registration:
+        forget()
+    boot_c = "c0de1234abcd4321"
+    announce(db, boot_c)
+    if remove:
+        forget()
+    else:
+        _provisioned_node(db)
+
+    conn = db.get_connection()
+    path = conn.execute("PRAGMA database_list").fetchone()["file"]
+    before = conn.execute("SELECT registration_generation FROM nodes").fetchone()[0]
+    assert list_discovered(db)["items"] == []
+    db.close()
+
+    restarted = SQLiteManager(path)
+    try:
+        conn = restarted.get_connection()
+        ws = RecordingWS()
+        for boot in (BOOT_B, BOOT_A, boot_c):
+            announce(restarted, boot, ws)
+        assert conn.execute("SELECT registration_generation FROM nodes").fetchone()[0] == before
+        assert list_discovered(restarted)["items"] == []
+        assert conn.execute("SELECT COUNT(*) FROM node_commands").fetchone()[0] == 0
+        assert not ws.calls
+
+        # A previously unseen boot still starts the legitimate next lifecycle.
+        announce(restarted, "0011223344556677")
+        item, = list_discovered(restarted)["items"]
+        assert item["name"] == (None if remove else "Basil")
+        assert conn.execute("SELECT COUNT(*) FROM node_commands").fetchone()[0] == int(not remove)
+    finally:
+        restarted.close()
+
+
+def test_discovery_upgrade_only_imports_valid_boot_ids(tmp_path, monkeypatch):
+    path = str(tmp_path / "before-discovery.db")
+    previous = [entry for entry in migrate._discover_migrations() if entry[0] <= 26]
+    with monkeypatch.context() as old:
+        old.setattr(migrate, "_discover_migrations", lambda: previous)
+        migrate.run_migrations(path)
+    db = SQLiteManager(path)
+    conn = db.get_connection()
+    for index, report in enumerate((
+        json.dumps({"discovery_id": BOOT_A}), None, "{", "{}",
+        '{"discovery_id":1234567890123456}', '{"discovery_id":"not-a-boot"}',
+    )):
+        conn.execute(
+            """INSERT INTO nodes (node_id, discovered_hardware_json,
+               discovered_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?)""",
+            (f"node{index}", report, NOW, NOW, NOW),
+        )
+    conn.execute("UPDATE nodes SET discovered_hardware_json=? WHERE node_id='node0'",
+                 (json.dumps({"discovery_id": BOOT_B}),))
+    migrate.run_migrations(path)
+    migrate.run_migrations(path)
+    assert [tuple(row) for row in conn.execute("SELECT * FROM node_discovery_boots")] == [
+        ("node0", BOOT_A)
+    ]
+    conn.execute("UPDATE nodes SET discovered_hardware_json = NULL")
+    assert {row[0] for row in conn.execute("SELECT discovery_id FROM node_discovery_boots")} == {
+        BOOT_A, BOOT_B
+    }
+    assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+    db.close()
+
+
+def test_discovery_history_tracks_only_committed_changes_per_node(db):
+    def announce(topic, boot):
+        DiscoveryHandler(db)._process(topic, json.dumps({"discovery_id": boot}).encode())
+
+    announce(DISCOVERY_TOPIC, BOOT_A)
+    conn = db.get_connection()
+    with pytest.raises(RuntimeError, match="cancel"):
+        with db.transaction():
+            announce(DISCOVERY_TOPIC, BOOT_B)
+            assert conn.execute("SELECT discovery_id FROM node_discovery_boots").fetchone()[0] == BOOT_A
+            raise RuntimeError("cancel")
+    assert not conn.execute("SELECT * FROM node_discovery_boots").fetchall()
+    announce(DISCOVERY_TOPIC, BOOT_B)
+    other_topic = DISCOVERY_TOPIC.replace(NODE, "abcd12")
+    announce(other_topic, BOOT_B)
+    announce(other_topic, BOOT_A)
+    announce(DISCOVERY_TOPIC, BOOT_A)
+    assert {item["node_id"]: item["hardware_info"]["discovery_id"]
+            for item in list_discovered(db)["items"]} == {NODE: BOOT_B, "abcd12": BOOT_A}
+
+
+@pytest.mark.parametrize("invalid", [None, "", "abc", 123])
+def test_malformed_discovery_id_is_not_evidence_for_a_reinstall(db, invalid):
+    original = _provisioned_node(db)
+    DiscoveryHandler(db)._process(
+        DISCOVERY_TOPIC, json.dumps(dict(HARDWARE_INFO, discovery_id=invalid)).encode()
+    )
+    assert list_discovered(db)["items"] == []
+    assert db.get_connection().execute(
+        "SELECT registration_generation FROM nodes"
+    ).fetchone()[0] == original["registration_generation"]
 
 
 def test_an_empty_retained_payload_is_ignored(db):

@@ -1305,3 +1305,22 @@ the same transaction. Read models never mutate this state.
 Keep a consistent pre-upgrade database backup and matching Hub and frontend
 builds. Test restoration on a copy. Restoring a backup loses later changes.
 The older software does not maintain this evidence.
+
+## Discovery boot history
+
+[Migration 027](../hub/nodegarden/init/migrations/027_discovery_boots.sql)
+keeps the current discovery report in `nodes.discovered_hardware_json`.
+When a new report replaces it, a trigger records the previous valid
+`discovery_id` in `node_discovery_boots` in the same transaction. The Hub
+checks the current ID first so that a reconnect can update an IP during
+setup. It checks the indexed history only for a different boot.
+
+Each distinct ID costs at most one row per node. Repeated announcements
+do not grow the table. Removing a registration keeps these rows so late
+messages cannot reopen it. Deleting the underlying node row cascades to
+its IDs. No extra hardware payload or network address is stored.
+
+The upgrade imports valid boot IDs from existing registration snapshots.
+It cannot recover IDs that earlier versions already discarded. Restoring
+a backup also loses knowledge of later boots. Upgrade the Hub before
+installing firmware that refreshes discovery.

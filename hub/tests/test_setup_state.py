@@ -76,7 +76,8 @@ def test_migrations_have_unique_contiguous_versions():
     assert migrations[22][1].name == "023_onboarding_requests.sql"
     assert migrations[23][1].name == "024_journal_history.sql"
     assert migrations[24][1].name == "025_notification_delivery.sql"
-    assert migrations[-1][1].name == "026_threshold_evidence.sql"
+    assert migrations[25][1].name == "026_threshold_evidence.sql"
+    assert migrations[-1][1].name == "027_discovery_boots.sql"
 
 
 def test_setup_state_initial_shape_and_nullability(tmp_path):
