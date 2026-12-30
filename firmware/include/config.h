@@ -10,7 +10,7 @@
 #ifdef FW_VERSION
 #error "FW_VERSION is reserved: include/config.h is its only definition"
 #endif
-#define FW_VERSION "0.2.2"
+#define FW_VERSION "0.2.3"
 
 // Injected at build time by scripts/build_meta.py (git short hash). Reserved
 // as well: any other definition is refused before compiling, and the value

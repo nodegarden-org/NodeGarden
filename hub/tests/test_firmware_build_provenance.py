@@ -60,7 +60,7 @@ HISTORICAL_SEED_SHA256 = \
 CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
 
 SLOT_SIZE = 0x140000
-SEED_SIZE = 1_192_784
+SEED_SIZE = 1_195_664
 FLASH = 4 * 1024 * 1024
 
 
@@ -631,16 +631,16 @@ def test_the_tracked_seed_passes_with_its_measured_margin(gate, fw):
     result = gate["check"](payload, PARTITION_TABLE.read_bytes(), FLASH)
     assert result["size"] == SEED_SIZE
     assert result["slot_size"] == SLOT_SIZE
-    assert result["free"] == SLOT_SIZE - SEED_SIZE == 117_936
+    assert result["free"] == SLOT_SIZE - SEED_SIZE == 115_056
     assert [size for _label, _offset, size in result["slots"]] == [SLOT_SIZE, SLOT_SIZE]
     image = result["image"]
     assert image["digest_ok"] is True and image["image_length"] == SEED_SIZE
     assert image["app_desc"]["idf_ver"] == "v4.4.7-dirty"
     assert [hex(s["load_addr"]) for s in image["segment_table"]] == [
-        "0x3f400020", "0x3ffbdb60", "0x40080000", "0x400d0020", "0x40086394",
+        "0x3f400020", "0x3ffbdb60", "0x40080000", "0x400d0020", "0x40086284",
         "0x50000200"]
     labels = (manifest["version"], manifest["build_hash"])
-    assert fw.embedded_identity(payload) == labels == ("0.2.2", "036539f")
+    assert fw.embedded_identity(payload) == labels == ("0.2.3", "61c2428")
     assert fw.embedded_identity_v2(payload) == {
         "version": labels[0], "build_hash": labels[1], "target": "esp32",
         "session": (1,), "ota": (1,), "jr": (1,), "jw": (1,), "dv": 1,
@@ -1321,7 +1321,7 @@ def test_the_exporter_refuses_bytes_without_the_claimed_identity(project_with_co
                         env=_StubEnv(project_with_config, NG_FW_BUILD_HASH="e566e25"))
     with pytest.raises(SystemExit, match="REFUSING TO EXPORT: image has 0 build"):
         module["_require_valid_identified_image"](env, legacy_image)
-    with pytest.raises(SystemExit, match="REFUSING TO EXPORT: image embeds.*'036539f'.*'e566e25'"):
+    with pytest.raises(SystemExit, match="REFUSING TO EXPORT: image embeds.*'61c2428'.*'e566e25'"):
         module["_require_valid_identified_image"](env, SEED_BINARY.read_bytes())
     source = (SCRIPTS / "export_release.py").read_text(encoding="utf-8")
     body = source[source.index("def export_release_application("):]
