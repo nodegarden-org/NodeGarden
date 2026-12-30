@@ -93,6 +93,12 @@ At **Ready to grow**, check the name, garden, system and **Reading frequency**
 or **Capture frequency**. Review the channels or camera settings, then
 choose **Set up my node** once.
 
+If you see **Setup expired before delivery**, check power and connectivity.
+Choose **Set up again**, review the board and settings, then choose
+**Set up my node**. You can keep the same reading or capture frequency.
+If the Hub is unsure whether the node received the settings, reconnect
+the node and check its status in **Hardware** before continuing.
+
 **Setup complete** confirms the settings were applied. Check what arrives next.
 
 - **Sensor** — choose **Go to my garden**. Find the expected channel,

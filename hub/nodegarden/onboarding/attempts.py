@@ -31,6 +31,7 @@ from .config_validator import serialize_canonical
 class OnboardingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
+    retry_of_command_id: str | None = Field(default=None, min_length=1, max_length=96)
     power_marker: StrictInt | None = Field(default=None, gt=0, le=253402300799999)
     request_id: str = Field(pattern=r"^[A-Za-z0-9_-]{16,96}$")
     registration_id: str
@@ -52,7 +53,11 @@ def _digest(value):
 def _request_digest(node_id, body):
     # Includes the full planner request (intervals too), camera, reviewed
     # identity, base versions and intended metadata. A plan hash alone does not.
-    return _digest([node_id, body.model_dump(mode="json")])
+    content = body.model_dump(mode="json")
+    if body.onboarding.retry_of_command_id is None:
+        # Preserve the digest of requests made before explicit retry existed.
+        del content["onboarding"]["retry_of_command_id"]
+    return _digest([node_id, content])
 
 
 def _target_digest(conn, node, detail):
@@ -65,6 +70,31 @@ def _target_digest(conn, node, detail):
         node["name"], node["garden_id"], node["system_id"],
         detail["desired_config"], plan_fingerprint(plan) if plan else None,
     ])
+
+
+# Only commands created with pre-publish attempt accounting can prove that
+# zero attempts means no publish. A later no-op binding cannot upgrade one.
+_DISPATCH_GUARDED = "v2:"
+
+
+def _retryable_expiry(conn, node, detail):
+    cmd = detail["command"]
+    if (not cmd or cmd["delivery_status"] != "expired"
+            or cmd["failure_reason"] != "command_expired"
+            or not cmd["terminal_at"] or not cmd["expires_at"]
+            or cmd["terminal_at"] < cmd["expires_at"]
+            or cmd["delivery_attempts"] or cmd["last_sent_at"]
+            or cmd["acked_at"] or cmd["ack_status"] or cmd["ack_reason"]
+            or cmd["origin"] != "user" or not cmd["expects_ack"] or cmd["restart_expected"]
+            or node["provisioning_state"] != "onboarding" or detail["origin"] != "onboarding"
+            or detail["sync_status"] != "pending_delivery" or not detail["desired_config"]
+            or detail["applied_version"] is not None or detail["confirmation_source"]
+            or detail["desired_version"] in (detail["sent_version"], detail["rejected_version"])):
+        return False
+    return conn.execute(
+        "SELECT 1 FROM onboarding_requests WHERE command_id=? AND target_digest=? LIMIT 1",
+        (cmd["command_id"], _DISPATCH_GUARDED + _target_digest(conn, node, detail)),
+    ).fetchone() is not None
 
 
 def _confirmed(node, detail):
@@ -107,7 +137,7 @@ def setup_detail(conn, node_id, request_id=None):
             "SELECT * FROM onboarding_requests WHERE command_id=? ORDER BY rowid DESC LIMIT 1",
             (command_id,),
         ).fetchone()
-    matches = not row or row["target_digest"] == _target_digest(conn, node, detail)
+    matches = not row or row["target_digest"].removeprefix(_DISPATCH_GUARDED) == _target_digest(conn, node, detail)
     if request_id is not None and not matches:
         _conflict("config_changed", "The board, placement or configuration changed after setup.")
     return {
@@ -116,6 +146,7 @@ def setup_detail(conn, node_id, request_id=None):
         "name": node["name"] or f"NodeGarden-{node_id}",
         "garden_id": node["garden_id"], "system_id": node["system_id"],
         "confirmed": matches and _confirmed(node, detail),
+        "can_retry_setup": matches and _retryable_expiry(conn, node, detail),
     }
 
 
@@ -131,16 +162,18 @@ def replay(conn, node_id, body):
     return setup_detail(conn, node_id, request_id)
 
 
-def bind_attempt(conn, node_id, body):
+def bind_attempt(conn, node_id, body, *, created_id):
     detail = configuration_detail(conn, node_id)
-    if not detail["command"] or not detail["desired_config"]:
+    if (not detail["command"] or not detail["desired_config"]
+            or (created_id and detail["command"]["command_id"] != created_id)):
         _conflict("config_changed", "The current configuration cannot be verified.")
     node = active_registration(conn, node_id)
     conn.execute(
         """INSERT INTO onboarding_requests
            (request_id, request_digest, target_digest, command_id) VALUES (?,?,?,?)""",
         (body.onboarding.request_id, _request_digest(node_id, body),
-         _target_digest(conn, node, detail), detail["command"]["command_id"]),
+         (_DISPATCH_GUARDED if created_id else "") + _target_digest(conn, node, detail),
+         detail["command"]["command_id"]),
     )
     return setup_detail(conn, node_id, body.onboarding.request_id)
 
@@ -240,6 +273,17 @@ def check_setup(conn, node, body, request, normalized, plan):
         previous = load_plan(conn, node_id, setup.desired_version)
         if (plan_fingerprint(previous) if previous else None) != body.expected_plan_fingerprint:
             _conflict("hardware_changed", "The stored wiring differs from this review.")
+    retry_of = setup.retry_of_command_id
+    if retry_of is not None or command.get("delivery_status") == "expired":
+        # A new request key alone is a read-back for identical settings.
+        # Neither a stale command ID nor changed settings may bypass an
+        # uncertain previous dispatch.
+        if retry_of is not None and retry_of != command.get("command_id"):
+            _conflict("config_changed", "The setup changed. Check the latest attempt.")
+        if unchanged and updates and not retry_of:
+            _conflict("config_changed", "Review the expired setup before changing its name or placement.")
+        if (retry_of or not unchanged) and not _retryable_expiry(conn, node, detail):
+            _conflict("config_unconfirmed", "Check the earlier setup before trying again.")
     if node["provisioning_state"] not in UNPROVISIONED_STATES:
         if updates or not unchanged or not _confirmed(node, detail):
             _conflict("config_changed", "The node is already set up. Open its configuration.")
@@ -248,4 +292,4 @@ def check_setup(conn, node, body, request, normalized, plan):
                     and command["ack_reason"] != "nvs_write_uncertain")
         if not rejected and command["delivery_status"] != "expired":
             _conflict("config_unconfirmed", "Check the outcome of the earlier setup first.")
-    return updates, unchanged
+    return updates, unchanged, command if unchanged and retry_of else None

@@ -35,13 +35,29 @@ check({command:{...command,delivery_status:"superseded",failure_reason:"newer_re
 for (const delivery_status of ["expired","failed","superseded"]) {
   const historical = {...command,delivery_status,failure_reason:"confirmed_by_node",last_sent_at:"2026-01-01",ack_status:null};
   check({command:historical,confirmation_source:"traffic_observed"},"succeeded");
-  check({command:{...historical,last_sent_at:null},confirmation_source:"traffic_observed"},delivery_status==="failed"?"rejected":delivery_status==="expired"?"expired":"unknown");
+  check({command:{...historical,last_sent_at:null},confirmation_source:"traffic_observed"},delivery_status==="failed"?"rejected":"unknown");
   assert.equal(historical.ack_status,null);
 }
 for (const [status,kind] of [["failed","rejected"],["pending","retrying"],["sent","waiting"]])
   check({command:{...command,delivery_status:status,delivery_attempts:1,ack_status:null},confirmed:false},kind);
 check({command:{...command,delivery_status:"failed",failure_reason:"nvs_write_uncertain"},confirmed:false},"unknown");
 assert.doesNotMatch(stageText({kind:"rejected",reason:"sensor_error"},true).guidance,/sensor/i);
+
+// Only a checked, unsent expiry may offer the deliberate retry action.
+const {resumeSetup} = await load("resumeSetup");
+const onboarding = {...node,provisioning_state:"onboarding",config:{desired_version:7,applied_version:null}};
+const expired = {...command,delivery_status:"expired",delivery_attempts:0,last_sent_at:null,ack_status:null};
+const retryable = {...read,command:expired,confirmed:false,can_retry_setup:true,provisioning_state:"onboarding",
+  applied_version:null,applied_config:null,confirmation_source:null,sync_status:"pending_delivery"};
+assert.deepEqual(resumeSetup("abc",retryable,expired),{commandId:"cmd",configVersion:7});
+check(retryable,"expired",onboarding);
+assert.match(stageText(setupPhase(onboarding,attempt,retryable),false).lead,/never sent/);
+for (const over of [{can_retry_setup:false},{can_retry_setup:undefined},
+  {command:{...expired,delivery_attempts:1}},{command:{...expired,last_sent_at:"2026-01-01"}}])
+  check({...retryable,...over},"unknown",onboarding);
+check(retryable,"unknown",{...onboarding,config:{desired_version:8}});
+check({...retryable,command:{...expired,command_id:"replacement"}},"superseded",onboarding);
+check({...retryable,command:{...expired,delivery_status:"pending"},can_retry_setup:false},"sending",onboarding);
 
 const inventory = {node_id:"abc",registration_id:"new",applied_revision_status:"known",applied_version:7,
   coverage:{status:"known",applied_config_loaded:true},items:[]};
@@ -86,29 +102,31 @@ for (const [patch,imageCode,expected] of [[{before_last_reinstall:true},200,"unk
 
 // No PATCH and at most one write, even for two submissions from one render.
 // A dropped response leaves a read key, including after a completed command.
-for (const mode of ["invalid","offline","changed","conflict","pending","success","dropped"]) {
+for (const mode of ["invalid","offline","changed","conflict","pending","success","dropped","retry","retry-dropped"]) {
   const calls=[];
-  const n={...node,node_id:mode};
-  const input={node:n,payload:{camera:{snapshot_interval:900}},placement:{name:"Mint",garden_id:"garden",system_id:null,power_marker:null},
+  const retry = mode.startsWith("retry");
+  const n={...(retry?onboarding:node),node_id:mode};
+  const input={node:n,retryOf:retry ? "expired-id" : undefined,payload:{camera:{snapshot_interval:900}},placement:{name:"Mint",garden_id:"garden",system_id:null,power_marker:null},
     current:()=>mode!=="changed" || !calls.some(c=>c.endsWith("validate"))};
   globalThis.fetch=async (url,init)=>{
     const step=url.pathname.split("/").at(-1);
     calls.push(init.method+" "+step);
     if(step===mode)return Response.json(n);
     const body=JSON.parse(init.body);
+    assert.equal(body.onboarding.retry_of_command_id,retry ? "expired-id" : undefined);
     if(step==="validate"){
       if(mode==="offline")throw new Error("offline");
       return Response.json({valid:mode!=="invalid",normalized:body});
     }
-    if(mode==="dropped")throw new Error("lost");
+    if(mode.endsWith("dropped"))throw new Error("lost");
     if(mode==="conflict"||mode==="pending")return Response.json({detail:{error:mode==="pending"?"config_pending":"hardware_changed"}},{status:409});
     return Response.json({request_id:body.onboarding.request_id,registration_id:"new",desired_version:7,command});
   };
-  if(["success","dropped"].includes(mode)){
+  if(retry || ["success","dropped"].includes(mode)){
     const [a,b]=await Promise.all([submitSetup(input),submitSetup(input)]);
     assert.ok(a.requestId && a.requestId===b.requestId);
     assert.equal((await submitSetup(input)).requestId,a.requestId);
-    assert.equal(a.commandId,mode==="success"?"cmd":"");
+    assert.equal(a.commandId,mode.endsWith("dropped")?"":"cmd");
   }else{
     await assert.rejects(submitSetup(input),e=>mode==="pending"?e.code==="config_pending":mode==="conflict"?e.code==="hardware_changed":true);
   }
