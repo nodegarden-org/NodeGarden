@@ -22,8 +22,8 @@ mostly to keep it that way.
 
 ## VERSION
 
-Read [`VERSION`](../../VERSION) at the approved commit. The current
-`0.1.0-alpha.2` also identifies historical registry objects and a draft (private record).
+Read [`VERSION`](../../VERSION) at the approved Core commit. The version
+`0.1.0-alpha.2` remains reserved for the existing registry objects and private draft.
 A matching version string alone cannot identify the source commit or prove
 that a particular Hub/frontend pair is available to testers.
 
