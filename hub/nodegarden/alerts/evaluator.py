@@ -22,7 +22,11 @@ from datetime import datetime, timezone
 
 from ..db.sqlite import SQLiteManager
 from ..liveness.inventory import load_applied_measurement_expectations
-from ..ws.events import emit_alert_resolved, emit_alert_retriggered, emit_alert_triggered
+from ..ws.events import (
+    emit_alert_resolved, emit_alert_retriggered, emit_alert_triggered,
+    emit_threshold_evidence_changed,
+)
+from .evidence import confirmed_normal, superseded, suppressed
 from .lifecycle import (
     PHYSICAL_RECOVERY,
     TOPOLOGY_CHANGED,
@@ -193,7 +197,7 @@ class AlertEvaluator:
         try:
             self._evaluate(
                 node_id, measurement_id, value, ts_iso, generation_id, receipt_time,
-                unit if isinstance(unit, str) and not receipt_time else None,
+                unit if isinstance(unit, str) else None,
             )
         except Exception:
             log.exception(
@@ -321,6 +325,7 @@ class AlertEvaluator:
     ) -> dict | None:
         """Evaluate one rule. Either create/update an event or resolve."""
         rule_id = rule["alert_rule_id"]
+        key = (node_id, generation_id, measurement_id, rule_id)
         is_breach = evaluate_threshold(value, rule)
 
         # Find existing open event for this (rule, node, measurement)
@@ -335,8 +340,11 @@ class AlertEvaluator:
         ).fetchone()
 
         if is_breach:
+            # A buffered payload still tells us its unit, but cannot bind
+            # historical episode evidence to the current configuration.
+            snapshot_unit = None if receipt_time else unit
             if open_event:
-                return _retrigger(conn, open_event, value, ts_iso, unit)
+                return _retrigger(conn, open_event, value, ts_iso, snapshot_unit)
             else:
                 # Cooldown check: most recent event for this combo
                 latest = conn.execute(
@@ -344,18 +352,21 @@ class AlertEvaluator:
                     SELECT last_triggered_at, resolved_at, closure_reason FROM alert_events
                     WHERE alert_rule_id = ? AND node_id = ?
                         AND measurement_id = ?
-                        AND COALESCE(generation_id, '') = COALESCE(?, '')
+                        AND generation_id IS ?
                     ORDER BY last_triggered_at DESC LIMIT 1
                     """,
                     (rule_id, node_id, measurement_id, generation_id),
                 ).fetchone()
 
-                # A replay from before confirmed recovery cannot reopen it.
-                if (latest and latest["closure_reason"] == PHYSICAL_RECOVERY
-                        and datetime.fromisoformat(ts_iso) <= datetime.fromisoformat(
-                            latest["resolved_at"]
-                        )):
-                    return None
+                # A tie cannot reopen an episode. Inside cooldown it is
+                # still conflicting evidence, just like a tie after a marker.
+                tied_recovery = False
+                if latest and latest["closure_reason"] == PHYSICAL_RECOVERY:
+                    observed = datetime.fromisoformat(ts_iso)
+                    recovery = datetime.fromisoformat(latest["resolved_at"])
+                    if observed < recovery:
+                        return None
+                    tied_recovery = observed == recovery
                 cooldown = rule["cooldown_seconds"]
                 if latest and cooldown:
                     try:
@@ -366,10 +377,14 @@ class AlertEvaluator:
                             ts_iso.replace("Z", "+00:00")
                         )
                         elapsed = (now_dt - last_dt).total_seconds()
-                        if elapsed < cooldown:
-                            return  # Cooldown active — skip
                     except (ValueError, TypeError):
                         pass
+                    else:
+                        if elapsed < cooldown:
+                            return suppressed(conn, key, ts_iso, value, receipt_time, unit)
+
+                if tied_recovery or (latest and superseded(conn, key, ts_iso, unit)):
+                    return None
 
                 # Create new event
                 event_id = f"ae_{secrets.token_hex(8)}"
@@ -420,7 +435,7 @@ class AlertEvaluator:
                     ).fetchone()
                     if winner is None:
                         raise
-                    return _retrigger(conn, winner, value, ts_iso, unit)
+                    return _retrigger(conn, winner, value, ts_iso, snapshot_unit)
 
                 log.info(
                     "Alert triggered: %s on %s/%s (value=%s, severity=%s)",
@@ -447,8 +462,10 @@ class AlertEvaluator:
         else:
             # Receipt bounds a breach from above. It cannot prove that a
             # buffered normal sample was taken after that breach.
-            if receipt_time or not open_event:
+            if receipt_time:
                 return None
+            if not open_event:
+                return confirmed_normal(conn, key, ts_iso, rule["cooldown_seconds"], unit)
             if datetime.fromisoformat(ts_iso) > datetime.fromisoformat(
                 open_event["last_triggered_at"]
             ):
@@ -473,6 +490,10 @@ class AlertEvaluator:
             return
         kind = outcome["kind"]
         payload = outcome["payload"]
+        if kind == "threshold_evidence_changed":
+            if self._ws:
+                emit_threshold_evidence_changed(self._ws, payload)
+            return
         if kind == "retriggered":
             if self._ws:
                 emit_alert_retriggered(self._ws, payload)

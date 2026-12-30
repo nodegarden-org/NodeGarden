@@ -92,7 +92,9 @@ Fields (not indexed):
   absolute sample timestamp when supplied. For a relative or missing
   timestamp it records the receipt time of each message. Buffered
   samples can appear close together or later than a newer reading.
-  See the critical alert restriction (private record).
+  The Hub keeps [cooldown evidence](sqlite_files.md#cooldown-evidence)
+  independently. This leaves stored timestamps and history unchanged.
+  See the [critical alert restriction](frontend/LIVING_ASSESSMENT.md).
 
 **Tag cardinality estimate:** `node_id` (5–20 typical) × `measurement_id`
 (3–6 per node) × `unit` (1:1 with measurement_id) × `power_policy`

@@ -19,6 +19,7 @@ Error isolation (from HUB_FAILURE_HANDLING.md):
 
 import json
 import logging
+import math
 import time
 from datetime import datetime, timezone
 from enum import Enum
@@ -295,7 +296,8 @@ class IngestionProcessor:
             # evidence only. Feeding that to a threshold rule would compare an
             # ADC count against a pH/EC/% threshold and fire a false alert, so
             # uninterpreted readings never reach the evaluator.
-            if self._alerts and semantic is not None:
+            if (self._alerts and semantic is not None and math.isfinite(semantic)
+                    and not payload.get("uncalibrated") and not payload.get("unscaled")):
                 try:
                     self._alerts.evaluate_measurement(
                         node_id, measurement_id, semantic, ts_iso,

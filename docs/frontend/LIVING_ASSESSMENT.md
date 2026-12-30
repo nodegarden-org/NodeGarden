@@ -53,6 +53,29 @@ The four labels describe need for action. They make no agronomic claim.
 | 27 | Disabled rule | no limit from that rule, monitoring can still be overdue |
 | 28 | Current violation during cooldown | report the violation independently of delivery or episode creation |
 
+### Case 28 · cooldown and delayed samples
+
+The recorded failure above remains the baseline. Keep the critical-rule
+restriction until this change is qualified. A confirmed measurement and
+the receipt of a buffered point can have different orders. During cooldown,
+the Hub retains a breach independently of the latest stored point. A
+strictly later interpreted normal reading with a confirmed sample time and
+compatible unit can clear it. During cooldown a breach at the instant of
+recovery remains unresolved without reopening the episode. A later receipt,
+a tie, a reconnect and the end of cooldown cannot clear it. A newer breach
+after cooldown can open an episode.
+
+When a longer cooldown covers delayed samples beyond a saved normal
+timestamp, a demonstrably newer comparable normal point in the time series
+takes precedence on that read. Read requests never rewrite evidence.
+
+A fresh actionable breach uses its current rule severity and its own
+liveness window. After expiry, an unresolved conflict prevents green and
+carries a data gap. An open episode still has its usual priority. The
+inventory exposes the conflicting value and its time source separately
+from `latest`. A receipt alone never becomes a confirmed measurement time.
+There is no reconstruction of points lost before migration 026.
+
 ### Order and boundaries
 
 1. Only provisioned, present registrations participate. Applied outputs define
@@ -186,7 +209,9 @@ Independent HTTP requests and the two data stores are not an atomic
 snapshot. A missing network signal can only be reflected once detected.
 No cold-start reconstruction of unobserved historical facts is promised.
 
-Rollback restores the matching PR 68 Hub and frontend together. There
-is no schema migration, new setting, daemon, device change or historical
-rewrite. Retain stored episodes and browser preferences. Rollback also
-restores the earlier eligibility and replay behaviour.
+The original O01 rollout had no schema migration. The cooldown candidate
+requires [migration 026](../sqlite_files.md#cooldown-evidence) and matching
+Hub and frontend builds. Run `tests/test_cooldown_evidence.py` and
+`tests/test_threshold_evidence_lifecycle.py` alongside the original suite.
+Test rollback with an isolated pre-upgrade backup. The earlier code can
+reproduce the false all-clear.

@@ -189,7 +189,61 @@ def _episode_fact(episodes, rules, display_name=None):
     )
 
 
-def assess_node(node, items, known, episodes, limits):
+def _suppressed_fact(item, rules, open_ids, evidence):
+    """A later receipt is neither recovery nor a new freshness anchor."""
+    if not evidence:
+        return None, None
+    latest = item.get("latest") or {}
+    value = latest.get("value")
+    confirmed = (item["state"] == "ok" and item.get("semantically_assessable")
+                 and not latest.get("unconfirmed_time") and latest.get("time")
+                 and not latest.get("uncalibrated") and not latest.get("unscaled")
+                 and isinstance(value, (int, float)) and math.isfinite(value))
+    latest_at = datetime.fromisoformat(latest["time"]) if confirmed else None
+    candidates = []
+    for rule in rules:
+        rid = rule["alert_rule_id"]
+        row = evidence.get(rid)
+        if (not row or rid in open_ids or rule["severity"] == "info"
+                or row["measurement_id"] != item["measurement_id"]
+                or not evaluate_threshold(row["breach_value"], rule)):
+            continue
+        observed = datetime.fromisoformat(row["observed_at"])
+        # A lengthened cooldown can cover samples beyond the saved ordering
+        # boundary. A newer confirmed normal in LAST wins on this read.
+        if (latest_at and observed < latest_at <= item["evaluated_at"]
+                and row["unit"] == latest.get("unit") and not evaluate_threshold(value, rule)):
+            continue
+        threshold = item.get("threshold_seconds")
+        current = bool(item.get("semantically_assessable") and threshold is not None
+                       and 0 <= (item["evaluated_at"] - observed).total_seconds() <= threshold)
+        candidates.append((current, rule["severity"] == "critical", observed, rid, row, rule))
+    if not candidates:
+        return None, None
+
+    current, critical, observed, _, row, rule = max(candidates)
+    gap = any(not candidate[0] for candidate in candidates)
+    if (not gap and not row["receipt_time"] and latest_at == observed
+            and value == row["breach_value"]):
+        # LAST already proves the same breach and _reading evaluates it.
+        return None, None
+
+    mid = item["measurement_id"]
+    name = item.get("display_name") or mid
+    unresolved = f"{name} · Recovery unconfirmed."
+    message = f"{name} · Limit breached · {rule['name']}" if current else unresolved
+    fact = LivingAssessment(
+        status=("red" if critical else "amber") if current else "neutral",
+        reason="threshold" if current else "unknown", message=message,
+        node_id=item["node_id"], measurement_id=mid, data_gap=unresolved if gap else None,
+    )
+    return fact, {
+        "value": row["breach_value"], "unit": row["unit"], "timestamp": observed,
+        "receipt_time": bool(row["receipt_time"]), "current": current,
+    }
+
+
+def assess_node(node, items, known, episodes, limits, evidence):
     """Return one node verdict and its per-output evidence from the same read."""
     node_id = node["node_id"]
     by_measurement = defaultdict(list)
@@ -200,6 +254,7 @@ def assess_node(node, items, known, episodes, limits):
         events.sort(key=lambda e: _SEVERITY_ORDER.index(e["severity"]))
 
     readings = {}
+    conflicts = {}
     facts = []
     if not known:
         message = "Expected readings unknown."
@@ -219,9 +274,18 @@ def assess_node(node, items, known, episodes, limits):
             if state != item["state"]:
                 item = dict(item, state=state)
             rules = [r for r in limits.get(mid, ()) if scope_matches(r, node_id, node)]
-            reading = _reading(item, rules, {e["alert_rule_id"] for e in events})
+            open_ids = {e["alert_rule_id"] for e in events}
+            reading = _reading(item, rules, open_ids)
             alarm = _episode_fact(events, rules, item.get("display_name"))
-            readings[mid] = aggregate([reading, alarm]) if alarm else reading
+            breach, conflict = _suppressed_fact(item, rules, open_ids, evidence)
+            sources = [f for f in (alarm, breach, reading) if f is not None]
+            # A weaker or older fact must not replace a leading open trigger.
+            # Keep stale evidence when it prevents an unsupported all-clear.
+            if conflict and (max(sources, key=_priority) is breach or (
+                not alarm and reading.reason != "threshold"
+            )):
+                conflicts[mid] = conflict
+            readings[mid] = aggregate(sources)
             facts.append(readings[mid])
 
         contact = node["connectivity_status"] or "unknown"
@@ -241,4 +305,4 @@ def assess_node(node, items, known, episodes, limits):
             status="green", reason="within_limits",
             message="Assessed readings are within limits.",
         )
-    return living, readings, by_measurement
+    return living, readings, by_measurement, conflicts

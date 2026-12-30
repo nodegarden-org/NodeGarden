@@ -181,7 +181,16 @@ class CalibrationWorkflow(FrozenModel):
     candidate_calibration_id: str | None
 
 
+class ThresholdEvidence(FrozenModel):
+    value: float
+    unit: str | None
+    timestamp: datetime
+    receipt_time: bool
+    current: bool
+
+
 class MeasurementInventoryItem(FrozenModel):
+    threshold_evidence: ThresholdEvidence | None = None
     living: LivingAssessment
     open_episodes: list[dict]
     device_id: str
