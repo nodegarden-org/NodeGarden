@@ -92,9 +92,9 @@ export function NodeHeaderActions({ node, gardens, actions, onRename, onFindAcce
       </div>
 
       {toast && <div className="nha-toast" role="status"><Check size={15} aria-hidden="true" /> {toast}</div>}
-      {error && <div className="nha-error" role="alert">{error}</div>}
+      {error && dialog !== "move" && <div className="nha-error" role="alert">{error}</div>}
 
-      {dialog === "move" && <MoveDialog node={node} gardens={gardens} saving={patchNode.isPending} returnFocusRef={triggerRef} onClose={() => setDialog(null)} onMove={(gardenId, systemId, original) => {
+      {dialog === "move" && <MoveDialog node={node} gardens={gardens} saving={patchNode.isPending} error={error} returnFocusRef={triggerRef} onClose={() => { setDialog(null); setError(null); }} onMove={(gardenId, systemId, original) => {
         const garden = gardens.find((item) => item.garden_id === gardenId);
         if (!garden) return;
         const system = garden.systems.find((item) => item.system_id === systemId);
@@ -136,10 +136,11 @@ function AvailabilityMenuItem({ icon, label, action, onActivate, danger = false,
   );
 }
 
-function MoveDialog({ node, gardens, saving, onClose, onMove, returnFocusRef }: {
+function MoveDialog({ node, gardens, saving, error, onClose, onMove, returnFocusRef }: {
   node: NodeSnapshot;
   gardens: GardenListItem[];
   saving: boolean;
+  error: string | null;
   onClose: () => void;
   onMove: (gardenId: string, systemId: string | null, original: NodeSnapshot) => void;
   returnFocusRef: RefObject<HTMLElement | null>;
@@ -168,6 +169,7 @@ function MoveDialog({ node, gardens, saving, onClose, onMove, returnFocusRef }: 
           <div className="nha-field"><span>System <em>optional</em></span>{targetGarden.systems.length > 0 ? <select value={systemId ?? ""} onChange={(event) => setSystemId(event.target.value || null)} aria-label="System"><option value="">Garden-wide — no system</option>{targetGarden.systems.map((system) => <option key={system.system_id} value={system.system_id}>{gardenLabel({id:system.system_id,name:system.name},targetGarden.systems.map(s=>({id:s.system_id,name:s.name})))}</option>)}</select> : <div className="nha-info"><Info size={15} /> {targetGarden.name} has no systems. The node will be garden-wide.</div>}</div>
           {gardenChanged && <div className="nha-consequence"><ArrowRightLeft size={16} /><span>Leaving {currentGarden?.name ?? node.garden_name} {currentSystem || node.system_name ? <>drops its <strong>{currentSystem?.name ?? node.system_name}</strong> assignment. </> : null}It will {targetSystem ? <>join <strong>{targetSystem.name}</strong></> : "be garden-wide"} in {targetGarden.name}.</span></div>}
           <div className="nha-note"><MapPin size={15} /> This is an immediate hub-side change. The node keeps running and its history moves with it.</div>
+          {error && <div className="nha-error" role="alert">{error}</div>}
         </div>
         <footer className="nha-dialog-foot"><button className="ng-btn ng-btn--ghost" type="button" onClick={onClose}>Cancel</button><button className="ng-btn ng-btn--primary" type="button" disabled={unchanged || saving || (!!systemId && !targetSystem)} onClick={() => onMove(gardenId, systemId, original)}>{saving ? "Moving…" : unchanged ? "No change" : gardenChanged ? `Move to ${targetGarden.name}` : "Update system"}</button></footer>
       </div>

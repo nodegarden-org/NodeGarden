@@ -43,10 +43,14 @@ const setupNames = {
 };
 const names = {measure:"Measurements",wiring:"Wiring",review:"Review",apply:"Apply"};
 const order = ["measure","wiring","review","apply"] as const;
-export function Steps({current}:{current:Step | SetupStep | "discover"}) {
+export function Steps({current, cameraPath}: {
+  current: Step | SetupStep | "discover";
+  /** Identify can show the board's path before the user confirms it. */
+  cameraPath?: boolean;
+}) {
   const setup = useContext(SetupStepsContext);
   const go = useSteps();
-  const path = setup?.camera
+  const path = (cameraPath ?? setup?.camera)
     ? ["discover", "identify", "camera", "review"] as const
     : ["discover", "identify", "measure", "wiring", "review"] as const;
   // Keep the Workshop's progress layout. Completed setup steps use router
@@ -56,8 +60,14 @@ export function Steps({current}:{current:Step | SetupStep | "discover"}) {
     : order.map(id => ({id, label:names[id], href:undefined, action:go && (() => go(id))}));
   const at = steps.findIndex(step => step.id === current);
   if (at < 0) return null;
+  const previous = steps[at - 1];
   return <nav className="ngds-steps" aria-label="Setup steps">
-    <p className="ngds-steps__compact ngds-helper">Step {at+1} of {steps.length} · <strong>{steps[at].label}</strong></p>
+    <p className="ngds-steps__compact ngds-helper">
+      <span>Step {at+1} of {steps.length} · <strong>{steps[at].label}</strong></span>
+      {previous?.href && <Link className="ngds-steps__back" to={previous.href}>
+        Back<span className="ngds-sr-only"> to {previous.label}</span>
+      </Link>}
+    </p>
     <ol className="ngds-steps__list">{steps.map(({id,label,href,action},i)=><li key={id} className="ngds-steps__item" data-state={i<at?"done":i===at?"current":"upcoming"}>
       {i<at && href ? <Link to={href}><CircleCheck aria-hidden="true" />{label}</Link>
       : i<at && action ? <button type="button" className="sw-link" onClick={action}><CircleCheck aria-hidden="true" />{label}</button>

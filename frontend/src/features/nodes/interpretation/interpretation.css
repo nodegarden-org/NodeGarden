@@ -3,8 +3,9 @@
   display: grid;
   gap: var(--space-lg);
   align-content: start;
-  width: min(100%, 72rem);
-  padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+  width: min(100%, 44rem);
+  margin-inline: auto;
+  padding: var(--space-lg);
 }
 [data-ngds] .ip-panel {
   display: grid;
@@ -12,9 +13,8 @@
   align-content: start;
   min-width: 0;
   padding: var(--space-md);
-  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background: var(--bg-inset);
 }
 [data-ngds] .ip-panel > * { margin: 0; }
 [data-ngds] .ip-list { display: grid; gap: var(--space-2xs); margin: 0; padding-left: var(--space-lg); }
@@ -35,9 +35,11 @@
 [data-ngds] .ip-textbutton svg { width: var(--icon-sm); height: var(--icon-sm); }
 [data-ngds] .ip-workspace.ip-wizard {
   gap: clamp(var(--space-sm), 2.5vh, var(--space-lg));
-  width: min(100%, 44rem);
-  margin-inline: auto;
+  border-radius: var(--radius-spatial);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-spatial);
 }
+[data-ngds] .ip-wizard .ngds-button { border-radius: var(--radius-full); }
 [data-ngds] .ip-more > summary {
   display: flex;
   align-items: center;
@@ -62,17 +64,17 @@
   grid-template-rows: 1fr auto;
   min-width: 0;
   container-type: inline-size;
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background: var(--bg-inset);
   transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 [data-ngds] .ip-mtile:has(> .ip-mtile__toggle:hover) { border-color: var(--border-strong); }
 [data-ngds] .ip-mtile[data-selected] {
-  border-color: var(--selection-indicator);
-  outline: var(--border-width) solid var(--selection-indicator);
+  border-color: var(--action-bg);
+  outline: var(--border-width) solid var(--action-bg);
   outline-offset: calc(var(--border-width) * -2);
-  background: var(--selection-bg);
+  background: color-mix(in srgb, var(--action-bg) 9%, var(--bg-surface));
 }
 [data-ngds] .ip-mtile__toggle {
   position: relative;
@@ -108,21 +110,22 @@
   border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-full);
 }
-[data-ngds] .ip-mtile[data-selected] .ip-mtile__check { border-color: var(--selection-indicator); background: var(--selection-indicator); color: var(--bg-surface); }
+[data-ngds] .ip-mtile[data-selected] .ip-mtile__check { border-color: var(--action-bg); background: var(--action-bg); color: var(--action-text); }
 [data-ngds] .ip-mtile__check svg { width: var(--icon-sm); height: var(--icon-sm); }
 [data-ngds] .ip-rv__section { display: grid; gap: var(--space-xs); padding-top: var(--space-sm); border-top: var(--border-width) solid var(--border-subtle); }
 [data-ngds] .ip-rv__section > p { margin: 0; }
 [data-ngds] .ip-rv__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
 [data-ngds] .ip-wizard .hw-title__h { text-wrap: balance; }
 [data-ngds] .ip-wizard .hw-title__lead { text-wrap: pretty; }
-[data-ngds] .ip-workspace.ip-editsteps { padding-block-end: 0; }
+[data-ngds] .ip-workspace.ip-editsteps { padding-block-end: var(--space-sm); }
 [data-ngds] .ip-view__spin { color: var(--info); animation: ngds-spin calc(var(--motion-process) * 1.5) linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   [data-ngds] .ip-view__spin { animation: none; }
 }
 [data-ngds][data-ngds-motion="reduce"] .ip-view__spin { animation: none; }
-@media (max-width: 30rem) {
-  [data-ngds] .ip-workspace { padding-inline: var(--space-md); padding-block-start: var(--space-md); }
+@media (max-width: 849.98px) {
+  [data-ngds] .ip-workspace { padding: var(--space-md); }
+  [data-ngds] .ip-workspace.ip-wizard { border-radius: var(--radius-spatial-compact); }
 }
 /* P3 guided workspace. The card, progress and primary controls stay shared. */
 [data-ngds] .nc-nc [data-calibration] { flex-wrap: wrap; }
@@ -132,7 +135,6 @@
   width: min(100%, 38rem);
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
-  padding-block-end: calc(var(--space-3xl) + var(--touch-target-min));
   overflow-wrap: anywhere;
   container: interpretation / inline-size;
 }
@@ -146,7 +148,7 @@
 [data-ngds] .ip-ip__back a { text-decoration: underline; }
 [data-ngds] .ip-ip__back {
   color: var(--text-secondary);
-  font: var(--font-helper);
+  font: var(--font-spatial-caption);
   justify-content: space-between;
   flex-wrap: wrap;
 }
@@ -205,7 +207,7 @@
   transition-delay: 0ms;
 }
 [data-ngds] .ip-ip__options { display: grid; gap: var(--space-sm); }
-[data-ngds] .ip-ip__options h2 { font: var(--font-section); }
+[data-ngds] .ip-ip__options h2 { font: var(--font-spatial-title); letter-spacing: var(--tracking-spatial-title); }
 [data-ngds] .ip-ip__options .ip-mgrid { grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 1fr; }
 [data-ngds] .ip-ip__options .ip-mtile__toggle, [data-ngds] .ip-ip__entry {
   position: relative;
@@ -279,7 +281,7 @@
 [data-ngds] .ip-ip__chart p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs); }
 [data-ngds] .ip-ip__chart p + p { color: var(--info); }
 @media (max-width: 30rem) {
-  [data-ngds] .ip-workspace.ip-ip { gap: var(--space-sm); padding-inline: var(--space-md); }
+  [data-ngds] .ip-workspace.ip-ip { gap: var(--space-sm); }
   [data-ngds] .ip-ip .ip-panel { padding: var(--space-sm); }
 }
 

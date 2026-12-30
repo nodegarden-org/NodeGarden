@@ -151,7 +151,7 @@ console.log("PASS wiring prerequisites, sensor and board labels, shared nets, re
 
 // Render the production pages with the same planner fixtures as the hardware
 // editor. A second board is important because GPIO numbers are not labels.
-const {module:{SensorContext, WiringScreen, StoredWiring, ReviewScreen}} = await runnerImport(
+const {module:{SensorContext, SetupStepsContext, IdentifyStep, boardProfileKeys, WiringScreen, StoredWiring, ReviewScreen}} = await runnerImport(
   root + "scripts/setup-views.mjs", {root, plugins:[{
     name:"omit-styles-in-node", enforce:"pre",
     resolveId:id=>id.endsWith(".css") ? "\0stub-css" : null,
@@ -162,6 +162,33 @@ const {renderToStaticMarkup} = await import("react-dom/server");
 const {MemoryRouter} = await import("react-router-dom");
 const render = (component, props) => renderToStaticMarkup(
   h(MemoryRouter, {}, h(SensorContext.Provider, {value:catalog}, h(component, props))));
+// The displayed route is independent of confirmation. The forward action is not.
+const {QueryClient, QueryClientProvider} = await import("@tanstack/react-query");
+const hub = new QueryClient({defaultOptions:{queries:{enabled:false, gcTime:Infinity}}});
+hub.setQueryData(boardProfileKeys.list(), {items:[board, cameraBoard]});
+for (const device of [camera, node]) {
+  const capability = setupCapability(device, device === camera ? cameraBoard : board);
+  const path = {camera:capability === "camera", href:step=>"/onboarding?step=" + step};
+  const meet = (confirmed, systemId) => renderToStaticMarkup(
+    h(QueryClientProvider, {client:hub}, h(MemoryRouter, {},
+      h(SetupStepsContext.Provider, {value:{...path, camera:confirmed && path.camera}}, h(IdentifyStep, {
+        node:device, capability, confirmed, gardens, connected:true,
+        data:{name:"Herbs", gardenId:"back-a", systemId},
+      })))));
+  const before = meet(false, null);
+  const after = meet(true, "bed-0");
+  const action = html => html.match(/<button([^>]*)><span>(Set up the camera|Choose what to measure)<\/span>/)?.[1];
+  assert.match(before, /class="ngds-steps__back" href="[^"]*step=discover"/);
+  assert.match(before, new RegExp("Step 2 of " + (device === camera ? 4 : 5)));
+  assert.match(before, /<h1[^>]*>Meet your node.*?fe-nodeanchor.*?name="garden"/s);
+  assert.match(action(before), /disabled/);
+  assert.doesNotMatch(before, /Clear selection/);
+  assert.match(after, /Clear selection/);
+  assert.doesNotMatch(action(after), /disabled/);
+}
+hub.clear();
+console.log("PASS Meet reading order, compact navigation, confirmation and optional system controls");
+
 const plans = await fixture("wiring-plans-maximal");
 for (const p of [plans.devkit30_mixed, plans.firebeetle_saturated]) {
   const n = {...device, node_id:p.node_id, board_display_name:p.board.display_name, ...p.board};

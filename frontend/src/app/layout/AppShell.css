@@ -1,5 +1,85 @@
+@import "./SpatialLayout.css";
+
 /* Match the P5 rem basis for the dock, hero and floating controls. */
-:root:has(.ngds-shell) { font-size: 100%; }
+:root:has(.ngds-shell, .fe-welcome) { font-size: 100%; }
+
+/* The installation and Explore share this shell. Keep the gallery independent. */
+[data-ngds] .ngds-brand { letter-spacing: var(--tracking-spatial-title); }
+[data-ngds] :is(.ngds-dock__list, .ngds-capsule) {
+  border-color: transparent;
+  box-shadow: var(--elevation-spatial);
+}
+[data-ngds] .ngds-capsule__mode {
+  border-color: transparent;
+  background: var(--bg-app);
+  color: var(--text-secondary);
+}
+[data-ngds] .ngds-capsule__mode:hover { background: var(--bg-surface-soft); }
+[data-ngds] .ngds-dock__list { gap: var(--space-xs); padding: calc(var(--space-sm) / 2); }
+[data-ngds] .ngds-dock__button:is([aria-current="page"], [data-section]) {
+  background: var(--action-bg);
+  color: var(--action-text);
+  box-shadow: none;
+}
+[data-ngds] .ngds-dock__button:is([aria-current="page"], [data-section]):hover { background: var(--action-hover); }
+
+@media (min-width: 850px) {
+  [data-ngds] .ngds-shell__header {
+    width: 100%;
+    max-width: var(--measure-shell);
+    margin-inline: auto;
+    padding: var(--space-sm) clamp(var(--space-lg), 3.5vw, var(--space-2xl));
+  }
+  [data-ngds] .ngds-shell:has(
+    .ngds-spatial, .jn-journal, .hw-workspace, .nc-editbar, .nc-editsteps,
+    .sw-wizard, .ip-workspace, .fe-workspace
+  ) .ngds-dock {
+    left: max(var(--space-md), calc((100% - var(--measure-detail)) / 2 - 6rem));
+  }
+  [data-ngds] .ngds-shell__main:has(
+    .ngds-spatial, .jn-journal, .hw-workspace, .nc-editbar, .nc-editsteps,
+    .sw-wizard, .ip-workspace, .fe-workspace
+  ) {
+    padding: var(--space-xs) clamp(var(--space-lg), 4vw, var(--space-3xl)) var(--space-xl)
+      max(calc(var(--touch-target-min) + var(--space-2xl)), min(6.3vw, 6rem));
+  }
+}
+@media (min-width: 850px) and (max-height: 565px) {
+  [data-ngds] .ngds-shell__main:has(.ngds-spatial) { padding-block: 0 var(--space-md); }
+}
+
+@media (max-width: 849.98px) {
+  [data-ngds] .ngds-shell__main:has(
+    .hw-workspace, .nc-editbar, .nc-editsteps, .sw-wizard, .ip-workspace, .fe-workspace
+  ) {
+    padding-inline: clamp(var(--space-xs), 3vw, 1.25rem);
+  }
+  /* Keep the four destinations centred. Give them a continuous, opaque
+     edge so fragments of a control cannot look tappable beside the dock.
+     The nav's real bounds also drive focus clearance and disclosure height. */
+  [data-ngds] .ngds-shell .ngds-dock {
+    inset-inline: 0;
+    bottom: 0;
+    transform: none;
+    display: flex;
+    justify-content: center;
+    padding: calc(var(--space-sm) / 2) 0 calc(var(--space-sm) + env(safe-area-inset-bottom));
+    background: var(--bg-app);
+  }
+  [data-ngds] .ngds-dock__list { border-color: var(--border-subtle); box-shadow: var(--elevation-overlay); }
+  [data-ngds] .ngds-capsule { box-shadow: var(--elevation-segment); }
+}
+@media (min-width: 360px) and (max-width: 419.98px) {
+  [data-ngds] .ngds-shell__header:has(.ngds-capsule__mode) .ngds-brand__word {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    overflow: visible;
+  }
+  [data-ngds] .ngds-brand { font: var(--font-card); gap: calc(var(--space-sm) / 2); }
+  [data-ngds] .ngds-brand__mark { width: var(--icon-md); height: var(--icon-md); }
+}
 
 .app-content {
   min-width: 0;
