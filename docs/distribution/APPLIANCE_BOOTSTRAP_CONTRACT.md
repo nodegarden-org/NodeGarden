@@ -29,6 +29,7 @@ Implementations:
 | Evidence reader and resolver | `scripts/appliance/bootstrap/evidence.py` |
 | D4.4.1 auxiliary network reader | `scripts/appliance/bootstrap/network.py` |
 | HTTP service and human page | `scripts/appliance/bootstrap/service.py` |
+| Inline WebP artwork | `scripts/appliance/bootstrap/growth.css` |
 | systemd unit | `scripts/appliance/bootstrap/nodegarden-appliance-bootstrap.service` |
 | Static service identity | `scripts/appliance/bootstrap/nodegarden-appliance-bootstrap.sysusers` |
 | Early identity unit (D4.1b) | `scripts/appliance/bootstrap/nodegarden-appliance-identity.service` |
@@ -313,7 +314,7 @@ and only for what that verification covered.
 
 Every response carries `Cache-Control: no-store`, `X-Content-Type-Options:
 nosniff`, `Referrer-Policy: no-referrer` and a `Content-Security-Policy` of
-`default-src 'none'` (inline style only). No cookies, no redirects, no CORS, no
+`default-src 'none'` (page exceptions in §8). No cookies, no redirects, no CORS, no
 request body is read, and no request is logged. The `Server` header is the
 service name only. HTTP/1.0; the connection closes after each response.
 
@@ -413,11 +414,20 @@ refine an authoritative `starting` into the presentation label "Waiting for
 network" under the separate presentation contract. It never changes the API
 or its authority. The page is not the Hub frontend and must not become it.
 
-Constraints: one self-contained UTF-8 document; no external asset, font,
-image, favicon or CDN; no form or input, and no button except D4.4.2.1's
-Try again (below); system font stack at 16px;
-single column that works at phone width; every substituted value
-HTML-escaped.
+The UTF-8 document is self-contained. It uses the system font stack, inline
+brand paths, the embedded Hub favicon and the ten NodeGarden growth illustrations in `growth.css`.
+The service reads this fixed sibling once when it starts. Missing artwork
+leaves the text and actions usable. The image builder and qualifier require
+the file and verify it against the source. The page has no external assets,
+forms or input fields. Theme, disclosure and copy controls work locally.
+The ready link and the optional retry action retain their existing targets.
+
+`img-src data:` permits the embedded WebP and favicon data URLs. No network image origin
+or new route is allowed. The refresh script sets `X-NodeGarden-Refresh: 1`
+on its existing GET so the response omits just the artwork stylesheet. The
+original document already has all stage and pose selectors. A full request,
+including a no-script reload, always gets the artwork. The header never
+selects a file or affects the verdict, status API or retry eligibility.
 
 Refresh (amended by the D4.4.1 presentation pass): the page carries exactly
 one fixed inline script, `service.PAGE_SCRIPT`, allowed by its SHA-256 hash
@@ -733,6 +743,7 @@ redirect** from 8090 to 80: a D4.0 `ready` is a past report, not live health
 |---|---|---|
 | `/usr/lib/nodegarden-appliance/bootstrap/` | directory | `root:root 0755` |
 | `/usr/lib/nodegarden-appliance/bootstrap/service.py` | `scripts/appliance/bootstrap/service.py` | `root:root 0644` |
+| `/usr/lib/nodegarden-appliance/bootstrap/growth.css` | `scripts/appliance/bootstrap/growth.css` | `root:root 0644` |
 | `/usr/lib/nodegarden-appliance/bootstrap/evidence.py` | `scripts/appliance/bootstrap/evidence.py` | `root:root 0644` |
 | `/usr/lib/nodegarden-appliance/bootstrap/network.py` | `scripts/appliance/bootstrap/network.py` | `root:root 0644` |
 | `/usr/lib/nodegarden-appliance/bootstrap/retry_action.py` | `scripts/appliance/bootstrap/retry_action.py` (D4.4.2.1) | `root:root 0644` |
