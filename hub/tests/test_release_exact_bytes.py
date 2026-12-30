@@ -414,12 +414,16 @@ def coherent_dist(tmp_path_factory):
                               env=env, capture_output=True, text=True, timeout=600)
         assert proc.returncode == 0, proc.stdout + proc.stderr
 
+    write_dist_checksums(dist)
+    return dist
+
+
+def write_dist_checksums(dist: Path) -> None:
     sums = subprocess.run(
         ["sha256sum", f"nodegarden-{VERSION}.tar.gz",
          f"nodegarden-{VERSION}-source.tar.gz", "RELEASE.json"],
         cwd=str(dist), capture_output=True, text=True, check=True)
     (dist / "SHA256SUMS").write_text(sums.stdout)
-    return dist
 
 
 def validate_with_docker(tmp_path: Path, dist: Path, shim_body: str):
@@ -449,6 +453,31 @@ def test_a_complete_release_with_both_images_validates(tmp_path, coherent_dist):
     assert "passed every release check" in output, output
     assert f"nodegarden/hub:{VERSION} is present and will be scanned" in output
     assert f"nodegarden/frontend:{VERSION} is present and will be scanned" in output
+
+
+@pytest.mark.parametrize("change", ["line_endings", "image_digest"])
+def test_rechecksummed_manifest_must_match_bundle(tmp_path, coherent_dist, change):
+    """Same version and valid checksums do not prove the files agree."""
+    dist = shutil.copytree(coherent_dist, tmp_path / "dist")
+    path = dist / "RELEASE.json"
+    original = path.read_bytes()
+    if change == "line_endings":
+        changed = original.replace(b"\n", b"\r\n")
+    else:
+        manifest = json.loads(original)
+        manifest["images"]["hub"]["index_digest"] = WRONG
+        changed = (json.dumps(manifest, indent=2) + "\n").encode()
+        assert len(changed) == len(original)
+    assert changed != original
+    path.write_bytes(changed)
+    write_dist_checksums(dist)
+
+    code, output = validate_with_docker(
+        tmp_path, dist, _scan_docker_shim("no-such-image"))
+
+    assert code != 0, output
+    assert "bundled RELEASE.json differs from dist/RELEASE.json" in output
+    assert "passed every release check" not in output
 
 
 @pytest.mark.parametrize("missing", ["hub", "frontend"])
