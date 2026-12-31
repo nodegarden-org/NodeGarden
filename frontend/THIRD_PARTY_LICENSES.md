@@ -7,3 +7,7 @@ NodeGarden bundles the Latin subset of Inter Variable from
 Authors and is distributed under the SIL Open Font License 1.1.
 
 The complete license text ships at `public/fonts/inter/OFL.txt`.
+
+## JavaScript dependencies
+
+See the [bundled notices](/THIRD_PARTY_LICENSES.txt) for the Alpha 4 dependency set.

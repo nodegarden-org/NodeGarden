@@ -306,6 +306,86 @@ appliance_hygiene_ssh_boot_directives() {
   done
 }
 
+# The Pi 4B uses BCM4345C0.hcd. Only the legacy 0a5c:2033 USB adapter
+# needs these two blobs. Run after package installation, in the mounted
+# image only. The same read-only check runs again on the final image.
+appliance_hygiene_bcm2033() {
+  python3 -IB - "$1" "$2" <<'PY'
+import hashlib
+import os
+from pathlib import Path
+import stat
+import sys
+
+root = Path(sys.argv[1])
+mode = sys.argv[2]
+names = {
+    "BCM2033-FW.bin": "a330e00d04685ba29f734c3c83aa1e56a5549afeee3ef6c86d06f9d9e9767b5c",
+    "BCM2033-MD.hex": "f911d34b1d23214642d5be861648d1f9d8b0c10222f698248768bb28bb7ea941",
+}
+rules = "".join("path-exclude=" + prefix + name + "\n"
+                for prefix in ("/usr/lib/firmware/", "/lib/firmware/") for name in names).encode()
+
+
+def require(ok, reason):
+    if not ok:
+        raise SystemExit("BCM2033: " + reason)
+
+
+def regular(path):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, str(path))
+    return info
+
+
+require(mode in ("apply", "check"), "invalid mode")
+require(root.is_absolute() and root.resolve(strict=True) == root and not root.samefile("/"),
+        "image root required")
+for rel in ("usr/lib/firmware", "usr/lib/firmware/brcm", "etc/dpkg/dpkg.cfg.d"):
+    directory = root / rel
+    require(directory.is_dir() and directory.resolve(strict=True) == directory, rel)
+fw = root / "usr/lib/firmware"
+policy = root / "etc/dpkg/dpkg.cfg.d/90nodegarden-bcm2033"
+radio = fw / "brcm/BCM4345C0.hcd"
+require(radio.is_file() and not radio.is_symlink() and radio.stat().st_size > 0,
+        "missing Pi 4B Bluetooth firmware")
+alias = fw / "brcm/BCM4345C0.raspberrypi,4-model-b.hcd"
+require(alias.is_symlink() and os.readlink(alias) == radio.name, "Pi 4B alias changed")
+legacy = root / "lib"
+if legacy.is_symlink():
+    require(os.readlink(legacy) in ("usr/lib", "/usr/lib"), "unexpected /lib link")
+elif legacy.exists():
+    require(legacy.is_dir() and not (legacy / "firmware").is_symlink(), "legacy path")
+    for name in names:
+        require(not os.path.lexists(legacy / "firmware" / name), "unmerged /lib copy")
+if os.path.lexists(policy):
+    regular(policy)
+    require(policy.read_bytes() == rules, "dpkg rules differ")
+else:
+    require(mode == "apply", "dpkg exclusions missing")
+pending = []
+for name, digest in names.items():
+    path = fw / name
+    if os.path.lexists(path):
+        require(mode == "apply", name + " present")
+        info = regular(path)
+        require(info.st_size <= 131072 and hashlib.sha256(path.read_bytes()).hexdigest() == digest,
+                "unreviewed firmware " + name)
+        pending.append((path, info.st_size))
+if mode == "apply":
+    if not policy.exists():
+        with policy.open("xb") as stream:
+            stream.write(rules)
+        policy.chmod(0o644)
+    # Unlink alone would leave the bytes in free space in a raw image.
+    for path, size in pending:
+        with path.open("r+b", buffering=0) as stream:
+            require(stream.write(bytes(size)) == size, "short write")
+            os.fsync(stream.fileno())
+        path.unlink()
+PY
+}
+
 appliance_hygiene_sanitize() {
   local root="$1" boot="$2" rel link target
   case "$root" in
@@ -313,6 +393,8 @@ appliance_hygiene_sanitize() {
   esac
   [ -d "$root" ] && [ ! -L "$root" ] || {
     echo "refusing to sanitize '${root}': not a directory" >&2; return 1; }
+
+  appliance_hygiene_bcm2033 "$root" apply || return 1
 
   # systemd's documented golden-image marker. The newline is part of the
   # canonical machine-id file representation used by the pinned base image.
@@ -415,6 +497,12 @@ appliance_hygiene_check() {
     printf '%s\t%s\t%s\n' "$status" "$key" "$message"
     [ "$status" = PASS ] || failures=$((failures + 1))
   }
+
+  if appliance_hygiene_bcm2033 "$root" check; then
+    hygiene_result PASS bcm2033 "legacy USB blobs excluded, Pi 4B Bluetooth retained"
+  else
+    hygiene_result FAIL bcm2033 "check firmware paths, Pi radio and dpkg exclusions"
+  fi
 
   actual="$(cat "${root}/etc/machine-id" 2>/dev/null || true)"
   if [ "$actual" = uninitialized ] \
