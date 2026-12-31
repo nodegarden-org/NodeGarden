@@ -2,21 +2,22 @@
 
 ## Report a security concern
 
-GitHub’s private reporting form is not available yet. Please keep any
-details private until we confirm the form is ready. Do not send a security
-report by email or post it in an issue, pull request or discussion.
+Use **Security → Report a vulnerability** on [GitHub](https://github.com/nodegarden-org/NodeGarden/security) if the private form is available.
+If it is missing, keep the details private. Do not send a report by email or
+post it in an issue, pull request or discussion.
 
-**Deutsch** · Das private Meldeformular auf GitHub ist noch nicht verfügbar.
-Bitte behalte die Einzelheiten für dich, bis wir das Formular hier verlinken.
-Sende keine Sicherheitsmeldungen per E-Mail oder über öffentliche Beiträge.
+**Deutsch** · Nutze auf GitHub unter **Security** das private Formular
+**Report a vulnerability**, sobald es verfügbar ist. Fehlt das Formular,
+behalte die Details für dich. Melde Sicherheitsprobleme weder per E-Mail
+noch in öffentlichen Beiträgen.
 
 For ordinary setup questions and non-sensitive bugs, see [Support](SUPPORT.md).
 
 ## Current scope
 
-NodeGarden is preparing for Open Alpha. Only supervised testing is currently supported.
-Hardware checks, including updates and recovery, are still open. Publication
-requires a separate decision.
+Open Alpha 4 supports supervised testing only. Back up existing data and
+use a spare microSD card. Do not rely on readings or alerts for unattended
+critical monitoring. Stop if the device identity or an update result is unclear.
 
 - Run a single-user Hub on a trusted local network you control. Restrict
   access to the Hub, nodes, USB ports and storage media. Do not expose

@@ -10,6 +10,7 @@ Bitte behalte Sicherheitsdetails für dich, bis das private Formular bereitsteht
 
 | What do you need? | Where to start |
 | --- | --- |
+| Install Alpha 4 or check a download | [Installation and signature checks](SETUP.md#verify-the-download) |
 | Choose hardware or get started | [Hardware guide](docs/user-guide/hardware.md) and [first steps](docs/user-guide/getting-started.md) |
 | Find a missing node or reading | [Troubleshooting](docs/user-guide/troubleshooting.md) |
 | Check an alert | [Monitoring and critical rules](docs/user-guide/monitoring.md#check-your-alert-rules) |

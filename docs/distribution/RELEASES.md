@@ -5,8 +5,15 @@ The private release process is managed separately.
 
 ## The short version
 
-A NodeGarden release is **one version number** and the five artifacts that
-carry it:
+For Alpha 4, use the [installation and verification guide](../../SETUP.md).
+The pre-release targets Core `dc9cb91c3f3bd1e4df392e0ed7f1b93f824e774a`.
+It also includes the Pi 4B image, Setup 0.4.0 for Linux amd64, source
+volumes, license notices and a software bill of materials. The release key
+signs the checksum list and separate source supplements. The installer
+uses a distinct catalog key. A signed catalog is required even for local
+Pi images. Follow the instructions on the specific release to verify each file.
+
+The Core software bundle uses one version number across five entries.
 
 | Artifact | What it is |
 |---|---|
@@ -27,7 +34,7 @@ Read [`VERSION`](../../VERSION) at the approved Core commit. The version
 A matching version string alone cannot identify the source commit or prove
 that a particular Hub/frontend pair is available to testers.
 
-The accepted shape during the Closed Alpha is strictly
+The accepted shape during the Alpha is strictly
 `MAJOR.MINOR.PATCH-alpha.N`. That is narrower than SemVer on purpose: it is
 the only shape this pipeline can release, so accepting others would only let
 you build something you cannot ship.
@@ -206,7 +213,7 @@ visibility is a separate setting from repository visibility**, and the
 release tooling never assumes they are the same.
 
 Anonymous installation from GHCR requires public access to both packages.
-Present visibility and an approved tester download channel are unconfirmed.
+Check anonymous access for the exact published version before installation.
 Review the visibility of all existing package versions
 before any change. Never distribute maintainer credentials.
 
