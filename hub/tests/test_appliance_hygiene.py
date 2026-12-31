@@ -119,6 +119,15 @@ def _mask_rfkill_default(root: Path) -> None:
     (root / "etc/modprobe.d/rfkill_default.conf").symlink_to("/dev/null")
 
 
+EXCLUDED_FIRMWARE = (
+    "BCM2033-FW.bin", "BCM2033-MD.hex",
+    "STLC2500_R4_00_03.ptc",
+    "STLC2500_R4_00_06.ssf",
+    "STLC2500_R4_02_02_WLAN.ssf",
+    "STLC2500_R4_02_04.ptc",
+)
+
+
 def _golden_root(tmp_path: Path) -> tuple[Path, Path]:
     root = tmp_path / "root"
     boot = tmp_path / "boot"
@@ -192,7 +201,7 @@ def _golden_root(tmp_path: Path) -> tuple[Path, Path]:
     policy.parent.mkdir(parents=True, exist_ok=True)
     policy.write_text("".join(f"path-exclude={prefix}{name}\n"
                               for prefix in ("/usr/lib/firmware/", "/lib/firmware/")
-                              for name in ("BCM2033-FW.bin", "BCM2033-MD.hex")))
+                              for name in EXCLUDED_FIRMWARE))
     _ssh_layout(root)
     return root, boot
 
@@ -610,7 +619,7 @@ def test_nm_state_with_other_keys_and_groups_is_accepted(tmp_path: Path):
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("name", ["BCM2033-FW.bin", "BCM2033-MD.hex"])
+@pytest.mark.parametrize("name", EXCLUDED_FIRMWARE)
 def test_bcm2033_reappearance_fails_qualification(tmp_path, name):
     root, boot = _golden_root(tmp_path)
     (root / "usr/lib/firmware" / name).write_bytes(b"unexpected")
