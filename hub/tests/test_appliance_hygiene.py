@@ -184,6 +184,15 @@ def _golden_root(tmp_path: Path) -> tuple[Path, Path]:
     # D4.5.2a-4: the boot-FAT capability marker, byte for byte.
     (boot / "nodegarden-boot.id").write_bytes(BOOT_MARKER.read_bytes())
     # G1: SSH off by default, recoverable by choice.
+    brcm = root / "usr/lib/firmware/brcm"
+    brcm.mkdir(parents=True)
+    (brcm / "BCM4345C0.hcd").write_bytes(b"radio")
+    (brcm / "BCM4345C0.raspberrypi,4-model-b.hcd").symlink_to("BCM4345C0.hcd")
+    policy = root / "etc/dpkg/dpkg.cfg.d/90nodegarden-bcm2033"
+    policy.parent.mkdir(parents=True, exist_ok=True)
+    policy.write_text("".join(f"path-exclude={prefix}{name}\n"
+                              for prefix in ("/usr/lib/firmware/", "/lib/firmware/")
+                              for name in ("BCM2033-FW.bin", "BCM2033-MD.hex")))
     _ssh_layout(root)
     return root, boot
 
@@ -599,3 +608,31 @@ def test_nm_state_with_other_keys_and_groups_is_accepted(tmp_path: Path):
     )
     result = _run_hygiene(root, boot)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("name", ["BCM2033-FW.bin", "BCM2033-MD.hex"])
+def test_bcm2033_reappearance_fails_qualification(tmp_path, name):
+    root, boot = _golden_root(tmp_path)
+    (root / "usr/lib/firmware" / name).write_bytes(b"unexpected")
+    assert "bcm2033" in _failed_keys(_run_hygiene(root, boot))
+    assert _run_hygiene(root, boot, "sanitize").returncode != 0
+    assert (root / "usr/lib/firmware" / name).read_bytes() == b"unexpected"
+
+
+@pytest.mark.parametrize("rel", [
+    "etc/dpkg/dpkg.cfg.d/90nodegarden-bcm2033",
+    "usr/lib/firmware/brcm/BCM4345C0.hcd",
+    "usr/lib/firmware/brcm/BCM4345C0.raspberrypi,4-model-b.hcd",
+])
+def test_bcm2033_guard_preserves_pi_radio_and_dpkg_exclusions(tmp_path, rel):
+    root, boot = _golden_root(tmp_path)
+    (root / rel).unlink()
+    assert "bcm2033" in _failed_keys(_run_hygiene(root, boot))
+
+
+def test_bcm2033_refuses_links(tmp_path):
+    root, boot = _golden_root(tmp_path)
+    radio = root / "usr/lib/firmware/brcm/BCM4345C0.hcd"
+    (root / "usr/lib/firmware/BCM2033-MD.hex").symlink_to(radio)
+    assert _run_hygiene(root, boot, "sanitize").returncode != 0
+    assert radio.read_bytes() == b"radio"
