@@ -1,9 +1,10 @@
 # Your first visit to NodeGarden
 
-This guide starts with a running Hub. On the same local network, open the
-address supplied for your test installation. If the appliance still shows
-startup progress, wait for **Open NodeGarden**. If the status is unavailable,
-record the message and contact the person supervising the test.
+Start with the [installation guide](../../SETUP.md) if your Hub is not running.
+On the same local network, open [nodegarden.local](http://nodegarden.local)
+for the Pi or the address printed by the Linux installer. Wait for
+**Open NodeGarden** on the appliance. If startup stalls, note the status
+and follow [Troubleshooting](troubleshooting.md).
 
 ## Explore without connecting a node
 
@@ -31,8 +32,7 @@ directly. You can still visit `/explore` on that same Hub to see the examples.
 
 ## Check your first real reading
 
-For the supervised test, use the board and connection agreed with the
-test coordinator. Follow the [hardware guide](hardware.md) to confirm the
+Keep the board in sight during setup. Follow the [hardware guide](hardware.md) to confirm the
 board and its placement in the setup flow.
 Stop if you cannot tell which board you are configuring or if the wiring
 guide differs from the hardware in front of you.

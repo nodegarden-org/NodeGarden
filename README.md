@@ -179,7 +179,7 @@ Choose what you want to measure. NodeGarden helps you identify the parts, guides
 Small **ESP32 boards** send readings and images to your NodeGarden Hub. You choose where it runs.
 
 - **Use what you have.** With [Host mode](SETUP.md#installing-on-a-machine-you-already-use), you can reuse an older 64-bit laptop, mini PC or home server running Debian or Ubuntu. Keep it awake and connected for continuous monitoring.
-- **Give your garden its own computer.** A [dedicated Raspberry Pi 4](SETUP.md#installing-on-a-machine-nodegarden-owns) can sit beside your router and run the Hub around the clock.
+- **Give your garden its own computer.** A [dedicated Raspberry Pi 4](SETUP.md#raspberry-pi-4b) can sit beside your router and run the Hub around the clock.
 
 Either way, your garden records live on your Hub. Open it from a phone or computer on your trusted local network, export readings as CSV or build on the HTTP API.
 
@@ -197,7 +197,10 @@ Either way, your garden records live on your Hub. Open it from a phone or comput
 ## Make it yours
 
 > [!NOTE]
-> **Preparing for Open Alpha.** Hardware qualification is in progress. No public installation image has been approved. Read the [current limitations](SECURITY.md#current-scope) before testing.
+> **Open Alpha 4 is for supervised testing on a trusted local network.**
+> Read the [current limitations](SECURITY.md#current-scope) before installing.
+> Start with a [Raspberry Pi 4B](SETUP.md#raspberry-pi-4b) or an [existing Linux host](SETUP.md#installing-on-a-machine-you-already-use).
+> Use the [signed release files](https://github.com/nodegarden-org/NodeGarden/releases/tag/v0.1.0-alpha.4) once the pre-release is public.
 
 - [Explore the demo](docs/user-guide/getting-started.md#explore-without-connecting-a-node) — Choose **Explore NodeGarden** on a running Hub or visit `/explore` there. Try two read-only gardens without connecting a sensor.
 - [Plan your first setup](docs/user-guide/hardware.md) — Check the hardware, [installation options](SETUP.md) and [first reading](docs/user-guide/getting-started.md#check-your-first-real-reading).

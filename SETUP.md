@@ -1,17 +1,57 @@
 # NodeGarden Hub — Install
 
-NodeGarden is preparing for **Open Alpha**. Testing still requires supervision.
-Confirm the authorized software pair, target host and trusted LAN with the
-test coordinator first. The [release guidance](docs/distribution/RELEASES.md)
-does not establish a public download channel. Use a dedicated absolute
-`NODEGARDEN_BASE` (default `/opt/nodegarden`), separate from the checkout.
+Use Open Alpha 4 on a trusted local network under supervision. Read the
+[testing limits](SECURITY.md#current-scope) first. Keep a backup and use
+a spare card. A release is available only when the
+[Alpha 4 pre-release](https://github.com/nodegarden-org/NodeGarden/releases/tag/v0.1.0-alpha.4)
+is public. If the files or verification materials are missing, stop.
 
 For an existing installation, read [Before an upgrade](#before-an-upgrade)
 and [Backup and restore](docs/operations/backup-and-restore.md) first.
 Both modes use the same Compose topology and persistent stores. They differ
 in the host changes they make.
 
+## Verify the download
+
+Get the file for your platform, `SHA256SUMS` and `SHA256SUMS.sig` from
+the same pre-release. Obtain [Release.pem](https://nodegarden.org/channels/Release.pem)
+and confirm its SHA-256 independently before trusting it. The fingerprint
+for this release is `7dbb8ae061988eb6acd6dddf576ae121c1ea4685369aa4782134a4fad50ab174`.
+In a fresh directory with those files, use OpenSSL 3 and GNU coreutils.
+
+```sh
+sha256sum Release.pem
+openssl pkeyutl -verify -rawin -pubin -inkey Release.pem -in SHA256SUMS -sigfile SHA256SUMS.sig &&
+  sha256sum --check --ignore-missing SHA256SUMS
+```
+
+Continue only after signature verification succeeds and **each file you intend
+to use** appears with `OK`. Keep the original filenames. See the release notes
+for the separate signatures on additional sources and notices.
+
+## Raspberry Pi 4B
+
+1. On an x86-64 Debian-based Linux desktop, verify
+   `nodegarden-setup-0.4.0-linux-amd64.deb`. Open the package in the system
+   installer, install it and launch NodeGarden Setup.
+2. Select the Pi 4B image in Setup. For a local copy, verify
+   `nodegarden-0.1.0-alpha.4-pi4-arm64.img.xz` and select the compressed
+   file. Both paths require internet access to the [signed Alpha catalog](https://nodegarden.org/channels/alpha.json)
+   and its [signature](https://nodegarden.org/channels/alpha.json.sig).
+   If verification fails, check the clock and connection. Stop if it still fails.
+3. Configure Wi-Fi or connect Ethernet. **Writing erases the entire selected
+   card.** Check its capacity and identity, then wait for writing and readback
+   to finish before removing it.
+4. Boot the Pi from the card. On the same network, open
+   [nodegarden.local](http://nodegarden.local), wait for **Open NodeGarden**
+   and follow [Your first visit](docs/user-guide/getting-started.md).
+
 ## Installing on a machine you already use
+
+Verify and extract `nodegarden-0.1.0-alpha.4.tar.gz` on Linux amd64 or arm64.
+Open a terminal in the extracted directory containing `install.sh`. Both
+Hub and frontend images must be accessible from GHCR. Use a dedicated
+absolute `NODEGARDEN_BASE` (default `/opt/nodegarden`) outside the checkout.
 
 ```bash
 sudo ./install.sh
@@ -62,8 +102,8 @@ Appliance mode runs without a terminal or confirmation. A valid explicit
 Otherwise it waits for an unambiguous usable LAN address and records the
 observation in `<base>/.appliance-network`. Ethernet can supply that address.
 [Flash-time Wi-Fi provisioning](docs/distribution/APPLIANCE_WIFI_ONBOARDING.md)
-is implemented for capable images. Physical qualification under §21 remains
-open. This procedure grants no permission to prepare or flash media.
+is available on supported images. The [Pi installation](#raspberry-pi-4b)
+uses Setup. The appliance installer alone does not write an SD card.
 
 On later boots, [convergence](scripts/appliance/firstboot/nodegarden-appliance-converge)
 checks LAN availability before Compose and again after health checks before

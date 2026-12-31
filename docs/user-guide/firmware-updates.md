@@ -3,7 +3,8 @@
 Firmware is the software on your node. If your board already runs
 NodeGarden, start with [hardware setup](hardware.md#find-the-right-board).
 
-During supervised testing, use the method, board and software version agreed
+Alpha 4 ships ESP32 firmware **0.2.3**, build **`61c2428`**. Supervise the
+board throughout installation and updates. Follow any instructions agreed
 with your test coordinator.
 
 | Task | Which connection to use |
@@ -41,9 +42,9 @@ if you see **Flash again**, the first installation may have succeeded.
    and diagnostics**. Note the **Installed build**. Two builds can share
    a version name. Check the build identifier too.
 2. Open **Hardware** → **Firmware**. Match **Selected firmware** and
-   its build to the coordinator's instructions. **Ready to update**
-   means the Hub currently considers the node eligible. Physical
-   testing and release approval are still open.
+   its build to the approved version for your test. **Ready to update**
+   means the Hub considers the node eligible. It does not confirm that the
+   update has been installed or that recovery is safe.
 3. Select only the agreed node under **Ready to update**. If it's
    under **Other nodes**, read the reason and stop. **USB only**
    does not give permission to erase a board.
