@@ -306,8 +306,8 @@ appliance_hygiene_ssh_boot_directives() {
   done
 }
 
-# The Pi 4B uses BCM4345C0.hcd. Only the legacy 0a5c:2033 USB adapter
-# needs these two blobs. Run after package installation, in the mounted
+# Keep the Pi 4B radio (BCM4345C0.hcd). Exclude the unrelated BCM2033
+# and STLC2500 files. Run after package installation, in the mounted
 # image only. The same read-only check runs again on the final image.
 appliance_hygiene_bcm2033() {
   python3 -IB - "$1" "$2" <<'PY'
@@ -322,6 +322,10 @@ mode = sys.argv[2]
 names = {
     "BCM2033-FW.bin": "a330e00d04685ba29f734c3c83aa1e56a5549afeee3ef6c86d06f9d9e9767b5c",
     "BCM2033-MD.hex": "f911d34b1d23214642d5be861648d1f9d8b0c10222f698248768bb28bb7ea941",
+    "STLC2500_R4_00_03.ptc": "82bca21747d831687d3731eff0c9925bceba79fce50c42342ac373d4886fc449",
+    "STLC2500_R4_00_06.ssf": "a9d39287885f97df4cd8514cc8e073ba68b621ef4f3e0ad986b3ee1782b2e600",
+    "STLC2500_R4_02_02_WLAN.ssf": "c01e542dad85c669cebdc60cdd35a4f204e009cae23113a3f56bf50c33ccd02e",
+    "STLC2500_R4_02_04.ptc": "19063102e3d732b1a8a51823dc63aa00215a8f4aa6b1cfd3256cdb06fa53ef2f",
 }
 rules = "".join("path-exclude=" + prefix + name + "\n"
                 for prefix in ("/usr/lib/firmware/", "/lib/firmware/") for name in names).encode()
